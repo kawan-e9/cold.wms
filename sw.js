@@ -1,17 +1,19 @@
-const CACHE_NAME = 'cold-wms-v17-2';
+const CACHE_NAME = 'cold-wms-v17-3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './sw.js',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './favicon.ico',
+  './tailwind-helpers.css'
 ];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(ASSETS).catch(function () {});
+      return cache.addAll(ASSETS).catch(function () {}).then(function(){ return cache.add('https://cdn.tailwindcss.com').catch(function(){}); });
     }).then(function () {
       return self.skipWaiting();
     })

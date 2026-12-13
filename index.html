@@ -2190,7 +2190,7 @@
                 var allSorted = Object.keys(parsed.days).sort();
                 var prevBeforeToday = allSorted.filter(function (k) { return k < TODAY_OPERATIONAL; });
                 var latestPrevKey = prevBeforeToday.length ? prevBeforeToday[prevBeforeToday.length - 1] : null;
-                var computedOpen = { "1": 0, "2": 0, "3": 453, "4": 392, "5": 0, "6": 0 };
+                var computedOpen = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0 };
                 if (latestPrevKey && parsed.days[latestPrevKey] && parsed.days[latestPrevKey].rooms) {
                     var pDay = parsed.days[latestPrevKey];
                     var pOutMap = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0 };
@@ -2248,12 +2248,22 @@
     var pendingCenterFilter = "";
     var mapRouteFilter = "all";
 
+    var lastSaveWarnAt = 0;
     function saveState() {
         try {
             if (window.localStorage) {
                 window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                return true;
             }
-        } catch (e) {}
+        } catch (e) {
+            var now = Date.now();
+            if (now - lastSaveWarnAt > 60000) {
+                lastSaveWarnAt = now;
+                try { toast("⚠ Penyimpanan penuh: data TIDAK tersimpan. Ekspor backup lalu hapus arsip lama."); } catch (e2) {}
+            }
+            return false;
+        }
+        return false;
     }
 
     function dayHasActivityOrStock(dayObj) {
@@ -2282,7 +2292,7 @@
                 return openMap;
             }
         }
-        return { "1": 0, "2": 0, "3": 453, "4": 392, "5": 0, "6": 0 };
+        return { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0 };
     }
 
     function cascadeCarryoverFrom(sourceDate) {
@@ -3733,6 +3743,17 @@
 
     setInterval(function () {
         setText("live-clock", nowHHMM());
+        var freshToday = getLocalTodayISO();
+        if (freshToday !== TODAY_OPERATIONAL) {
+            var wasOnToday = state.date === TODAY_OPERATIONAL;
+            TODAY_OPERATIONAL = freshToday;
+            if (wasOnToday) {
+                changeDate(freshToday);
+                toast("Hari operasional berganti: " + freshToday);
+            } else {
+                renderAll();
+            }
+        }
     }, 15000);
 
     function collectPeriodDays(period) {
@@ -4417,8 +4438,8 @@
                     generationConfig: { maxOutputTokens: 2048 }
                 };
                 if (modelName.indexOf("2.5") !== -1) reqBody.generationConfig.thinkingConfig = { thinkingBudget: 128 };
-                fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(state.aiDriveConfig.geminiApiKey), {
-                    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reqBody)
+                fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent", {
+                    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.aiDriveConfig.geminiApiKey }, body: JSON.stringify(reqBody)
                 }).then(function (r) { return r.json(); }).then(function (data) {
                     var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
                     var reply = parts.filter(function (p) { return p && p.text && !p.thought; }).map(function (p) { return p.text; }).join("\n").trim();
@@ -4549,8 +4570,8 @@
                 generationConfig: { maxOutputTokens: 2048 }
             };
             if (modelName.indexOf("2.5") !== -1) reqBody.generationConfig.thinkingConfig = { thinkingBudget: 128 };
-            fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(state.aiDriveConfig.geminiApiKey), {
-                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reqBody)
+            fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent", {
+                method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.aiDriveConfig.geminiApiKey }, body: JSON.stringify(reqBody)
             }).then(function (r) { return r.json(); }).then(function (data) {
                 var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
                 var txt = parts.filter(function (p) { return p && p.text && !p.thought; }).map(function (p) { return p.text; }).join("\n").replace(/```json|```/g, "").trim();
@@ -5697,13 +5718,37 @@
             reader.onload = function (ev) {
                 try {
                     var obj = JSON.parse(ev.target.result);
-                    if (obj && obj.days && obj.date) {
+                    var validDay = function (d) {
+                        return d && typeof d === "object" && d.rooms && typeof d.rooms === "object" &&
+                            Array.isArray(d.pending || []) && Array.isArray(d.completed || []);
+                    };
+                    var dayKeys = (obj && obj.days && typeof obj.days === "object" && !Array.isArray(obj.days))
+                        ? Object.keys(obj.days) : [];
+                    var looksValid = obj && typeof obj === "object" && typeof obj.date === "string" &&
+                        /^\d{4}-\d{2}-\d{2}$/.test(obj.date) && dayKeys.length > 0 &&
+                        dayKeys.every(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) && validDay(obj.days[k]); });
+                    if (looksValid) {
+                        var def = createBaselineState();
+                        if (!Array.isArray(obj.fleetMaster)) obj.fleetMaster = def.fleetMaster;
+                        if (!Array.isArray(obj.centerMaster)) obj.centerMaster = def.centerMaster;
+                        if (!Array.isArray(obj.archives)) obj.archives = [];
+                        obj.facilityConfig = Object.assign({}, def.facilityConfig, obj.facilityConfig || {});
+                        obj.aiDriveConfig = Object.assign({}, def.aiDriveConfig, obj.aiDriveConfig || {});
+                        obj.infraConfig = Object.assign({}, def.infraConfig, obj.infraConfig || {});
                         var currentKey = state.aiDriveConfig && state.aiDriveConfig.geminiApiKey;
+                        var prevState = state;
                         state = obj;
                         if (currentKey && state.aiDriveConfig && !state.aiDriveConfig.geminiApiKey) state.aiDriveConfig.geminiApiKey = currentKey;
-                        saveState(); renderAll();
+                        try {
+                            renderAll();
+                        } catch (renderErr) {
+                            state = prevState; renderAll();
+                            toast("Backup ditolak: struktur data rusak, data lama dipertahankan.");
+                            return;
+                        }
+                        saveState();
                         toast("Backup berhasil dipulihkan.");
-                    } else toast("Format file backup tidak sesuai.");
+                    } else toast("Format file backup tidak sesuai, data lama dipertahankan.");
                 } catch (e) { toast("Gagal membaca file JSON."); }
             };
             reader.readAsText(inputEl.files[0]);
