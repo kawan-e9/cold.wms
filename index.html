@@ -3795,6 +3795,12 @@
     }
 
     var photoPreview = null;
+    function isValidPhotoDate(s) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return false;
+        var p = s.split("-").map(Number);
+        var d = new Date(p[0], p[1] - 1, p[2]);
+        return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+    }
     function renderPhotoPreview(parsed) {
         var sumRooms = function (m) { return ROOM_IDS.reduce(function (a, r) { return a + (Number(m && m[r]) || 0); }, 0); };
         var outSum = sumRooms(parsed.outbound), inSum = sumRooms(parsed.inbound);
@@ -3805,13 +3811,26 @@
         if (outTot && outSum !== outTot) warns.push("출고 per kamar " + outSum + "P ≠ 합계 " + outTot + "P");
         if (inTot && inSum !== inTot) warns.push("입고 per kamar " + inSum + "P ≠ 합계 " + inTot + "P");
         if (inTot && prodTot && inTot !== prodTot) warns.push("입고 " + inTot + "P ≠ produksi 야간+주간 " + prodTot + "P");
-        var existing = (/^\d{4}-\d{2}-\d{2}$/.test(parsed.date || "") && state.days[parsed.date] && state.days[parsed.date].photoReport) || null;
+        var dateValid = isValidPhotoDate(parsed.date);
+        var notes = [];
+        if (!dateValid) warns.push("⛔ Tanggal terbaca tidak valid (" + (parsed.date || "kosong") + "). Impor diblokir; foto ulang laporan agar tanggal terbaca benar.");
+        var existing = (dateValid && state.days[parsed.date] && state.days[parsed.date].photoReport) || null;
         if (existing) {
-            var diffRooms = ROOM_IDS.filter(function (r) {
+            var diffOutRooms = ROOM_IDS.filter(function (r) {
                 return (Number(existing.outbound && existing.outbound[r]) || 0) !== (Number(parsed.outbound && parsed.outbound[r]) || 0);
             });
-            if (diffRooms.length || existing.inboundTotal !== inTot) {
-                warns.push("⚠ Tanggal ini sudah punya impor foto sebelumnya dengan angka berbeda (kamar " + (diffRooms.join(",") || "-") + "). Periksa versi mana yang benar.");
+            var hasStoredInbound = !!(existing.inbound && typeof existing.inbound === "object");
+            var diffInRooms = hasStoredInbound ? ROOM_IDS.filter(function (r) {
+                return (Number(existing.inbound[r]) || 0) !== (Number(parsed.inbound && parsed.inbound[r]) || 0);
+            }) : [];
+            if (diffOutRooms.length || diffInRooms.length || existing.inboundTotal !== inTot) {
+                var diffParts = [];
+                if (diffInRooms.length) diffParts.push("입고 kamar " + diffInRooms.map(function (r) { return "K" + r; }).join(","));
+                if (diffOutRooms.length) diffParts.push("출고 kamar " + diffOutRooms.map(function (r) { return "K" + r; }).join(","));
+                if (existing.inboundTotal !== inTot) diffParts.push("total 입고 " + (Number(existing.inboundTotal) || 0) + "P → " + inTot + "P");
+                warns.push("⚠ Tanggal ini sudah punya impor foto sebelumnya dengan angka berbeda (" + diffParts.join("; ") + "). Periksa versi mana yang benar.");
+            } else if (!hasStoredInbound) {
+                notes.push("Impor sebelumnya dari versi lama belum menyimpan 입고 per kamar, jadi distribusi kamar tidak bisa dibandingkan otomatis. Cek 입고 per kamar manual sebelum menerapkan.");
             }
         }
         var roomLine = function (label, m) {
@@ -3821,12 +3840,17 @@
             "<div class='font-extrabold'>Tanggal terbaca: " + esc(parsed.date || "?") + "</div>" +
             "<div>" + esc(roomLine("입고 masuk", parsed.inbound)) + " = <b>" + inSum + "P</b></div>" +
             "<div>" + esc(roomLine("출고 keluar", parsed.outbound)) + " = <b>" + outSum + "P</b></div>" +
-            "<div>야간 생산 백 " + (Number(parsed.nightProd && parsed.nightProd.white) || 0) + "P · 주간 생산 백 " + (Number(parsed.dayProd && parsed.dayProd.white) || 0) + "P</div>" +
+            "<div>야간 생산 청 " + (Number(parsed.nightProd && parsed.nightProd.blue) || 0) + "P · 백 " + (Number(parsed.nightProd && parsed.nightProd.white) || 0) + "P</div>" +
+            "<div>주간 생산 청 " + (Number(parsed.dayProd && parsed.dayProd.blue) || 0) + "P · 백 " + (Number(parsed.dayProd && parsed.dayProd.white) || 0) + "P</div>" +
             (warns.length ? "<div class='text-red-700 font-bold mt-1'>" + warns.map(esc).join("<br>") + "</div>"
                           : "<div class='text-emerald-700 font-bold mt-1'>✓ Total konsisten.</div>") +
+            (notes.length ? "<div class='text-amber-700 font-bold mt-1'>" + notes.map(esc).join("<br>") + "</div>" : "") +
             "<div class='text-slate-500 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
         var btn = el("btn-photo-apply");
-        if (btn) { btn.disabled = false; btn.textContent = "Terapkan ke " + (parsed.date || state.date); }
+        if (btn) {
+            btn.disabled = !dateValid;
+            btn.textContent = dateValid ? "Terapkan ke " + parsed.date : "Tanggal tidak valid";
+        }
     }
 
     window.WMS = {
@@ -4558,24 +4582,31 @@
 
         applyPhotoImport: function () {
             if (!photoPreview) return;
-            var targetDate = (/^\d{4}-\d{2}-\d{2}$/.test(photoPreview.date || "")) ? photoPreview.date : state.date;
+            if (!isValidPhotoDate(photoPreview.date)) {
+                toast("Tanggal terbaca tidak valid. Impor diblokir; foto ulang laporan.");
+                return;
+            }
+            var targetDate = photoPreview.date;
             var dObj = getDay(targetDate);
+            var storedInbound = {}, storedOutbound = {};
             ROOM_IDS.forEach(function (r) {
-                var inQty = Number(photoPreview.inbound && photoPreview.inbound[r]) || 0;
-                if (inQty > 0) dObj.rooms[r].inbound = inQty;
+                var inQty = Math.max(0, Number(photoPreview.inbound && photoPreview.inbound[r]) || 0);
+                dObj.rooms[r].inbound = inQty;
+                storedInbound[r] = inQty;
+                storedOutbound[r] = Math.max(0, Number(photoPreview.outbound && photoPreview.outbound[r]) || 0);
             });
             if (!dObj.shiftSheet) dObj.shiftSheet = createDefaultShiftSheet();
             var setPair = function (key, src) {
-                if (!src) return;
-                if (Number(src.blue) > 0) dObj.shiftSheet[key].blue = String(Number(src.blue));
-                if (Number(src.white) > 0) dObj.shiftSheet[key].white = String(Number(src.white));
+                dObj.shiftSheet[key].blue = String(Math.max(0, Number(src && src.blue) || 0));
+                dObj.shiftSheet[key].white = String(Math.max(0, Number(src && src.white) || 0));
             };
             setPair("nightProd", photoPreview.nightProd);
             setPair("dayProd", photoPreview.dayProd);
             setPair("coldOut", photoPreview.coldOut);
             dObj.photoReport = {
                 importedAt: new Date().toISOString(),
-                outbound: photoPreview.outbound || {},
+                inbound: storedInbound,
+                outbound: storedOutbound,
                 outboundTotal: Number(photoPreview.outboundTotal) || 0,
                 inboundTotal: Number(photoPreview.inboundTotal) || 0,
                 centers: photoPreview.centers || {}
