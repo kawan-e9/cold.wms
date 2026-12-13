@@ -1,0 +1,27 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Salin file web ke assets Android
+        run: |
+          mkdir -p app/src/main/assets
+          cp index.html manifest.json sw.js icon-192.png icon-512.png tailwind-helpers.css app/src/main/assets/ || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK debug
+        run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cold-wms-apk
+          path: app/build/outputs/apk/debug/*.apk

@@ -1,0 +1,9 @@
+*.keystore
+.keystore-password
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+.DS_Store

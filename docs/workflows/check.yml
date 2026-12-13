@@ -1,0 +1,12 @@
+name: Periksa Web
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Periksa file inti ada
+        run: test -f index.html && test -f manifest.json && test -f sw.js
