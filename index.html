@@ -451,10 +451,14 @@
         </div>
 
         <!-- 3 Quick Action Pills -->
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-4 gap-1.5">
             <button type="button" onclick="WMS.openKakaoModal(false)" class="h-[38px] inline-flex items-center justify-center gap-1 px-2 rounded-2xl bg-sky-500/18 backdrop-blur-md border border-white/75 text-sky-900 text-[10.5px] font-bold shadow-2xs hover:bg-sky-500/25 btn-1line">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
                 <span>Import Jadwal</span>
+            </button>
+            <button type="button" onclick="WMS.openPhotoModal()" class="h-[38px] inline-flex items-center justify-center gap-1 px-2 rounded-2xl bg-violet-500/18 backdrop-blur-md border border-white/75 text-violet-900 text-[10.5px] font-bold shadow-2xs hover:bg-violet-500/25 btn-1line">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Foto Laporan</span>
             </button>
             <button type="button" onclick="WMS.openKoreksiModal()" class="h-[38px] inline-flex items-center justify-center gap-1 px-2 rounded-2xl bg-amber-500/20 backdrop-blur-md border border-white/75 text-amber-950 text-[10.5px] font-bold shadow-2xs hover:bg-amber-500/30 btn-1line">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
@@ -1386,6 +1390,22 @@
 <!-- =====================================================================
      MODAL 1: IMPORT JADWAL KAKAOTALK (DIRECT CHILD OF BODY)
      ===================================================================== -->
+<div id="photo-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
+        <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm">📸 Impor Foto Laporan Harian (일일 업무 보고)</span>
+            <button type="button" onclick="WMS.closeModal('photo-modal')" class="w-7 h-7 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none">&times;</button>
+        </div>
+        <p class="text-[11px] text-slate-600">Pilih foto/scan laporan. Gemini membaca tabel 출고·입고 per kamar dan produksi 야간·주간, lalu sistem memvalidasi totalnya. Hasilnya draf: periksa dulu sebelum diterapkan.</p>
+        <input type="file" id="photo-file-input" accept="image/*" onchange="WMS.handlePhotoFile(this)" class="w-full text-xs">
+        <div id="photo-preview-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700">Belum ada foto dipilih.</div>
+        <div class="flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('photo-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" id="btn-photo-apply" onclick="WMS.applyPhotoImport()" disabled class="px-3.5 py-1.5 rounded-2xl bg-violet-600 text-white text-xs font-bold disabled:opacity-40">Terapkan ke Hari Ini</button>
+        </div>
+    </div>
+</div>
+
 <div id="kakao-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
     <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
         <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
@@ -3773,6 +3793,41 @@
         return (wKeys.length ? wKeys : [target]).map(getDay);
     }
 
+    var photoPreview = null;
+    function renderPhotoPreview(parsed) {
+        var sumRooms = function (m) { return ROOM_IDS.reduce(function (a, r) { return a + (Number(m && m[r]) || 0); }, 0); };
+        var outSum = sumRooms(parsed.outbound), inSum = sumRooms(parsed.inbound);
+        var outTot = Number(parsed.outboundTotal) || 0, inTot = Number(parsed.inboundTotal) || 0;
+        var prodTot = (Number(parsed.nightProd && parsed.nightProd.blue) || 0) + (Number(parsed.nightProd && parsed.nightProd.white) || 0) +
+                      (Number(parsed.dayProd && parsed.dayProd.blue) || 0) + (Number(parsed.dayProd && parsed.dayProd.white) || 0);
+        var warns = [];
+        if (outTot && outSum !== outTot) warns.push("출고 per kamar " + outSum + "P ≠ 합계 " + outTot + "P");
+        if (inTot && inSum !== inTot) warns.push("입고 per kamar " + inSum + "P ≠ 합계 " + inTot + "P");
+        if (inTot && prodTot && inTot !== prodTot) warns.push("입고 " + inTot + "P ≠ produksi 야간+주간 " + prodTot + "P");
+        var existing = (/^\d{4}-\d{2}-\d{2}$/.test(parsed.date || "") && state.days[parsed.date] && state.days[parsed.date].photoReport) || null;
+        if (existing) {
+            var diffRooms = ROOM_IDS.filter(function (r) {
+                return (Number(existing.outbound && existing.outbound[r]) || 0) !== (Number(parsed.outbound && parsed.outbound[r]) || 0);
+            });
+            if (diffRooms.length || existing.inboundTotal !== inTot) {
+                warns.push("⚠ Tanggal ini sudah punya impor foto sebelumnya dengan angka berbeda (kamar " + (diffRooms.join(",") || "-") + "). Periksa versi mana yang benar.");
+            }
+        }
+        var roomLine = function (label, m) {
+            return label + ": " + ROOM_IDS.map(function (r) { return "K" + r + " " + (Number(m && m[r]) || 0) + "P"; }).join(" · ");
+        };
+        setHTML("photo-preview-box",
+            "<div class='font-extrabold'>Tanggal terbaca: " + esc(parsed.date || "?") + "</div>" +
+            "<div>" + esc(roomLine("입고 masuk", parsed.inbound)) + " = <b>" + inSum + "P</b></div>" +
+            "<div>" + esc(roomLine("출고 keluar", parsed.outbound)) + " = <b>" + outSum + "P</b></div>" +
+            "<div>야간 생산 백 " + (Number(parsed.nightProd && parsed.nightProd.white) || 0) + "P · 주간 생산 백 " + (Number(parsed.dayProd && parsed.dayProd.white) || 0) + "P</div>" +
+            (warns.length ? "<div class='text-red-700 font-bold mt-1'>" + warns.map(esc).join("<br>") + "</div>"
+                          : "<div class='text-emerald-700 font-bold mt-1'>✓ Total konsisten.</div>") +
+            "<div class='text-slate-500 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
+        var btn = el("btn-photo-apply");
+        if (btn) { btn.disabled = false; btn.textContent = "Terapkan ke " + (parsed.date || state.date); }
+    }
+
     window.WMS = {
         switchTab: switchTab,
         runAutoSequenceQueue: function () {
@@ -4450,6 +4505,84 @@
             } else {
                 setText("ai-agent-banner", "Mode Lokal Aktif: Ketik '5856 4 6' (1 kamar), '5856 3:3 4:3' (pecah 2 kamar), atau '입고 K3 25'.");
             }
+        },
+
+        openPhotoModal: function () {
+            photoPreview = null;
+            var btn = el("btn-photo-apply"); if (btn) btn.disabled = true;
+            setHTML("photo-preview-box", "Belum ada foto dipilih.");
+            showEl("photo-modal", true);
+        },
+
+        handlePhotoFile: function (inputEl) {
+            var file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            if (!state.aiDriveConfig.geminiApiKey) {
+                setHTML("photo-preview-box", "⚠ Gemini API Key belum diisi. Isi dulu di Pengaturan AI & Drive.");
+                return;
+            }
+            setHTML("photo-preview-box", "Membaca foto dengan Gemini…");
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                var dataUrl = String(ev.target.result || "");
+                var b64 = dataUrl.split(",")[1] || "";
+                var mime = file.type || "image/jpeg";
+                var modelName = state.aiDriveConfig.geminiModel || "gemini-2.5-flash";
+                var prompt = "Baca foto laporan harian pabrik Korea '3공장 출하팀 일일 업무 보고'. " +
+                    "Tabel kiri 출고 (keluar), tabel kanan 입고 (masuk), kolom kamar 1-6, baris produk 쿠팡500(청), 쿠팡350(청), 쿠팡500(백), 쿠팡350(백), 오아시스. " +
+                    "Tabel bawah kiri: 야간 생산, 주간 생산, 냉동 출고, 냉장 재고, 전실재고 dengan kolom 청 dan 백. " +
+                    "Jawab HANYA JSON valid tanpa markdown: {\"date\":\"YYYY-MM-DD\",\"outbound\":{\"1\":0,\"2\":0,\"3\":0,\"4\":0,\"5\":0,\"6\":0},\"inbound\":{\"1\":0,\"2\":0,\"3\":0,\"4\":0,\"5\":0,\"6\":0}," +
+                    "\"outboundTotal\":0,\"inboundTotal\":0,\"nightProd\":{\"blue\":0,\"white\":0},\"dayProd\":{\"blue\":0,\"white\":0},\"coldOut\":{\"blue\":0,\"white\":0}," +
+                    "\"centers\":{}} . outbound/inbound adalah jumlah semua baris produk per kamar. Sel kosong = 0. centers isi nama center dan total palet bila terisi.";
+                fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": state.aiDriveConfig.geminiApiKey },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: b64 } }] }],
+                        generationConfig: { maxOutputTokens: 2048, responseMimeType: "application/json" }
+                    })
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                    var txt = parts.filter(function (x) { return x && x.text && !x.thought; }).map(function (x) { return x.text; }).join("").trim();
+                    var parsed = JSON.parse(txt.replace(/```json|```/g, "").trim());
+                    photoPreview = parsed;
+                    renderPhotoPreview(parsed);
+                }).catch(function () {
+                    setHTML("photo-preview-box", "⚠ Gagal membaca foto. Periksa API key, koneksi, dan kejelasan foto, lalu coba lagi.");
+                });
+            };
+            reader.readAsDataURL(file);
+            inputEl.value = "";
+        },
+
+        applyPhotoImport: function () {
+            if (!photoPreview) return;
+            var targetDate = (/^\d{4}-\d{2}-\d{2}$/.test(photoPreview.date || "")) ? photoPreview.date : state.date;
+            var dObj = getDay(targetDate);
+            ROOM_IDS.forEach(function (r) {
+                var inQty = Number(photoPreview.inbound && photoPreview.inbound[r]) || 0;
+                if (inQty > 0) dObj.rooms[r].inbound = inQty;
+            });
+            if (!dObj.shiftSheet) dObj.shiftSheet = createDefaultShiftSheet();
+            var setPair = function (key, src) {
+                if (!src) return;
+                if (Number(src.blue) > 0) dObj.shiftSheet[key].blue = String(Number(src.blue));
+                if (Number(src.white) > 0) dObj.shiftSheet[key].white = String(Number(src.white));
+            };
+            setPair("nightProd", photoPreview.nightProd);
+            setPair("dayProd", photoPreview.dayProd);
+            setPair("coldOut", photoPreview.coldOut);
+            dObj.photoReport = {
+                importedAt: new Date().toISOString(),
+                outbound: photoPreview.outbound || {},
+                outboundTotal: Number(photoPreview.outboundTotal) || 0,
+                inboundTotal: Number(photoPreview.inboundTotal) || 0,
+                centers: photoPreview.centers || {}
+            };
+            if (targetDate !== state.date) changeDate(targetDate);
+            saveState(); renderAll();
+            showEl("photo-modal", false);
+            toast("Foto laporan diterapkan ke " + targetDate + ": 입고 per kamar + produksi terisi.");
         },
 
         openKakaoModal: function (withExample) {
