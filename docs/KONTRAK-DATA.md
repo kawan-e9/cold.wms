@@ -315,6 +315,10 @@ Makna aturan:
 | `sw.js` | Service worker PWA; cache hanya aset sendiri + Tailwind CDN |
 | `manifest.json` | Manifest PWA |
 | `tools/cek.py` | Gerbang pra-push (Python stdlib) |
+| `tools/cold_data.py` | Modul bersama: validasi backup + rumus §9 |
+| `tools/validasi_backup.py` | Validator file backup JSON (§11) |
+| `tools/laporan.py` | Rekap/tren dari file backup (§11) |
+| `tools/contoh_backup.json` | Contoh backup 3 hari untuk uji alat |
 | `docs/KONTRAK-DATA.md` | Dokumen ini |
 
 Urutan muat yang wajib dipertahankan: Tailwind CDN → `style.css` di head;
@@ -322,3 +326,60 @@ Urutan muat yang wajib dipertahankan: Tailwind CDN → `style.css` di head;
 `WMS.*`, jadi `app.js` harus termuat sebelum pengguna berinteraksi dan
 sebelum `sky.js` (sky tidak bergantung pada WMS, tetapi urutan aslinya
 dipertahankan).
+
+## 11. Alat Python Fase 2 (validator & laporan)
+
+Kedua alat hanya memakai stdlib Python, berjalan di komputer (bukan di
+HP), dan membaca file backup hasil ekspor aplikasi (§8). Rumus angkanya
+sama dengan `calcSummary()` di `app.js` (§9), termasuk `other`/`unset`,
+produksi belum teralokasi, dan selisih `coldOut`.
+
+### Validator backup
+
+```
+python3 tools/validasi_backup.py <file-backup.json>
+```
+
+- Memvalidasi struktur `state`/`days`, tanggal kalender sah,
+  `rooms` K1–K6 dengan `opening`/`inbound` bilangan bulat ≥ 0,
+  `shiftSheet`, item `pending`/`completed`/`cancelled` (`pallets` bulat
+  0–10.000, `roomSplits` maks. 12 entri), dan `stockLogs`.
+- Menolak file yang masih membawa API key/token (mis.
+  `aiDriveConfig.geminiApiKey` tidak kosong): backup sah selalu
+  mengosongkannya (§8). Nilai rahasia tidak pernah dicetak; kunci yang
+  terlanjur ada di file harus dianggap bocor dan diganti baru.
+- Hal mencurigakan tapi sah dilaporkan sebagai **peringatan**, bukan
+  penolakan: sisa kamar/Sisa Fisik negatif hasil hitung, total
+  `photoReport`/`archives` tidak cocok jumlah per kamar/hitung ulang,
+  id ganda, `room` tidak dikenal (dihitung aplikasi sebagai `unset`),
+  `roomSplits` 1 entri (diabaikan aplikasi).
+- Keluar dengan kode 0 bila sah, 1 bila tidak sah. Validator ini lebih
+  ketat daripada impor di aplikasi pada satu titik: keenam kamar wajib
+  ada dengan angka bulat, sedangkan aplikasi menoleransi kamar hilang
+  atau kosong. File yang lolos validator pasti lolos impor aplikasi;
+  sebaliknya belum tentu.
+
+### Laporan rekap
+
+```
+python3 tools/laporan.py <file-backup.json> [--csv keluaran.csv]
+```
+
+- Backup divalidasi dulu dengan aturan yang sama; file tidak sah
+  ditolak dan laporan dibatalkan.
+- Keluaran terminal: rekap per hari (stok awal, inbound efektif,
+  outbound selesai per kamar K1–K6 termasuk `other`/`unset`, Sisa
+  Fisik), produksi malam/siang 청/백 per hari, center tujuan terbanyak
+  (palet dan rit selesai), tren 7 dan 30 hari terakhir (jendela
+  kalender dari tanggal data terakhir; rata-rata per hari berdata),
+  dan kamar tersibuk.
+- `--csv` menulis satu baris per hari (tanggal, stok awal, inbound,
+  produksi, outbound per kamar, koreksi, Sisa Fisik, jumlah rit) untuk
+  dibuka di spreadsheet.
+
+### Contoh uji
+
+`tools/contoh_backup.json` adalah contoh buatan 3 hari
+(2026-12-10 s.d. 2026-12-12) tanpa data pribadi, untuk mencoba kedua
+alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
+982 → 1017 → 1043 P.

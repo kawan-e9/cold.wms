@@ -1,0 +1,449 @@
+{
+    "aiDriveConfig": {
+        "geminiApiKey": "",
+        "geminiModel": "gemini-2.5-flash"
+    },
+    "archives": [
+        {
+            "closing": 982,
+            "date": "2026-12-10",
+            "doneRit": 3,
+            "id": "arch-2026-12-10",
+            "inbound": 95,
+            "opening": 941,
+            "outbound": 54,
+            "status": "Terverifikasi / Tutup Hari",
+            "totalRit": 3
+        }
+    ],
+    "date": "2026-12-12",
+    "days": {
+        "2026-12-10": {
+            "cancelled": [],
+            "completed": [
+                {
+                    "actualTime": "07:32",
+                    "center": "\uace4\uc9c0\uc554",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-1",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 1",
+                    "room": "1",
+                    "schedTime": "07:30",
+                    "sku": "\ucfe0\ud321 350"
+                },
+                {
+                    "actualTime": "09:05",
+                    "center": "\uace4\uc9c0\uc554",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-2",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 2",
+                    "room": "2",
+                    "schedTime": "09:00",
+                    "sku": "\ucfe0\ud321 350"
+                },
+                {
+                    "actualTime": "11:10",
+                    "center": "\uc6a9\uc778",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-3",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 3",
+                    "room": "3",
+                    "schedTime": "11:00",
+                    "sku": "\ucfe0\ud321 350"
+                }
+            ],
+            "date": "2026-12-10",
+            "pending": [],
+            "photoReport": {
+                "centers": {
+                    "\uace4\uc9c0\uc554": 36,
+                    "\uc6a9\uc778": 18
+                },
+                "importedAt": "2026-12-10T09:00:00.000Z",
+                "inbound": {
+                    "1": 43,
+                    "2": 0,
+                    "3": 40,
+                    "4": 12,
+                    "5": 0,
+                    "6": 0
+                },
+                "inboundTotal": 95,
+                "outbound": {
+                    "1": 18,
+                    "2": 18,
+                    "3": 18,
+                    "4": 0,
+                    "5": 0,
+                    "6": 0
+                },
+                "outboundTotal": 54
+            },
+            "rooms": {
+                "1": {
+                    "inbound": 43,
+                    "opening": 100
+                },
+                "2": {
+                    "inbound": 0,
+                    "opening": 50
+                },
+                "3": {
+                    "inbound": 40,
+                    "opening": 399
+                },
+                "4": {
+                    "inbound": 12,
+                    "opening": 392
+                },
+                "5": {
+                    "inbound": 0,
+                    "opening": 0
+                },
+                "6": {
+                    "inbound": 0,
+                    "opening": 0
+                }
+            },
+            "shiftSheet": {
+                "anteroomStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "chillerStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "coldOut": {
+                    "blue": "",
+                    "white": 54
+                },
+                "dayProd": {
+                    "blue": "",
+                    "white": ""
+                },
+                "nightProd": {
+                    "blue": "",
+                    "white": 95
+                }
+            },
+            "stockLogs": [],
+            "verification": {
+                "note": "",
+                "status": "Terverifikasi / Tutup Hari",
+                "supervisor": "",
+                "worker": "Operator"
+            }
+        },
+        "2026-12-11": {
+            "cancelled": [],
+            "completed": [
+                {
+                    "actualTime": "08:04",
+                    "center": "\uace4\uc9c0\uc554",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-4",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 1",
+                    "room": "3",
+                    "roomSplits": [
+                        {
+                            "pallets": 12,
+                            "room": "3"
+                        },
+                        {
+                            "pallets": 6,
+                            "room": "4"
+                        }
+                    ],
+                    "schedTime": "08:00",
+                    "sku": "\ucfe0\ud321 350"
+                },
+                {
+                    "actualTime": "10:07",
+                    "center": "\uc6a9\uc778",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-5",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 2",
+                    "room": "other",
+                    "schedTime": "10:00",
+                    "sku": "\ucfe0\ud321 350"
+                },
+                {
+                    "actualTime": "13:12",
+                    "center": "\uc131\ub0a8",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-6",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 3",
+                    "room": "unset",
+                    "schedTime": "13:00",
+                    "sku": "\ucfe0\ud321 350"
+                }
+            ],
+            "date": "2026-12-11",
+            "pending": [
+                {
+                    "actualTime": "",
+                    "center": "\uace4\uc9c0\uc554",
+                    "driver": "",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "p-contoh-1",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "",
+                    "rit": "Rit 4",
+                    "room": "3",
+                    "schedTime": "15:00",
+                    "sku": "\ucfe0\ud321 350"
+                }
+            ],
+            "rooms": {
+                "1": {
+                    "inbound": 0,
+                    "opening": 125
+                },
+                "2": {
+                    "inbound": 45,
+                    "opening": 32
+                },
+                "3": {
+                    "inbound": 15,
+                    "opening": 421
+                },
+                "4": {
+                    "inbound": 29,
+                    "opening": 404
+                },
+                "5": {
+                    "inbound": 0,
+                    "opening": 0
+                },
+                "6": {
+                    "inbound": 0,
+                    "opening": 0
+                }
+            },
+            "shiftSheet": {
+                "anteroomStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "chillerStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "coldOut": {
+                    "blue": "",
+                    "white": 54
+                },
+                "dayProd": {
+                    "blue": "",
+                    "white": 3
+                },
+                "nightProd": {
+                    "blue": "",
+                    "white": 86
+                }
+            },
+            "stockLogs": [],
+            "verification": {
+                "note": "",
+                "status": "Draft",
+                "supervisor": "",
+                "worker": "Operator"
+            }
+        },
+        "2026-12-12": {
+            "cancelled": [
+                {
+                    "actualTime": "",
+                    "center": "\uc131\ub0a8",
+                    "driver": "",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "x-contoh-1",
+                    "issueRemark": "",
+                    "issueTag": "Truk Telat",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "",
+                    "rit": "Rit 3",
+                    "room": "4",
+                    "schedTime": "14:00",
+                    "sku": "\ucfe0\ud321 350"
+                }
+            ],
+            "completed": [
+                {
+                    "actualTime": "08:33",
+                    "center": "\uace4\uc9c0\uc554",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-7",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 1",
+                    "room": "3",
+                    "schedTime": "08:30",
+                    "sku": "\ucfe0\ud321 350"
+                },
+                {
+                    "actualTime": "10:41",
+                    "center": "\uc6a9\uc778",
+                    "driver": "\uae30\uc0ac",
+                    "grade": "\ubc31\uc0c9 (Putih)",
+                    "id": "c-contoh-8",
+                    "issueRemark": "",
+                    "issueTag": "Normal",
+                    "loadType": "\ucd9c\uace0",
+                    "note": "",
+                    "pallets": 18,
+                    "phone": "",
+                    "plate": "\uacbd\uae3000\uc5440000",
+                    "rit": "Rit 2",
+                    "room": "3",
+                    "schedTime": "10:30",
+                    "sku": "\ucfe0\ud321 350"
+                }
+            ],
+            "date": "2026-12-12",
+            "pending": [],
+            "rooms": {
+                "1": {
+                    "inbound": 0,
+                    "opening": 125
+                },
+                "2": {
+                    "inbound": 0,
+                    "opening": 77
+                },
+                "3": {
+                    "inbound": 36,
+                    "opening": 424
+                },
+                "4": {
+                    "inbound": 0,
+                    "opening": 427
+                },
+                "5": {
+                    "inbound": 0,
+                    "opening": 0
+                },
+                "6": {
+                    "inbound": 0,
+                    "opening": 0
+                }
+            },
+            "shiftSheet": {
+                "anteroomStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "chillerStock": {
+                    "blue": "",
+                    "white": ""
+                },
+                "coldOut": {
+                    "blue": "",
+                    "white": 54
+                },
+                "dayProd": {
+                    "blue": "",
+                    "white": ""
+                },
+                "nightProd": {
+                    "blue": "",
+                    "white": 50
+                }
+            },
+            "stockLogs": [
+                {
+                    "delta": -6,
+                    "id": "lg-contoh-1",
+                    "kind": "koreksi",
+                    "label": "[\uc2e4\uc0ac \uc870\uc815] Kamar 4 (-6 P)",
+                    "room": "4",
+                    "time": "16:05"
+                }
+            ],
+            "verification": {
+                "note": "",
+                "status": "Draft",
+                "supervisor": "",
+                "worker": "Operator"
+            }
+        }
+    },
+    "facilityConfig": {
+        "lowStockThreshold": 50
+    },
+    "fleetMaster": [
+        {
+            "center": "\uace4\uc9c0\uc554",
+            "driver": "\uae30\uc0ac",
+            "id": "f-contoh-1",
+            "phone": "",
+            "plate": "\uacbd\uae3000\uc5440000"
+        }
+    ],
+    "kakaoMapDict": {},
+    "otherLabel": "Lainnya",
+    "stokLangsungMode": true
+}
