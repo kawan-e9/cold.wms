@@ -6344,5 +6344,12 @@ button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12
  var d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
  tick();setInterval(tick,10000);})();
 </script>
+
+<style>
+/* Tanpa outline: beda warna saja */
+.lg-card,.lg-card-tint,.lg-dark-card,.lg-header,.lg-pill-btn,.lg-input{border-color:transparent!important}
+button{border-color:transparent!important}
+[class*="border-"]{border-color:transparent!important}
+</style>
 </body>
 </html>
