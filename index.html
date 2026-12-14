@@ -6234,5 +6234,11 @@ button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12
    mode=[71,73,75,77,85,86].indexOf(c)>=0?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].indexOf(c)>=0?"rain":"clear";}).catch(function(){});
 })();
 </script>
+
+<script>
+(function(){function tick(){var el=document.getElementById("live-clock");if(!el)return;
+ var d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+ tick();setInterval(tick,10000);})();
+</script>
 </body>
 </html>
