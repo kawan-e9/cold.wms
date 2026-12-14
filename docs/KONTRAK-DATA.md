@@ -384,7 +384,7 @@ python3 tools/laporan.py <file-backup.json> [--csv keluaran.csv]
 alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
 982 → 1017 → 1043 P.
 
-## 12. v4.0: penyimpanan, skema, undo, antrean; v4.1 pintasan CamScanner
+## 12. v4.0: penyimpanan, skema, undo, antrean; v4.1–4.2 pintasan CamScanner
 
 - **IndexedDB utama** (`cold-wms-db`, store `kv`, kunci `state`),
   localStorage kunci lama tetap cermin cadangan. Saat pertama jalan,
@@ -407,8 +407,12 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   hasil di HP tidak optimal. Tombol **Buka CamScanner** di aksi cepat
   membuka aplikasi CamScanner (`com.intsig.camscanner`) lewat intent URL
   berpaket dengan fallback halaman Play Store bila tidak terpasang
-  (di WebView APK lewat `AndroidBridge.openExternal` + fallback native
-  di `MainActivity`; di Chrome lewat `S.browser_fallback_url`; bukan
+  (di WebView APK lewat `AndroidBridge.openExternal`; sejak v4.2
+  `MainActivity` membuka launch intent paketnya langsung lewat
+  `PackageManager.getLaunchIntentForPackage` — intent implisit
+  MAIN/LAUNCHER terbukti gagal resolve di HP walau CamScanner
+  terpasang — dan fallback native Play Store hanya dipakai bila
+  launch intent-nya null; di Chrome lewat `S.browser_fallback_url`; bukan
   Android langsung ke Play Store). Alur akhir shift: pindai kertas di
   CamScanner, kirim ke KakaoTalk dari sana, lalu hasil pindaiannya
   dipilih lewat **Foto Laporan** seperti semula.

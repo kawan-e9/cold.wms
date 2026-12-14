@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.1";
+    var APP_VERSION = "4.2";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -518,8 +518,9 @@
     }
     /* Buka CamScanner. Android: intent URL berpaket dengan fallback Play
        Store (Chrome menghormati S.browser_fallback_url; WebView APK lewat
-       AndroidBridge.openExternal, MainActivity mencoba fallback yang sama
-       bila paket tidak terpasang). Bukan Android: halaman Play Store. */
+       AndroidBridge.openExternal, MainActivity membuka launch intent
+       paketnya langsung dan hanya memakai fallback bila paket tidak
+       terpasang). Bukan Android: halaman Play Store. */
     function openCamScanner() {
         var isAndroid = /Android/i.test((window.navigator && navigator.userAgent) || "");
         if (!isAndroid) {

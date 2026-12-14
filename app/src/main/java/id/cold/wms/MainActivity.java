@@ -190,6 +190,27 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    /** Buka S.browser_fallback_url dari intent URL (mis. halaman Play
+     *  Store CamScanner), seperti Chrome. True bila berhasil dibuka. */
+    private boolean openBrowserFallback(Intent intent) {
+        String fallback = null;
+        try {
+            if (intent != null) {
+                fallback = intent.getStringExtra("browser_fallback_url");
+            }
+        } catch (Exception ignored) {}
+        if (fallback != null && (fallback.startsWith("https://")
+                || fallback.startsWith("http://"))) {
+            try {
+                Intent fb = new Intent(Intent.ACTION_VIEW, Uri.parse(fallback));
+                fb.addCategory(Intent.CATEGORY_BROWSABLE);
+                startActivity(fb);
+                return true;
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
     private void openExternal(final String url) {
         runOnUiThread(new Runnable() {
             @Override
@@ -201,34 +222,61 @@ public class MainActivity extends Activity {
                     } else {
                         intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     }
+                    String pkg = intent.getPackage();
+                    boolean launcherShortcut = pkg != null && !pkg.isEmpty()
+                            && (intent.getAction() == null
+                                || Intent.ACTION_MAIN.equals(intent.getAction()));
+                    if (launcherShortcut) {
+                        // Pintasan membuka aplikasi (mis. CamScanner):
+                        // intent implisit MAIN/LAUNCHER berpaket terbukti
+                        // gagal resolve di lapangan walau aplikasinya
+                        // terpasang, sehingga fallback Play Store yang
+                        // jalan. Cara paling andal: minta launch intent
+                        // resmi paket itu ke PackageManager (komponen
+                        // eksplisit), lalu jalankan langsung. Paketnya
+                        // dideklarasikan di <queries> AndroidManifest
+                        // agar terlihat (package visibility Android 11+);
+                        // tanpa itu getLaunchIntentForPackage bisa null
+                        // walau aplikasinya terpasang.
+                        Intent launch = null;
+                        try {
+                            launch = getPackageManager()
+                                    .getLaunchIntentForPackage(pkg);
+                        } catch (Exception ignored) {}
+                        if (launch != null) {
+                            try {
+                                startActivity(launch);
+                                return;
+                            } catch (Exception ignored) {
+                                // Lanjut ke intent asli / fallback di bawah.
+                            }
+                        }
+                        // Launch intent null berarti paket tidak terpasang,
+                        // tidak terlihat, atau tidak punya aktivitas
+                        // launcher: hormati browser_fallback_url
+                        // (Play Store). Bila tidak ada fallback, coba
+                        // intent aslinya sekali sebagai usaha terakhir.
+                        if (openBrowserFallback(intent)) return;
+                        try {
+                            startActivity(intent);
+                        } catch (Exception e) {
+                            toast("Tidak bisa membuka tautan: " + url);
+                        }
+                        return;
+                    }
                     // BROWSABLE hanya untuk tautan web; menambahkannya ke
-                    // intent MAIN/LAUNCHER (mis. pintasan CamScanner) bisa
-                    // membuat resolusi gagal walau aplikasinya terpasang.
+                    // intent MAIN/LAUNCHER bisa membuat resolusi gagal
+                    // walau aplikasinya terpasang.
                     if (!Intent.ACTION_MAIN.equals(intent.getAction())) {
                         intent.addCategory(Intent.CATEGORY_BROWSABLE);
                     }
                     startActivity(intent);
                 } catch (Exception e) {
                     // Paket tujuan tidak terpasang: hormati
-                    // S.browser_fallback_url dari intent URL (mis. halaman
-                    // Play Store CamScanner), seperti Chrome.
-                    String fallback = null;
-                    try {
-                        if (intent != null) {
-                            fallback = intent.getStringExtra("browser_fallback_url");
-                        }
-                    } catch (Exception ignored) {}
-                    boolean opened = false;
-                    if (fallback != null && (fallback.startsWith("https://")
-                            || fallback.startsWith("http://"))) {
-                        try {
-                            Intent fb = new Intent(Intent.ACTION_VIEW, Uri.parse(fallback));
-                            fb.addCategory(Intent.CATEGORY_BROWSABLE);
-                            startActivity(fb);
-                            opened = true;
-                        } catch (Exception ignored) {}
+                    // S.browser_fallback_url dari intent URL, seperti Chrome.
+                    if (!openBrowserFallback(intent)) {
+                        toast("Tidak bisa membuka tautan: " + url);
                     }
-                    if (!opened) toast("Tidak bisa membuka tautan: " + url);
                 }
             }
         });
