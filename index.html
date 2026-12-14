@@ -6192,59 +6192,13 @@ body{background:transparent!important}
 })();
 </script>
 
+
 <style>
-#hero-weather{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
-#hero-weather canvas{position:absolute;inset:0;width:100%;height:100%}
+/* UI kaca iOS untuk kartu dan tombol utama */
+.glass-card,section,article{
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);}
 </style>
-<script>
-(function(){
-  const heads=[document.getElementById("jp-masthead")||document.querySelector("h1,h2")].filter(Boolean);
-  if(!heads.length)return;
-  let card=heads[0];
-  if(!document.getElementById("jp-masthead"))for(let i=0;i<6&&card.parentElement;i++){card=card.parentElement;if(card.getBoundingClientRect().height>220)break;}
-  if(getComputedStyle(card).position==="static")card.style.position="relative";
-  const old=document.getElementById("hero-weather");if(old)old.remove();
-  const box=document.createElement("div");box.id="hero-weather";box.innerHTML='<canvas id="hero-cv"></canvas>';
-  card.prepend(box);
-  [...card.children].forEach(c=>{if(c!==box){c.style.position="relative";c.style.zIndex="1";}});
-  const cv=document.getElementById("hero-cv"),x=cv.getContext("2d");
-  let mode="clear",t=0;
-  const m=new Date().getMonth()+1;
-  const musim=m>=3&&m<=5?"semi":m>=6&&m<=8?"panas":m>=9&&m<=11?"gugur":"dingin";
-  const drops=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),s:Math.random()*4+4}));
-  const fall=Array.from({length:22},()=>({x:Math.random(),y:Math.random(),s:Math.random()*.0016+.0008,a:Math.random()*6}));
-  function size(){cv.width=card.clientWidth;cv.height=card.clientHeight;}size();addEventListener("resize",size);
-  function flower(px,py,r,col){x.fillStyle=col;for(let i=0;i<5;i++){const a=i/5*6.28;x.beginPath();x.arc(px+Math.cos(a)*r*.6,py+Math.sin(a)*r*.6,r*.55,0,7);x.fill();}x.fillStyle="#fff3c4";x.beginPath();x.arc(px,py,r*.3,0,7);x.fill();}
-  function cloud(cx,cy,s,alpha){x.fillStyle="rgba(255,255,255,"+alpha+")";x.beginPath();
-    x.ellipse(cx,cy,54*s,21*s,0,0,7);x.ellipse(cx+36*s,cy+6*s,40*s,17*s,0,0,7);
-    x.ellipse(cx-38*s,cy+7*s,38*s,16*s,0,0,7);x.ellipse(cx+8*s,cy-13*s,36*s,18*s,0,0,7);x.fill();}
-  function draw(){t++;const W=cv.width,H=cv.height;if(!W||!H){requestAnimationFrame(draw);return;}
-    const hr=new Date().getHours(),night=hr<6||hr>=19,dusk=hr>=16&&hr<19;
-    const skies=mode==="rain"?["#4a6076","#93a9bc"]:mode==="snow"?["#7e97ad","#dbe7f0"]:mode==="cloud"?["#7e97ad","#cfdde8"]:night?["#0d1830","#2a3d66"]:dusk?["#7a6bb5","#f2a65a"]:["#2f9be8","#a8ddf7"];
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,skies[0]);g.addColorStop(1,skies[1]);
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    const sx=W*.86,sy=H*.18;
-    const glow=x.createRadialGradient(sx,sy,4,sx,sy,H*.34);
-    glow.addColorStop(0,night?"rgba(253,246,216,.8)":"rgba(255,225,130,.95)");glow.addColorStop(1,"rgba(255,225,130,0)");
-    x.fillStyle=glow;x.beginPath();x.arc(sx,sy,H*.34,0,7);x.fill();
-    x.fillStyle=night?"#fdf6d8":"#ffd94d";x.beginPath();x.arc(sx,sy,H*.09,0,7);x.fill();
-    if(night){x.fillStyle=skies[0];x.beginPath();x.arc(sx+H*.035,sy-H*.025,H*.075,0,7);x.fill();
-      for(let i=0;i<60;i++){x.fillStyle="rgba(255,255,255,"+(.3+.7*Math.abs(Math.sin(t/26+i)))+")";x.fillRect((i*97)%W,(i*53)%(H*.6),2,2);}}
-    cloud(((t*.5)%(W+240))-120,H*.2,Math.max(.5,W/640),.95);
-    cloud(((t*.34+W*.55)%(W+240))-120,H*.36,Math.max(.4,W/820),.82);
-    if(mode==="cloud"||mode==="rain")cloud(((t*.42+W*.3)%(W+240))-120,H*.48,Math.max(.45,W/720),.75);
-    if(mode==="rain"){x.strokeStyle="rgba(220,238,255,.85)";x.lineWidth=2.2;x.lineCap="round";
-      for(const d of drops){const dx=d.x*W,dy=d.y*H;x.beginPath();x.moveTo(dx,dy);x.lineTo(dx-3,dy+15);x.stroke();d.y+=d.s*.004;if(d.y>1.04){d.y=-.04;d.x=Math.random();}}}
-    if(mode==="snow"){x.fillStyle="rgba(255,255,255,.92)";
-      for(const d of drops){x.beginPath();x.arc(d.x*W,d.y*H,2.6,0,7);x.fill();d.y+=d.s*.0016;d.x+=Math.sin(d.y*30)*.0006;if(d.y>1.04){d.y=-.04;d.x=Math.random();}}}
-    requestAnimationFrame(draw);
-  }
-  draw();
-  function apply(code){mode=[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?"rain":[2,3,45,48].includes(code)?"cloud":"clear";}
-  function cuaca(lat,lon){fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=weather_code").then(r=>r.json()).then(d=>apply((d.current&&d.current.weather_code)||0)).catch(()=>{});}
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>cuaca(p.coords.latitude.toFixed(3),p.coords.longitude.toFixed(3)),()=>cuaca(36.94,127.69),{timeout:6000,maximumAge:600000});
-  else cuaca(36.94,127.69);
-})();
-</script>
 </body>
 </html>
