@@ -5788,7 +5788,50 @@
                 "@media print { body { background: #ffffff; } .print-toolbar { display: none !important; } .sheet { box-shadow: none; margin: 0; padding: 0; max-width: 100%; } }" +
                 "</style></head><body>" +
                 "<div class='print-toolbar'><span style='font-size:11.5px;font-weight:700;color:#334155;'>(주) 아이스푸드앤바인 · 출고팀 · 음성3공장 공식 보고서 (가로 인쇄 / A4 Landscape)</span><button type='button' class='btn-print' onclick='window.print()'>인쇄 / PDF 저장</button></div>" +
-                "<div class='sheet'><div class='doc-header'><div><span class='co-badge'>COLD-CHAIN WMS · 1회전 = 18파레트</span><h1 class='co-name'>(주) 아이스푸드앤바인</h1><p class='co-sub'>출고팀 · 음성3공장</p></div><div class='doc-title-box'><h2 class='doc-title-kr'>" + esc(docTitleKr) + "</h2><div class='doc-period'>" + esc(periodLabelKr) + " · 출력일시: " + esc(state.date) + " " + esc(nowHHMM()) + "</div></div></div>" + daySectionsHtml + "<div class='doc-footer'><span>(주) 아이스푸드앤바인 · 출고팀 · 음성3공장</span><span>문서구분: " + esc(mode.toUpperCase()) + " · 한국어 전용 공식 보고서</span></div></div></body></html>";
+                "<div class='sheet'><div class='doc-header'><div><span class='co-badge'>COLD-CHAIN WMS · 1회전 = 18파레트</span><h1 class='co-name'>(주) 아이스푸드앤바인</h1><p class='co-sub'>출고팀 · 음성3공장</p></div><div class='doc-title-box'><h2 class='doc-title-kr'>" + esc(docTitleKr) + "</h2><div class='doc-period'>" + esc(periodLabelKr) + " · 출력일시: " + esc(state.date) + " " + esc(nowHHMM()) + "</div></div></div>" + daySectionsHtml + "<div class='doc-footer'><span>(주) 아이스푸드앤바인 · 출고팀 · 음성3공장</span><span>문서구분: " + esc(mode.toUpperCase()) + " · 한국어 전용 공식 보고서</span></div></div><style>
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;transition:background 1.2s ease}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}
+#sky .orb{position:absolute;width:86px;height:86px;border-radius:50%;transition:all 1.2s ease}
+body{background:transparent!important}
+</style>
+<script>
+(function(){
+  const sky=document.createElement("div");sky.id="sky";
+  sky.innerHTML='<div class="orb" id="sky-orb"></div><canvas id="sky-cv"></canvas>';
+  document.body.prepend(sky);
+  const cv=document.getElementById("sky-cv"),ctx=cv.getContext("2d");
+  let mode="clear",parts=[];
+  function size(){cv.width=innerWidth;cv.height=innerHeight;}size();addEventListener("resize",size);
+  function seed(){parts=[];const n=mode==="snow"?130:mode==="rain"?170:mode==="cloud"?26:70;
+    for(let i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.7,s:Math.random()*1.6+.5,o:Math.random()*.7+.25});}
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of parts){
+      if(mode==="rain"){ctx.strokeStyle="rgba(190,215,240,"+p.o+")";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+16);ctx.stroke();p.y+=9*p.s;p.x-=1.2;}
+      else if(mode==="snow"){ctx.fillStyle="rgba(255,255,255,"+(p.o+.2)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r+1,0,7);ctx.fill();p.y+=p.s;p.x+=Math.sin(p.y/40)*.6;}
+      else if(mode==="cloud"){ctx.fillStyle="rgba(255,255,255,"+(p.o*.35)+")";ctx.beginPath();ctx.ellipse(p.x,p.y,70*p.r,20*p.r,0,0,7);ctx.fill();p.x+=p.s*.25;}
+      else{const night=document.body.dataset.sky==="night";ctx.fillStyle=night?"rgba(255,246,200,"+p.o+")":"rgba(255,255,255,"+(p.o*.5)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r*.8,0,7);ctx.fill();p.y-=p.s*.12;}
+      if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width;}
+      if(p.y<-20)p.y=cv.height+10;
+      if(p.x>cv.width+90)p.x=-90;
+    }requestAnimationFrame(draw);}
+  function apply(code){const h=new Date().getHours();
+    const phase=h>=5&&h<8?"dawn":h>=8&&h<16?"day":h>=16&&h<19?"dusk":"night";
+    document.body.dataset.sky=phase;
+    mode=[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?"rain":[2,3,45,48].includes(code)?"cloud":"clear";
+    const bg={dawn:"linear-gradient(180deg,#f6c9a8,#f9e8d8 55%,#fdf6ec)",day:"linear-gradient(180deg,#a8d4f0,#dff1fb 55%,#fdf8ee)",dusk:"linear-gradient(180deg,#e8907c,#f6c39a 55%,#fdf0e2)",night:"linear-gradient(180deg,#16233d,#2b3d5c 55%,#3d4a63)"};
+    sky.style.background=mode==="rain"?"linear-gradient(180deg,#5d6f82,#93a5b5 60%,#c3ccd2)":mode==="snow"?"linear-gradient(180deg,#b9c9d9,#e6eef5 60%,#fbfcfe)":bg[phase];
+    const orb=document.getElementById("sky-orb"),t=Math.min(1,Math.max(0,(h-6)/12));
+    orb.style.left=(8+t*76)+"%";orb.style.top=(phase==="night"?9:26-Math.sin(t*Math.PI)*16)+"%";
+    orb.style.background=phase==="night"?"radial-gradient(circle at 38% 38%,#fdf6d8,#e8ddae)":"radial-gradient(circle at 40% 40%,#fff3b0,#f7b731)";
+    orb.style.boxShadow=phase==="night"?"0 0 40px 10px rgba(250,240,190,.45)":"0 0 60px 22px rgba(247,183,49,.5)";
+    orb.style.opacity=(mode==="rain"||mode==="cloud")?.25:1;seed();}
+  apply(0);draw();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=36.94&longitude=127.69&current=weather_code")
+    .then(r=>r.json()).then(d=>apply((d.current&&d.current.weather_code)||0)).catch(()=>{});
+  setInterval(()=>apply(mode==="snow"?71:mode==="rain"?61:mode==="cloud"?3:0),600000);
+})();
+</script>
+</body></html>";
 
             downloadFile("IceFoodEnVine_" + mode.toUpperCase() + "_" + period + "_" + state.date + ".html", html, "text/html;charset=utf-8");
             toast("Laporan PDF/HTML bahasa Korea (Landskap) berhasil diunduh.");
