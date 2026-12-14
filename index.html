@@ -6063,11 +6063,10 @@
 })();
 </script>
 <style>
-#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:background 1.2s ease}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transition:background 1.2s ease}
 #sky canvas{position:absolute;inset:0;width:100%;height:100%}
 #sky .orb{position:absolute;width:86px;height:86px;border-radius:50%;transition:all 1.2s ease}
 body{background:transparent!important}
-body>*:not(#sky){position:relative;z-index:1}
 .bg-slate-900,.bg-slate-950{background-color:rgba(15,23,42,.82)!important;backdrop-filter:blur(3px)}
 </style>
 <script>
@@ -6118,7 +6117,7 @@ body>*:not(#sky){position:relative;z-index:1}
   document.body.appendChild(btn);
   function fsOn(){const el=document.documentElement;const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!document.fullscreenElement)req.call(el).catch(()=>{});}
   btn.addEventListener("click",e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else fsOn();});
-  document.addEventListener("pointerdown",function once(){fsOn();document.removeEventListener("pointerdown",once);},{once:true});
+  if(!/ColdWMSApp|wv/i.test(navigator.userAgent))document.addEventListener("pointerdown",function once(){fsOn();document.removeEventListener("pointerdown",once);},{once:true});
 })();
 </script>
 </body>
