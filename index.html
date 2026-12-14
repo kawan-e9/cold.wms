@@ -1959,6 +1959,12 @@
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     }
 
+    var __uidCounter = 0;
+    function uid(prefix) {
+        __uidCounter = (__uidCounter + 1) % 1000000;
+        return (prefix || "id-") + Date.now().toString(36) + "-" + __uidCounter.toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
     function parseClockMinutes(hhmm) {
         var m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
         if (!m) return null;
@@ -2189,13 +2195,35 @@
         };
     }
 
+    function isValidDateKey(k) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k || "")) return false;
+        var pp = k.split("-").map(Number);
+        var dd = new Date(pp[0], pp[1] - 1, pp[2]);
+        return dd.getFullYear() === pp[0] && dd.getMonth() === pp[1] - 1 && dd.getDate() === pp[2];
+    }
+    function isValidDayObj(d) {
+        if (!d || typeof d !== "object" || Array.isArray(d)) return false;
+        if (!d.rooms || typeof d.rooms !== "object" || Array.isArray(d.rooms)) return false;
+        if (d.pending != null && !Array.isArray(d.pending)) return false;
+        if (d.completed != null && !Array.isArray(d.completed)) return false;
+        if (d.cancelled != null && !Array.isArray(d.cancelled)) return false;
+        if (d.stockLogs != null && !Array.isArray(d.stockLogs)) return false;
+        return true;
+    }
+    function isValidStateObj(obj) {
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+        if (!isValidDateKey(obj.date)) return false;
+        if (!obj.days || typeof obj.days !== "object" || Array.isArray(obj.days)) return false;
+        return Object.keys(obj.days).every(function (k) { return isValidDateKey(k) && isValidDayObj(obj.days[k]); });
+    }
+
     function loadState() {
         try {
             if (!window.localStorage) return createBaselineState();
             var raw = window.localStorage.getItem(STORAGE_KEY);
             if (!raw) return createBaselineState();
             var parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== "object" || !parsed.days || !parsed.date) {
+            if (!isValidStateObj(parsed)) {
                 try { window.localStorage.setItem(STORAGE_KEY + "_corrupt_backup", raw); } catch (e2) {}
                 window.__wmsCorruptWarn = true;
                 return createBaselineState();
@@ -2682,7 +2710,7 @@
             if (!schedTime) schedTime = "Rutin";
 
             items.push({
-                id: "p-kt-" + idx + "-" + Date.now(),
+                id: uid("p-kt-") + "-" + idx,
                 schedTime: schedTime,
                 actualTime: "",
                 center: blk.center,
@@ -2932,7 +2960,12 @@
         setHTML("w-outbound-sub", '<div class="whitespace-nowrap">K3: ' + k3Out + 'P · K4: ' + k4Out + 'P</div><div class="whitespace-nowrap">' + esc(lbl) + ': ' + otherRoomsOut + 'P</div>');
         setText("w-closing", sum.totalClosing + " P");
         var otherCloseSum = sum.roomStats["1"].closeP + sum.roomStats["2"].closeP + sum.roomStats["5"].closeP + sum.roomStats["6"].closeP;
-        setHTML("w-closing-sub", '<div class="whitespace-nowrap">K3: ' + sum.roomStats["3"].closeP + 'P · K4: ' + sum.roomStats["4"].closeP + 'P</div><div class="whitespace-nowrap">K1·K2·K5·K6: ' + otherCloseSum + 'P</div>');
+        var negRoomsEarly = ROOM_IDS.filter(function (r) { return sum.roomStats[r].closeP < 0; });
+        var closingNeg = negRoomsEarly.length > 0 || sum.totalClosing < 0;
+        var closingNumEl = el("w-closing");
+        if (closingNumEl) closingNumEl.className = "font-mono kpi-main-val font-extrabold " + (closingNeg ? "text-red-400" : "text-white");
+        setHTML("w-closing-sub", '<div class="whitespace-nowrap">K3: ' + sum.roomStats["3"].closeP + 'P · K4: ' + sum.roomStats["4"].closeP + 'P</div><div class="whitespace-nowrap">K1·K2·K5·K6: ' + otherCloseSum + 'P</div>' +
+            (closingNeg ? '<div class="whitespace-nowrap font-extrabold text-red-300">⚠ STOK MINUS' + (negRoomsEarly.length ? " di " + negRoomsEarly.map(function (r) { return "K" + r; }).join(", ") : "") + ' — periksa Koreksi Stok!</div>' : ''));
 
         var thr = Number(state.facilityConfig && state.facilityConfig.lowStockThreshold) || 50;
         var negRooms = ROOM_IDS.filter(function (r) { return sum.roomStats[r].closeP < 0; });
@@ -3855,6 +3888,7 @@
         return fixed;
     }
     function renderPhotoPreview(parsed) {
+        var warns = [];
         var photoFixed = sanitizePhotoNumbers(parsed);
         if (photoFixed) warns.push("⚠ Ada angka desimal/negatif dari pembacaan foto, sudah dibulatkan dan dibatasi minimal 0. Periksa kembali angkanya.");
         var sumRooms = function (m) { return ROOM_IDS.reduce(function (a, r) { return a + (Number(m && m[r]) || 0); }, 0); };
@@ -3862,11 +3896,19 @@
         var outTot = Number(parsed.outboundTotal) || 0, inTot = Number(parsed.inboundTotal) || 0;
         var prodTot = (Number(parsed.nightProd && parsed.nightProd.blue) || 0) + (Number(parsed.nightProd && parsed.nightProd.white) || 0) +
                       (Number(parsed.dayProd && parsed.dayProd.blue) || 0) + (Number(parsed.dayProd && parsed.dayProd.white) || 0);
-        var warns = [];
+        if (!outTot && outSum > 0) warns.push("⚠ 합계 출고 terbaca 0 padahal 출고 per kamar " + outSum + "P. Total mungkin gagal terbaca, periksa foto.");
+        if (!inTot && inSum > 0) warns.push("⚠ 합계 입고 terbaca 0 padahal 입고 per kamar " + inSum + "P. Total mungkin gagal terbaca, periksa foto.");
+        if (!outTot && !inTot && !outSum && !inSum) warns.push("⚠ Semua 합계 dan per kamar terbaca 0. Foto mungkin gagal dibaca, periksa kembali.");
         if (outTot && outSum !== outTot) warns.push("출고 per kamar " + outSum + "P ≠ 합계 " + outTot + "P");
         if (inTot && inSum !== inTot) warns.push("입고 per kamar " + inSum + "P ≠ 합계 " + inTot + "P");
         if (inTot && prodTot && inTot !== prodTot) warns.push("입고 " + inTot + "P ≠ produksi 야간+주간 " + prodTot + "P");
         var dateValid = isValidPhotoDate(parsed.date);
+        var photoFuture = false;
+        if (dateValid) {
+            var limit = new Date(); limit.setDate(limit.getDate() + 1);
+            photoFuture = parsed.date > getLocalTodayISO(limit);
+            if (photoFuture) warns.push("⛔ Tanggal terbaca " + parsed.date + " lebih dari 1 hari di masa depan. Impor diblokir; periksa tanggal laporan.");
+        }
         var notes = [];
         if (!dateValid) warns.push("⛔ Tanggal terbaca tidak valid (" + (parsed.date || "kosong") + "). Impor diblokir; foto ulang laporan agar tanggal terbaca benar.");
         var existing = (dateValid && state.days[parsed.date] && state.days[parsed.date].photoReport) || null;
@@ -3903,8 +3945,8 @@
             "<div class='text-slate-500 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
         var btn = el("btn-photo-apply");
         if (btn) {
-            btn.disabled = !dateValid;
-            btn.textContent = dateValid ? "Terapkan ke " + parsed.date : "Tanggal tidak valid";
+            btn.disabled = !dateValid || photoFuture;
+            btn.textContent = !dateValid ? "Tanggal tidak valid" : (photoFuture ? "Tanggal masa depan" : "Terapkan ke " + parsed.date);
         }
     }
 
@@ -4555,7 +4597,7 @@
                 var rm = ibMatch[1], qty = Math.max(1, parseInt(ibMatch[2], 10));
                 dObj.rooms[rm].inbound = (Number(dObj.rooms[rm].inbound) || 0) + qty;
                 dObj.stockLogs.unshift({
-                    id: "lg-" + Date.now(), time: nowHHMM(), kind: "ibgo", room: rm, delta: 0,
+                    id: uid("lg-"), time: nowHHMM(), kind: "ibgo", room: rm, delta: 0,
                     label: "입고 [AI Agent] +" + qty + " P (K" + rm + " +" + qty + " P)"
                 });
                 saveState(); renderAll();
@@ -4641,7 +4683,28 @@
                 toast("Tanggal terbaca tidak valid. Impor diblokir; foto ulang laporan.");
                 return;
             }
+            var limitDate = new Date(); limitDate.setDate(limitDate.getDate() + 1);
+            if (photoPreview.date > getLocalTodayISO(limitDate)) {
+                toast("Tanggal laporan lebih dari 1 hari di masa depan. Impor diblokir.");
+                return;
+            }
             var targetDate = photoPreview.date;
+            var existingDay = state.days[targetDate];
+            if (existingDay) {
+                var hasManualInbound = ROOM_IDS.some(function (r) {
+                    return (Number(existingDay.rooms && existingDay.rooms[r] && existingDay.rooms[r].inbound) || 0) > 0;
+                });
+                var sh0 = existingDay.shiftSheet || {};
+                var hasManualProd = ["nightProd", "dayProd", "coldOut"].some(function (k) {
+                    var pair = sh0[k] || {};
+                    return (Number(pair.blue) || 0) > 0 || (Number(pair.white) || 0) > 0;
+                });
+                if ((hasManualInbound || hasManualProd) &&
+                    !confirm("Tanggal " + targetDate + " sudah punya data 입고/produksi. Terapkan foto akan menimpa angka tersebut. Lanjutkan?")) {
+                    toast("Impor foto dibatalkan, data lama dipertahankan.");
+                    return;
+                }
+            }
             var dObj = getDay(targetDate);
             var storedInbound = {}, storedOutbound = {};
             ROOM_IDS.forEach(function (r) {
@@ -4664,7 +4727,18 @@
                 outbound: storedOutbound,
                 outboundTotal: Math.max(0, Math.round(Number(photoPreview.outboundTotal) || 0)),
                 inboundTotal: Math.max(0, Math.round(Number(photoPreview.inboundTotal) || 0)),
-                centers: photoPreview.centers || {}
+                centers: (function () {
+                    var src = (photoPreview.centers && typeof photoPreview.centers === "object" && !Array.isArray(photoPreview.centers)) ? photoPreview.centers : {};
+                    var cleanCenters = {};
+                    Object.keys(src).slice(0, 50).forEach(function (k) {
+                        var name = String(k).slice(0, 60);
+                        var val = src[k];
+                        cleanCenters[name] = (typeof val === "number" && Number.isFinite(val))
+                            ? Math.max(0, Math.round(val))
+                            : String(val == null ? "" : val).slice(0, 60);
+                    });
+                    return cleanCenters;
+                })()
             };
             if (targetDate !== state.date) changeDate(targetDate);
             saveState(); renderAll();
@@ -4801,7 +4875,7 @@
                     if (el("kakao-target-date")) el("kakao-target-date").value = tDate;
                     var mapped = parsed.items.map(function (it, idx) {
                         return {
-                            id: "p-ai-" + idx + "-" + Date.now(),
+                            id: uid("p-ai-") + "-" + idx,
                             schedTime: it.schedTime || "Rutin",
                             actualTime: "",
                             center: it.center || "센터미정",
@@ -5095,7 +5169,7 @@
 
             dObj.pending = dObj.pending.filter(function (p) { return p.id !== target.id; });
             var completedRec = {
-                id: "c-" + Date.now(),
+                id: uid("c-"),
                 schedTime: target.schedTime,
                 actualTime: nowHHMM(),
                 center: target.center,
@@ -5151,7 +5225,7 @@
             var totP = getTotalItemPallets(it);
             dObj.pending = dObj.pending.filter(function (p) { return p.id !== id; });
             var completedRec = {
-                id: "c-" + Date.now(),
+                id: uid("c-"),
                 schedTime: it.schedTime,
                 actualTime: nowHHMM(),
                 center: it.center,
@@ -5214,7 +5288,7 @@
             if (!it) return;
             dObj.completed = dObj.completed.filter(function (c) { return c.id !== id; });
             var pendRec = {
-                id: "p-" + Date.now(),
+                id: uid("p-"),
                 schedTime: it.schedTime,
                 actualTime: "",
                 center: it.center,
@@ -5270,7 +5344,7 @@
             var grade = el("add-grade") ? el("add-grade").value : "백색 (Putih)";
 
             var newItem = {
-                id: "p-" + Date.now(),
+                id: uid("p-"),
                 schedTime: time,
                 actualTime: "",
                 center: center,
@@ -5447,7 +5521,7 @@
                 var qty = Math.max(1, Number(el("kor-op-qty") ? el("kor-op-qty").value : 1) || 1);
                 var delta = sign === "add" ? qty : -qty;
                 dObj.stockLogs.unshift({
-                    id: "lg-" + Date.now(), time: nowHHMM(), kind: "koreksi", room: rm, delta: delta,
+                    id: uid("lg-"), time: nowHHMM(), kind: "koreksi", room: rm, delta: delta,
                     label: "[실사 조정] Kamar " + rm + " (" + (delta > 0 ? "+" : "") + delta + " P)" + noteSuffix
                 });
                 toast("Koreksi selisih Kamar " + rm + " (" + (delta > 0 ? "+" : "") + delta + " P) disimpan.");
@@ -5461,13 +5535,12 @@
                 if (tQty > availFrom) {
                     toast("Peringatan: Stok Kamar " + fromRm + " hanya " + availFrom + " P (lebih kecil dari " + tQty + " P).");
                 }
-                var ts = Date.now();
                 dObj.stockLogs.unshift({
-                    id: "lg-" + ts + "-to", time: nowHHMM(), kind: "koreksi", room: toRm, delta: tQty,
+                    id: uid("lg-") + "-to", time: nowHHMM(), kind: "koreksi", room: toRm, delta: tQty,
                     label: "[오적재 이동] K" + fromRm + " → K" + toRm + " (+" + tQty + " P)" + noteSuffix
                 });
                 dObj.stockLogs.unshift({
-                    id: "lg-" + ts + "-from", time: nowHHMM(), kind: "koreksi", room: fromRm, delta: -tQty,
+                    id: uid("lg-") + "-from", time: nowHHMM(), kind: "koreksi", room: fromRm, delta: -tQty,
                     label: "[오적재 이동] K" + fromRm + " → K" + toRm + " (-" + tQty + " P)" + noteSuffix
                 });
                 toast("Pindah potongan " + tQty + " P dari K" + fromRm + " ke K" + toRm + " disimpan.");
@@ -5481,14 +5554,14 @@
                 if (act === "pull_all" || rQty >= curTot) {
                     dObj.completed = dObj.completed.filter(function (c) { return c.id !== ritId; });
                     var pBack = {
-                        id: "p-" + Date.now(), schedTime: cItem.schedTime, actualTime: "", center: cItem.center,
+                        id: uid("p-"), schedTime: cItem.schedTime, actualTime: "", center: cItem.center,
                         plate: cItem.plate, driver: cItem.driver, phone: cItem.phone, room: cItem.room,
                         pallets: curTot, grade: cItem.grade || "백색 (Putih)", rit: cItem.rit || "Rit 1", note: note || cItem.note || ""
                     };
                     if (hasValidSplit(cItem)) pBack.roomSplits = JSON.parse(JSON.stringify(cItem.roomSplits));
                     dObj.pending.unshift(pBack);
                     dObj.stockLogs.unshift({
-                        id: "lg-" + Date.now(), time: nowHHMM(), kind: "koreksi", room: cItem.room, delta: 0,
+                        id: uid("lg-"), time: nowHHMM(), kind: "koreksi", room: cItem.room, delta: 0,
                         label: "[출고 정정] Tarik rit " + cItem.plate + " (" + curTot + " P dikembalikan ke " + formatItemRoomSummary(cItem) + ")" + noteSuffix
                     });
                     toast("Rit " + cItem.plate + " ditarik ke antrean & stok kamar dikembalikan.");
@@ -5504,7 +5577,7 @@
                         cItem.pallets = curTot - rQty;
                     }
                     dObj.stockLogs.unshift({
-                        id: "lg-" + Date.now(), time: nowHHMM(), kind: "koreksi", room: cItem.room, delta: 0,
+                        id: uid("lg-"), time: nowHHMM(), kind: "koreksi", room: cItem.room, delta: 0,
                         label: "[출고 정정] Kurangi muatan " + cItem.plate + " -" + rQty + " P (sisa " + getTotalItemPallets(cItem) + " P)" + noteSuffix
                     });
                     toast("Muatan " + cItem.plate + " dikurangi " + rQty + " P.");
@@ -5526,7 +5599,7 @@
                 }
                 var rowMeta = SHIFT_SHEET_ROWS.find(function (r) { return r.key === rowKey; });
                 dObj.stockLogs.unshift({
-                    id: "lg-" + Date.now(), time: nowHHMM(), kind: "koreksi", room: "1-6", delta: 0,
+                    id: uid("lg-"), time: nowHHMM(), kind: "koreksi", room: "1-6", delta: 0,
                     label: "[파레트 정정] " + (rowMeta ? rowMeta.kr : rowKey) + " (" + (dir === "white_to_blue" ? "백 → 청 " : "청 → 백 ") + cQty + " P)" + noteSuffix
                 });
                 toast("Koreksi warna palet 청/백 (" + cQty + " P) disimpan.");
@@ -5573,7 +5646,7 @@
             var diff = physP - sysP;
             if (diff === 0) { toast("Kamar " + r + " sudah sesuai (" + sysP + " P)."); return; }
             dObj.stockLogs.unshift({
-                id: "lg-" + Date.now() + "-" + r, time: nowHHMM(), kind: "opname", room: r, delta: diff,
+                id: uid("lg-") + "-" + r, time: nowHHMM(), kind: "opname", room: r, delta: diff,
                 label: "[실사 조정] Kamar " + r + ": Fisik " + physP + " P (" + (diff > 0 ? "+" : "") + diff + " P)"
             });
             saveState(); renderAll();
@@ -5592,7 +5665,7 @@
                 if (diff !== 0) {
                     changed += 1;
                     dObj.stockLogs.unshift({
-                        id: "lg-" + Date.now() + "-" + r, time: nowHHMM(), kind: "opname", room: r, delta: diff,
+                        id: uid("lg-") + "-" + r, time: nowHHMM(), kind: "opname", room: r, delta: diff,
                         label: "[실사 조정] Kamar " + r + ": Fisik " + physP + " P (" + (diff > 0 ? "+" : "") + diff + " P)"
                     });
                 }
@@ -5631,7 +5704,7 @@
             var shiftLbl = el("in-shift-label") ? el("in-shift-label").value : "입고";
             var rem = el("in-remark-note") ? el("in-remark-note").value.trim() : "";
             dObj.stockLogs.unshift({
-                id: "lg-" + Date.now(), time: nowHHMM(), kind: "ibgo", room: "1-6", delta: 0,
+                id: uid("lg-"), time: nowHHMM(), kind: "ibgo", room: "1-6", delta: 0,
                 inboundByRoom: addedByRoom,
                 label: "입고 [" + shiftLbl + "] " + addedTotal + " P (" + parts.join(", ") + ")" + (rem ? " · " + rem : "")
             });
@@ -5898,7 +5971,7 @@
             var plate = el("mf-plate") ? el("mf-plate").value.trim() : "";
             if (!plate) { toast("Isi nomor plat armada terlebih dahulu."); return; }
             state.fleetMaster.unshift({
-                id: "f-" + Date.now(), plate: plate,
+                id: uid("f-"), plate: plate,
                 driver: (el("mf-driver") && el("mf-driver").value.trim()) || "-",
                 phone: (el("mf-phone") && el("mf-phone").value.trim()) || "",
                 center: (el("mf-center") && el("mf-center").value.trim()) || "성남"
@@ -5963,6 +6036,25 @@
                         return dd.getFullYear() === pp[0] && dd.getMonth() === pp[1] - 1 && dd.getDate() === pp[2];
                     };
                     var numOk = function (v) { return v == null || v === "" || Number.isFinite(Number(v)); };
+                    var palletOk = function (v) {
+                        if (v == null || v === "") return true;
+                        var n = Number(v);
+                        return Number.isFinite(n) && Number.isInteger(n) && n >= 0 && n <= 10000;
+                    };
+                    var validItem = function (it) {
+                        if (!it || typeof it !== "object" || Array.isArray(it)) return false;
+                        if (!palletOk(it.pallets)) return false;
+                        if (it.roomSplits != null) {
+                            if (!Array.isArray(it.roomSplits) || it.roomSplits.length > 12) return false;
+                            var splitsOk = it.roomSplits.every(function (sp) {
+                                return sp && typeof sp === "object" && !Array.isArray(sp) && palletOk(sp.pallets) &&
+                                    (sp.room == null || typeof sp.room === "string" || typeof sp.room === "number");
+                            });
+                            if (!splitsOk) return false;
+                        }
+                        return true;
+                    };
+                    var validItemList = function (arr) { return arr == null || (Array.isArray(arr) && arr.every(validItem)); };
                     var validDay = function (d) {
                         if (!d || typeof d !== "object" || !d.rooms || typeof d.rooms !== "object") return false;
                         if (!Array.isArray(d.pending) || !Array.isArray(d.completed)) return false;
@@ -5973,6 +6065,7 @@
                             return rm == null || (typeof rm === "object" && numOk(rm.opening) && numOk(rm.inbound));
                         });
                         if (!roomsOk) return false;
+                        if (!validItemList(d.pending) || !validItemList(d.completed) || !validItemList(d.cancelled)) return false;
                         if (d.shiftSheet != null) {
                             if (typeof d.shiftSheet !== "object") return false;
                             var sheetOk = ["nightProd", "dayProd", "coldOut", "chillerStock", "anteroomStock"].every(function (key) {
@@ -6059,6 +6152,14 @@
     var deferredPwaPrompt = null;
     (function setupPwaAndFullscreen() {
         try {
+            var isApkWebView = /ColdWMSApp/i.test(navigator.userAgent || "") ||
+                window.location.protocol === "file:" || window.location.protocol === "content:" ||
+                Boolean(window.AndroidBridge);
+            if (isApkWebView) {
+                ["btn-pwa-install", "btn-toggle-fullscreen"].forEach(function (id) {
+                    var b = el(id); if (b) b.style.display = "none";
+                });
+            }
             var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
                 (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
                 Boolean(window.navigator.standalone);
@@ -6175,7 +6276,7 @@ body{background:transparent!important}
   function size(){cv.width=innerWidth;cv.height=innerHeight;}size();addEventListener("resize",size);
   function seed(){parts=[];const n=mode==="snow"?130:mode==="rain"?170:mode==="cloud"?26:70;
     for(let i=0;i<n;i++)parts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.7,s:Math.random()*1.6+.5,o:Math.random()*.7+.25});}
-  function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+  function draw(){if(document.hidden){requestAnimationFrame(draw);return;}ctx.clearRect(0,0,cv.width,cv.height);
     for(const p of parts){
       if(mode==="rain"){ctx.strokeStyle="rgba(190,215,240,"+p.o+")";ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+16);ctx.stroke();p.y+=9*p.s;p.x-=1.2;}
       else if(mode==="snow"){ctx.fillStyle="rgba(255,255,255,"+(p.o+.2)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r+1,0,7);ctx.fill();p.y+=p.s;p.x+=Math.sin(p.y/40)*.6;}
@@ -6185,13 +6286,13 @@ body{background:transparent!important}
       if(p.y<-20)p.y=cv.height+10;
       if(p.x>cv.width+90)p.x=-90;
     }requestAnimationFrame(draw);}
-  function apply(code){const h=new Date().getHours();
+  function apply(code){const _now=new Date(),h=_now.getHours()+_now.getMinutes()/60;
     const monP=new Date().getMonth()+1,setP=monP>=11||monP<=2?17.3:monP>=5&&monP<=8?19.8:18.2,riseP=monP>=11||monP<=2?7.6:monP>=5&&monP<=8?5.2:6.3,phase=h<riseP-1||h>=setP?"night":h<riseP+1?"dawn":h>=setP-1.2?"dusk":"day";
     document.body.dataset.sky=phase;
     mode=[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?"rain":[2,3,45,48].includes(code)?"cloud":"clear";
     const bg={dawn:"linear-gradient(180deg,#f6c9a8,#f9e8d8 55%,#fdf6ec)",day:"linear-gradient(180deg,#a8d4f0,#dff1fb 55%,#fdf8ee)",dusk:"linear-gradient(180deg,#e8907c,#f6c39a 55%,#fdf0e2)",night:"linear-gradient(180deg,#16233d,#2b3d5c 55%,#3d4a63)"};
     sky.style.background=mode==="rain"?"linear-gradient(180deg,#5d6f82,#93a5b5 60%,#c3ccd2)":mode==="snow"?"linear-gradient(180deg,#b9c9d9,#e6eef5 60%,#fbfcfe)":bg[phase];
-    const orb=document.getElementById("sky-orb"),mon=new Date().getMonth()+1,rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2,t=Math.min(1,Math.max(0,(h+new Date().getMinutes()/60-rise)/(set-rise)));
+    const orb=document.getElementById("sky-orb"),mon=new Date().getMonth()+1,rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2,t=Math.min(1,Math.max(0,(h-rise)/(set-rise)));
     orb.style.left=(8+t*76)+"%";orb.style.top=(phase==="night"?9:26-Math.sin(t*Math.PI)*16)+"%";
     orb.style.background=phase==="night"?"radial-gradient(circle at 38% 38%,#fdf6d8,#e8ddae)":"radial-gradient(circle at 40% 40%,#fff3b0,#f7b731)";
     orb.style.boxShadow=phase==="night"?"0 0 40px 10px rgba(250,240,190,.45)":"0 0 60px 22px rgba(247,183,49,.5)";
@@ -6217,7 +6318,7 @@ button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12
  if(!panel||!cv)return; var x=cv.getContext("2d"),mode="clear",t=0;
  var drops=Array.from({length:50},function(){return{x:Math.random(),y:Math.random(),s:Math.random()*3+3};});
  function size(){cv.width=panel.clientWidth;cv.height=panel.clientHeight;}size();addEventListener("resize",size);
- function draw(){t++;var W=cv.width,H=cv.height;if(!W||!H){requestAnimationFrame(draw);return;}
+ function draw(){if(document.hidden){requestAnimationFrame(draw);return;}t++;var W=cv.width,H=cv.height;if(!W||!H){requestAnimationFrame(draw);return;}
   var now=new Date(),hr=now.getHours()+now.getMinutes()/60,mon=now.getMonth()+1;
   var rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2;
   var night=hr<rise||hr>=set,dusk=hr>=set-1.2&&hr<set,dawn=hr>=rise&&hr<rise+1;
