@@ -12,7 +12,6 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230284c7'/%3E%3Cpath d='M118 134V58a12 12 0 0 0-12-12H40a12 12 0 0 0-12 12v68a8 8 0 0 0 8 8h12M124 134H72M150 134h14a8 8 0 0 0 8-8V96.8a8 8 0 0 0-1.76-4.99l-27.84-34.8A8 8 0 0 0 136.16 54H118' fill='none' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='138' cy='134' r='14' fill='none' stroke='%23fff' stroke-width='11'/%3E%3Ccircle cx='58' cy='134' r='14' fill='none' stroke='%23fff' stroke-width='11'/%3E%3C/svg%3E">
     <title>(주) 아이스푸드앤바인 · Cold-Storage WMS &amp; Dispatch Control</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         /* Reset box model and prevent accidental mobile tap highlights */
         *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -682,28 +681,6 @@
                 <div id="quick-stock-warning" class="hidden mt-2.5 bg-red-950/85 border border-red-400/60 text-red-100 rounded-xl px-3 py-2 text-[11px] font-bold"></div>
             </div></div>
 
-            <!-- Enterprise Cold-Chain AI & Automation Control Tower -->
-            <div class="lg-card-tint rounded-[24px] p-3.5 border border-sky-300/70">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/><circle cx="12" cy="12" r="4"/></svg>
-                        <span>AI Control Tower &amp; Otomasi Gudang</span>
-                    </span>
-                    <span id="ai-health-score-pill" class="font-mono text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-950 border border-emerald-400/40 whitespace-nowrap shrink-0">SLA 100 · OPTIMAL</span>
-                </div>
-                <p class="text-[11px] text-slate-600 mb-2.5">
-                    Mesin optimasi cerdas ala WMS enterprise: deteksi risiko stok minus/bottleneck, rekomendasi urutan muat FIFO/kamar, dan auto-balance antrean.
-                </p>
-
-                <div id="ai-insights-feed" class="space-y-1.5 mb-2.5"></div>
-
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="WMS.runAutoSequenceQueue()" class="btn-fit h-[36px] px-1.5 rounded-2xl bg-slate-950 text-white text-[10px] font-extrabold shadow-xs">⚡ Urutkan</button>
-                    <button type="button" onclick="WMS.runAutoBalanceRooms()" class="btn-fit h-[36px] px-1.5 rounded-2xl bg-sky-600 text-white text-[10px] font-extrabold shadow-xs">🧊 Alokasi</button>
-                    <button type="button" onclick="WMS.runAutoShiftGuard()" class="btn-fit h-[36px] px-1.5 rounded-2xl bg-amber-500/25 border border-amber-400/60 text-amber-950 text-[10px] font-extrabold">🛡 Cek SLA</button>
-                </div>
-            </div>
-
             <!-- Dispatch Advisor -->
             <div class="lg-card-tint rounded-[24px] p-3.5">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1093,14 +1070,10 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 mb-2">
+                <div class="grid grid-cols-1 gap-2 mb-2">
                     <button type="button" onclick="WMS.saveTodayArchive()" class="h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 text-white border border-white/30 text-xs font-extrabold shadow-sm whitespace-nowrap">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                         <span>Tutup &amp; Arsipkan</span>
-                    </button>
-                    <button type="button" onclick="WMS.dualSaveEndShift()" class="h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white border border-white/30 text-xs font-extrabold shadow-sm whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Simpan 2 Salinan</span>
                     </button>
                 </div>
 
@@ -1118,7 +1091,6 @@
                     </select>
                     <button type="button" onclick="WMS.exportHTML()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 text-white text-[11px] font-bold whitespace-nowrap">PDF / HTML (KR)</button>
                     <button type="button" onclick="WMS.exportCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">CSV</button>
-                    <button type="button" onclick="WMS.exportSQL()" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/18 text-indigo-900 text-[11px] font-bold whitespace-nowrap">SQLite</button>
                 </div>
 
                 <pre id="report-preview" class="bg-slate-950/95 text-slate-200 border border-white/15 font-mono text-[11px] leading-relaxed p-3.5 rounded-2xl whitespace-pre-wrap break-words"></pre>
@@ -1137,7 +1109,7 @@
         </section>
 
         <!-- =================================================================
-             TAB 5: MASTER TOOLS, GEMINI AI, GOOGLE DRIVE & CLOUDFLARE
+             TAB 5: MASTER TOOLS
              ================================================================= -->
         <section id="tab-master" class="tab-panel hidden space-y-3">
             <div class="lg-card rounded-[24px] p-3.5">
@@ -1150,107 +1122,6 @@
                     <button type="button" onclick="WMS.openKakaoModal(false)" class="h-[38px] px-3 rounded-2xl bg-sky-600 text-white text-xs font-bold whitespace-nowrap shadow-xs">Buka Importer</button>
                     <button type="button" onclick="WMS.openKakaoModal(true)" class="lg-pill-btn h-[38px] px-3 rounded-2xl text-sky-800 text-xs font-bold whitespace-nowrap">Contoh Format</button>
                 </div>
-            </div>
-
-            <div class="lg-card rounded-[24px] p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/></svg>
-                        <span>Gemini AI &amp; Google Drive Sync</span>
-                    </span>
-                    <span id="gdrive-status-badge" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/18 border border-white/70 text-indigo-800 whitespace-nowrap shrink-0">Lokal Siap</span>
-                </div>
-                <p class="text-[11px] text-slate-600 mb-2.5">
-                    Simpan Gemini API Key &amp; model untuk parsing AI (dengan fallback lokal otomatis), dan hubungkan Google OAuth Client ID untuk sinkronisasi Google Drive.
-                </p>
-                <div class="space-y-2 mb-2.5">
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <div>
-                            <label class="text-[10.5px] font-bold text-slate-600">Gemini API Key</label>
-                            <input type="password" id="cfg-gemini-key" placeholder="AIza..." onchange="WMS.saveAiDriveConfig()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-[11px]">
-                        </div>
-                        <div>
-                            <label class="text-[10.5px] font-bold text-slate-600">Model Gemini AI</label>
-                            <select id="cfg-gemini-model" onchange="WMS.saveAiDriveConfig()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-[11px] font-bold">
-                                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[10.5px] font-bold text-slate-600">Google OAuth Web Client ID (Google Drive API)</label>
-                        <input type="text" id="cfg-gdrive-client" placeholder="xxxx.apps.googleusercontent.com" onchange="WMS.saveAiDriveConfig()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-[11px]">
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="WMS.connectGoogleDrive()" class="h-[36px] px-2 rounded-2xl bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap">Hubungkan</button>
-                    <button type="button" onclick="WMS.syncGoogleDriveNow()" class="h-[36px] px-2 rounded-2xl bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap">Sync Drive</button>
-                    <button type="button" onclick="WMS.pullFromGoogleDrive()" class="h-[36px] px-2 rounded-2xl bg-sky-600 text-white text-[11px] font-bold whitespace-nowrap">Tarik Drive</button>
-                </div>
-                <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-200/70 text-[10.5px] text-slate-600">
-                    <label class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="cfg-ephemeral-session" onchange="WMS.toggleSessionOnlyCreds(this.checked)" class="rounded">
-                        <span>Sesi saja (tanpa simpan token/key di storage)</span>
-                    </label>
-                    <button type="button" onclick="WMS.clearGeminiApiKey()" class="px-2 py-0.5 rounded-lg bg-slate-200/80 text-slate-700 font-bold text-[10px] whitespace-nowrap shrink-0">Hapus API Key</button>
-                </div>
-                <div class="mt-1 text-[10px] text-slate-500 truncate font-mono" id="gdrive-origin-hint">Origin: https://kawan-e9.github.io</div>
-            </div>
-
-            <div class="lg-card rounded-[24px] p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[13.5px] font-extrabold text-slate-900 whitespace-nowrap">Kalkulator Rit &amp; Palet</span>
-                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/18 border border-white/70 text-sky-800 whitespace-nowrap shrink-0">Cek K1–K6</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 my-2">
-                    <div>
-                        <label class="text-[10.5px] font-bold text-slate-600">Jumlah Rit</label>
-                        <input type="number" id="calc-rit-input" value="11" min="1" oninput="WMS.calcRitToPal()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-xs font-extrabold">
-                    </div>
-                    <div>
-                        <label class="text-[10.5px] font-bold text-slate-600">Total Palet (×18 P)</label>
-                        <input type="number" id="calc-pal-input" value="198" min="1" oninput="WMS.calcPalToRit()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-xs font-extrabold">
-                    </div>
-                </div>
-                <div id="calc-result-banner" class="rounded-2xl px-3 py-2 text-xs font-bold border bg-emerald-500/15 border-emerald-300/60 text-emerald-900"></div>
-            </div>
-
-            <div class="lg-card rounded-[24px] p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[13.5px] font-extrabold text-slate-900">Smart Room Allocation</span>
-                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/18 border border-white/70 text-emerald-900 whitespace-nowrap shrink-0">Auto-Split K1–K6</span>
-                </div>
-                <p class="text-[11px] text-slate-600 mb-2">
-                    Hitung pembagian muatan otomatis berdasarkan sisa stok tertinggi kamar K1–K6, lalu terapkan langsung ke antrean truk.
-                </p>
-                <div class="grid grid-cols-2 gap-2 mb-2">
-                    <div>
-                        <label class="text-[10.5px] font-bold text-slate-600">Target Kebutuhan Rit</label>
-                        <input type="number" id="split-target-rits" value="11" min="1" oninput="WMS.renderSmartAllocation()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-xs font-extrabold">
-                    </div>
-                    <div>
-                        <label class="text-[10.5px] font-bold text-slate-600">Total Palet (×18 P)</label>
-                        <input type="text" id="split-target-pallets" readonly value="198 P" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 font-mono text-xs font-extrabold text-sky-800">
-                    </div>
-                </div>
-                <div id="smart-allocation-list" class="space-y-1.5 mb-2.5"></div>
-                <button type="button" onclick="WMS.applySmartAllocationToQueue()" class="w-full h-[38px] px-3 rounded-2xl bg-sky-600 text-white text-xs font-bold whitespace-nowrap shadow-xs">Terapkan Rekomendasi ke Antrean</button>
-            </div>
-
-            <div class="lg-card rounded-[24px] p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[13.5px] font-extrabold text-slate-900">Status Dock Door &amp; Ambang Stok</span>
-                    <span id="dock-active-pill" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/18 border border-white/70 text-sky-800 whitespace-nowrap shrink-0">4 Dock Siap</span>
-                </div>
-                <p class="text-[11px] text-slate-600 mb-2">
-                    Atur batas peringatan stok rendah per kamar dan tandai status aktif Dock 1–4.
-                </p>
-                <div class="flex items-center justify-between gap-2 bg-white/65 rounded-2xl p-2 border border-white/85 mb-2">
-                    <span class="text-[11px] font-bold text-slate-700">Ambang Peringatan Stok Rendah (P):</span>
-                    <input type="number" id="cfg-low-stock-threshold" min="0" value="50" onchange="WMS.saveRoomFacilityConfig()" class="lg-input w-20 rounded-xl py-1 px-2 text-center font-mono text-xs font-extrabold">
-                </div>
-                <div class="text-[10.5px] font-bold text-slate-600 mb-1">Status Operasional Dock Muat (Ketuk untuk Ubah):</div>
-                <div id="master-dock-grid" class="grid grid-cols-4 gap-1.5"></div>
             </div>
 
             <div class="lg-card rounded-[24px] p-3.5">
@@ -1290,16 +1161,6 @@
                 </div>
                 <button type="button" onclick="WMS.addMasterFleet()" class="w-full h-[38px] px-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold mb-2 whitespace-nowrap">Simpan Armada ke Master</button>
                 <div id="master-fleet-list" class="max-h-44 overflow-y-auto divide-y divide-slate-200/70"></div>
-            </div>
-
-            <div class="lg-card rounded-[24px] p-3.5">
-                <div class="text-[13px] font-extrabold text-slate-900 mb-0.5">Master Center Tujuan Rutin</div>
-                <p class="text-[11px] text-slate-600 mb-2">Daftar center tujuan pengiriman untuk referensi cepat saat menambah jadwal manual.</p>
-                <div class="flex gap-1.5 mb-2">
-                    <input type="text" id="mc-center-name" placeholder="Nama Center (contoh: 평택쿠팡)" class="lg-input flex-1 min-w-0 rounded-2xl px-2.5 py-1.5 text-xs">
-                    <button type="button" onclick="WMS.addMasterCenter()" class="h-[34px] px-3.5 rounded-2xl bg-sky-600 text-white text-xs font-bold whitespace-nowrap shrink-0">Tambah</button>
-                </div>
-                <div id="master-center-chips" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <div class="lg-card rounded-[24px] p-3.5">
@@ -1388,6 +1249,10 @@
             <button type="button" onclick="WMS.closeModal('photo-modal')" class="w-7 h-7 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none">&times;</button>
         </div>
         <p class="text-[11px] text-slate-600">Pilih foto/scan laporan. Gemini membaca tabel 출고·입고 per kamar dan produksi 야간·주간, lalu sistem memvalidasi totalnya. Hasilnya draf: periksa dulu sebelum diterapkan.</p>
+        <div class="flex items-center gap-1.5">
+            <input type="password" id="photo-gemini-key" placeholder="Gemini API Key (untuk baca foto)" autocomplete="off" class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-[11px]">
+            <button type="button" onclick="WMS.saveGeminiKey()" class="px-3 py-1.5 rounded-2xl bg-violet-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0">Simpan Key</button>
+        </div>
         <input type="file" id="photo-file-input" accept="image/*" onchange="WMS.handlePhotoFile(this)" class="w-full text-xs">
         <div id="photo-preview-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700">Belum ada foto dipilih.</div>
         <div class="flex justify-end gap-2">
@@ -1412,7 +1277,6 @@
             </div>
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div id="kakao-preview-info" class="text-xs font-extrabold text-sky-700">Terdeteksi: 0 Rit</div>
-                <button type="button" onclick="WMS.parseKakaoWithGemini()" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-bold whitespace-nowrap">Parse via Gemini AI</button>
             </div>
             <div id="kakao-precheck-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700"></div>
         </div>
@@ -1909,7 +1773,6 @@
     function getOperationalToday() {
         return getLocalTodayISO();
     }
-    var DEFAULT_GDRIVE_CLIENT_ID = "146714592912-bh1spbt2hp2shm8qnu040pi6qu9kba34.apps.googleusercontent.com";
     var DAY_KR = ["일", "월", "화", "수", "목", "금", "토"];
     var DAY_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
@@ -2150,17 +2013,8 @@
             otherLabel: "Lainnya",
             stokLangsungMode: true,
             fleetMaster: defaultFleetMaster(),
-            centerMaster: ["성남", "용인5", "곤지암", "양지4(쿠팡)", "인천11", "시흥1(쿠팡)", "평택쿠팡", "인천15센터"],
             kakaoMapDict: defaultKakaoMapDict(),
-            facilityConfig: {
-                lowStockThreshold: 50,
-                docks: [
-                    { id: "1", name: "Dock 1", active: true },
-                    { id: "2", name: "Dock 2", active: true },
-                    { id: "3", name: "Dock 3", active: true },
-                    { id: "4", name: "Dock 4", active: true }
-                ]
-            },
+            facilityConfig: { lowStockThreshold: 50 },
             days: (function () {
                 var dMap = {
                     "2026-11-19": day19,
@@ -2174,15 +2028,7 @@
             archives: [],
             aiDriveConfig: {
                 geminiApiKey: "",
-                geminiModel: "gemini-2.5-flash",
-                googleClientId: DEFAULT_GDRIVE_CLIENT_ID,
-                googleAccessToken: "",
-                lastDriveSync: ""
-            },
-            infraConfig: {
-                workerUrl: "https://wms-dispatch-api.icefoodenvine.workers.dev",
-                r2Bucket: "icefoodenvine-wms-archives",
-                r2Endpoint: "https://r2-sync.icefoodenvine.workers.dev"
+                geminiModel: "gemini-2.5-flash"
             }
         };
     }
@@ -2223,13 +2069,10 @@
             var def = createBaselineState();
             if (typeof parsed.stokLangsungMode !== "boolean") parsed.stokLangsungMode = true;
             if (!Array.isArray(parsed.fleetMaster)) parsed.fleetMaster = def.fleetMaster;
-            if (!Array.isArray(parsed.centerMaster)) parsed.centerMaster = def.centerMaster;
             if (!parsed.kakaoMapDict || typeof parsed.kakaoMapDict !== "object") parsed.kakaoMapDict = defaultKakaoMapDict();
             if (!Array.isArray(parsed.archives)) parsed.archives = [];
             parsed.facilityConfig = Object.assign({}, def.facilityConfig, parsed.facilityConfig || {});
             parsed.aiDriveConfig = Object.assign({}, def.aiDriveConfig, parsed.aiDriveConfig || {});
-            if (!parsed.aiDriveConfig.googleClientId) parsed.aiDriveConfig.googleClientId = DEFAULT_GDRIVE_CLIENT_ID;
-            parsed.infraConfig = Object.assign({}, def.infraConfig, parsed.infraConfig || {});
             if (parsed.days) {
                 var allSorted = Object.keys(parsed.days).sort();
                 var prevBeforeToday = allSorted.filter(function (k) { return k < TODAY_OPERATIONAL; });
@@ -2796,41 +2639,6 @@
         }
 
         return lines.join("\n").trim();
-    }
-
-    function generateSqliteSql(dateKey) {
-        var dObj = getDay(dateKey || state.date);
-        var escSql = function (v) { return "'" + String(v == null ? "" : v).replace(/'/g, "''") + "'"; };
-        var lines = [
-            "-- (주) 아이스푸드앤바인 · Cold-Storage WMS SQLite Dump",
-            "-- Operational Date: " + dObj.date,
-            "CREATE TABLE IF NOT EXISTS wms_room_inventory (op_date TEXT, room_id TEXT, opening_pallets INTEGER, inbound_pallets INTEGER, PRIMARY KEY (op_date, room_id));",
-            "CREATE TABLE IF NOT EXISTS wms_shift_sheet (op_date TEXT, category_key TEXT, blue_pallets INTEGER, white_pallets INTEGER, PRIMARY KEY (op_date, category_key));",
-            "CREATE TABLE IF NOT EXISTS wms_dispatch_routes (id TEXT PRIMARY KEY, op_date TEXT, status TEXT, sched_time TEXT, actual_time TEXT, center_name TEXT, plate_no TEXT, driver_name TEXT, driver_phone TEXT, room_id TEXT, pallets INTEGER, split_json TEXT, sku TEXT, grade TEXT);",
-            "CREATE TABLE IF NOT EXISTS wms_stock_logs (id TEXT, op_date TEXT, room_id TEXT, delta INTEGER, note TEXT, created_at TEXT);"
-        ];
-        ROOM_IDS.forEach(function (r) {
-            var rm = dObj.rooms[r] || { opening: 0, inbound: 0 };
-            lines.push("INSERT OR REPLACE INTO wms_room_inventory VALUES (" + escSql(dObj.date) + ", " + escSql(r) + ", " + (Number(rm.opening) || 0) + ", " + (Number(rm.inbound) || 0) + ");");
-        });
-        var shSheet = dObj.shiftSheet || {};
-        ["nightProd", "dayProd", "coldOut", "chillerStock", "anteroomStock"].forEach(function (key) {
-            var pair = shSheet[key] || {};
-            lines.push("INSERT OR REPLACE INTO wms_shift_sheet VALUES (" + escSql(dObj.date) + ", " + escSql(key) + ", " + (Number(pair.blue) || 0) + ", " + (Number(pair.white) || 0) + ");");
-        });
-        (dObj.pending || []).forEach(function (c) {
-            lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'PENDING', " + escSql(c.schedTime) + ", " + escSql(c.actualTime || "") + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
-        });
-        (dObj.cancelled || []).forEach(function (c) {
-            lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'CANCELLED', " + escSql(c.schedTime) + ", " + escSql(c.actualTime || "") + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
-        });
-        (dObj.stockLogs || []).forEach(function (lg) {
-            lines.push("INSERT INTO wms_stock_logs VALUES (" + escSql(lg.id || "") + ", " + escSql(dObj.date) + ", " + escSql(lg.room || "") + ", " + (Number(lg.delta) || 0) + ", " + escSql(lg.note || lg.reason || "") + ", " + escSql(lg.createdAt || lg.time || "") + ");");
-        });
-        (dObj.completed || []).forEach(function (c) {
-            lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'COMPLETED', " + escSql(c.schedTime) + ", " + escSql(c.actualTime) + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
-        });
-        return lines.join("\n");
     }
 
     function getFilteredAndSortedPending(dObj) {
@@ -3717,33 +3525,6 @@
     function renderMasterTab() {
         var sum = calcSummary(getDay(state.date));
         setVal("master-other-label", getOtherLabel());
-        setVal("cfg-gemini-key", state.aiDriveConfig.geminiApiKey || "");
-        setVal("cfg-gemini-model", state.aiDriveConfig.geminiModel || "gemini-2.5-flash");
-        setVal("cfg-gdrive-client", state.aiDriveConfig.googleClientId || "");
-        var epChk = el("cfg-ephemeral-session");
-        if (epChk) epChk.checked = Boolean(state.aiDriveConfig.sessionOnly);
-
-        var drvBadge = el("gdrive-status-badge");
-        if (drvBadge) {
-            if (state.aiDriveConfig.googleAccessToken) {
-                drvBadge.textContent = "Drive Terhubung";
-                drvBadge.className = "font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/18 border border-white/70 text-emerald-900 whitespace-nowrap shrink-0";
-            } else {
-                drvBadge.textContent = state.aiDriveConfig.geminiApiKey ? "Gemini Siap" : "Lokal Siap";
-                drvBadge.className = "font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/18 border border-white/70 text-indigo-800 whitespace-nowrap shrink-0";
-            }
-        }
-
-        var ritInp = el("calc-rit-input");
-        var rits = Math.max(1, Number(ritInp ? ritInp.value : 11) || 1);
-        var pals = rits * PALLETS_PER_RIT;
-        var ok = sum.totalClosing >= pals;
-        var banner = el("calc-result-banner");
-        if (banner) {
-            banner.textContent = rits + " Rit × 18 Palet = " + pals + " Palet · " + (ok ? "Stok K1–K6 mencukupi (" + sum.totalClosing + " P)" : "Stok K1–K6 kurang (" + sum.totalClosing + " P)");
-            banner.className = "rounded-2xl px-3 py-2 text-xs font-bold border " + (ok ? "bg-emerald-500/15 border-emerald-300/60 text-emerald-900" : "bg-red-500/15 border-red-300/60 text-red-900");
-        }
-
         setText("master-fleet-count", state.fleetMaster.length + " Armada");
         setHTML("master-fleet-list", state.fleetMaster.map(function (fl) {
             var telHref = buildTelHref(fl.phone);
@@ -3754,28 +3535,6 @@
                     '<button type="button" onclick="WMS.deleteMasterFleet(\'' + esc(fl.id) + '\')" class="px-2 py-1 rounded-xl bg-red-500/15 text-red-800 font-bold">&times;</button>' +
                 '</div>' +
             '</div>';
-        }).join(""));
-
-        var fc = state.facilityConfig;
-        setVal("cfg-low-stock-threshold", Number(fc.lowStockThreshold) || 50);
-
-        var activeCount = 0;
-        setHTML("master-dock-grid", (fc.docks || []).map(function (dk) {
-            if (dk.active) activeCount += 1;
-            return '<button type="button" onclick="WMS.toggleDockStatus(\'' + esc(dk.id) + '\')" class="py-2 px-1.5 rounded-2xl border text-center transition ' +
-                (dk.active ? "bg-emerald-500/18 border-emerald-300/70 text-emerald-950" : "bg-red-500/15 border-red-300/60 text-red-800") + '">' +
-                '<div class="text-[11px] font-extrabold">' + esc(dk.name) + '</div>' +
-                '<div class="font-mono text-[9.5px] font-bold mt-0.5">' + (dk.active ? "AKTIF" : "TUTUP") + '</div>' +
-            '</button>';
-        }).join(""));
-        setText("dock-active-pill", activeCount + " Dock Siap");
-        setText("bulk-opt-other", getOtherLabel());
-
-        setHTML("master-center-chips", (state.centerMaster || []).map(function (c) {
-            return '<span class="inline-flex items-center gap-1.5 bg-white/75 border border-white rounded-full px-2.5 py-1 text-[11px] font-bold text-slate-800 whitespace-nowrap">' +
-                esc(c) +
-                '<button type="button" onclick="WMS.deleteMasterCenter(\'' + esc(c) + '\')" class="text-red-600 font-black leading-none">&times;</button>' +
-            '</span>';
         }).join(""));
 
         var kmDict = state.kakaoMapDict || defaultKakaoMapDict();
@@ -3794,22 +3553,10 @@
             '</div>';
         }).join(""));
 
-        var origHint = el("gdrive-origin-hint");
-        if (origHint) {
-            var isHttpsWeb = window.location.protocol === "https:" || window.location.protocol === "http:";
-            origHint.textContent = isHttpsWeb
-                ? ("Origin: " + window.location.origin)
-                : ("Lokal (" + window.location.protocol + ") → Buka via GitHub Pages untuk OAuth");
-        }
-
-        if (window.WMS && window.WMS.renderSmartAllocation) {
-            window.WMS.renderSmartAllocation(sum);
-        }
     }
 
     function renderAll() {
         renderHeaderAndWidgets();
-        if (window.WMS && window.WMS.renderEnterpriseAiTower) window.WMS.renderEnterpriseAiTower();
         renderAdvisor();
         renderQuickConsole();
         renderDispatchLists();
@@ -3944,179 +3691,6 @@
 
     window.WMS = {
         switchTab: switchTab,
-        runAutoSequenceQueue: function () {
-            var dObj = getDay(state.date);
-            if (!dObj.pending || dObj.pending.length < 2) {
-                toast("Antrean sudah terurut atau kurang dari 2 rit.");
-                return;
-            }
-            var sum = calcSummary(dObj);
-            dObj.pending.sort(function (a, b) {
-                var aAlloc = getItemAllocations(a);
-                var bAlloc = getItemAllocations(b);
-                var aFeasible = aAlloc.every(function (al) {
-                    return ROOM_IDS.indexOf(al.room) === -1 || al.pallets <= sum.roomStats[al.room].closeP;
-                });
-                var bFeasible = bAlloc.every(function (al) {
-                    return ROOM_IDS.indexOf(al.room) === -1 || al.pallets <= sum.roomStats[al.room].closeP;
-                });
-                if (aFeasible !== bFeasible) return aFeasible ? -1 : 1;
-
-                var aLate = (a.isDelayed || getOverdueMinutes(a.schedTime) > 0) ? 1 : 0;
-                var bLate = (b.isDelayed || getOverdueMinutes(b.schedTime) > 0) ? 1 : 0;
-                if (aLate !== bLate) return bLate - aLate;
-
-                var ta = parseClockMinutes(a.schedTime);
-                var tb = parseClockMinutes(b.schedTime);
-                if (ta === null && tb === null) return 0;
-                if (ta === null) return 1;
-                if (tb === null) return -1;
-                return ta - tb;
-            });
-            saveState();
-            renderAll();
-            toast("Auto-Sequence selesai: prioritas stok siap, rit terlambat, & jam 상차.");
-        },
-
-        runAutoBalanceRooms: function () {
-            var dObj = getDay(state.date);
-            if (!dObj.pending || dObj.pending.length === 0) {
-                toast("Tidak ada antrean rit untuk dialokasikan.");
-                return;
-            }
-            var sum = calcSummary(dObj);
-            var availMap = {};
-            ROOM_IDS.forEach(function (r) { availMap[r] = Math.max(0, sum.roomStats[r].closeP); });
-
-            var balancedCount = 0;
-            var splitCount = 0;
-
-            dObj.pending.forEach(function (it) {
-                var need = getTotalItemPallets(it);
-                var curRoom = (!hasValidSplit(it) && it.room && it.room !== "unset") ? it.room : "";
-                if (curRoom && ROOM_IDS.indexOf(curRoom) !== -1 && availMap[curRoom] >= need) {
-                    availMap[curRoom] -= need;
-                    balancedCount += 1;
-                    return;
-                }
-                var sortedRooms = ROOM_IDS.slice().sort(function (a, b) { return availMap[b] - availMap[a]; });
-                var bestSingle = sortedRooms.find(function (r) { return availMap[r] >= need; });
-                if (bestSingle) {
-                    delete it.roomSplits;
-                    it.room = bestSingle;
-                    it.pallets = need;
-                    availMap[bestSingle] -= need;
-                    balancedCount += 1;
-                } else {
-                    var top1 = sortedRooms[0];
-                    var top2 = sortedRooms[1];
-                    if (top1 && top2 && (availMap[top1] + availMap[top2]) >= need && availMap[top1] > 0) {
-                        var take1 = Math.min(availMap[top1], Math.max(1, need - 1));
-                        var take2 = Math.max(1, need - take1);
-                        if (availMap[top2] >= take2) {
-                            it.room = top1;
-                            it.pallets = take1 + take2;
-                            it.roomSplits = [
-                                { room: top1, pallets: take1 },
-                                { room: top2, pallets: take2 }
-                            ];
-                            availMap[top1] -= take1;
-                            availMap[top2] -= take2;
-                            splitCount += 1;
-                            balancedCount += 1;
-                        }
-                    }
-                }
-            });
-
-            saveState();
-            renderAll();
-            toast("Auto-Alokasi: " + balancedCount + " rit terpetakan (" + splitCount + " rit dipecah 2 kamar).");
-        },
-
-        runAutoShiftGuard: function () {
-            var dObj = getDay(state.date);
-            var sum = calcSummary(dObj);
-            var overdue = 0;
-            dObj.pending.forEach(function (it) {
-                if (getOverdueMinutes(it.schedTime) > 15 && !it.isDelayed) {
-                    overdue += 1;
-                }
-            });
-            var negRooms = ROOM_IDS.filter(function (r) { return sum.roomStats[r].closeP < 0; });
-            var msg = "SLA Audit (" + state.date + "): Sisa fisik " + sum.totalClosing + " P · " +
-                (negRooms.length ? ("Stok minus di K" + negRooms.join(", K") + "! ") : "Semua kamar non-minus. ") +
-                (overdue > 0 ? (overdue + " rit melewati jadwal >15 mnt.") : "Jadwal 상차 terkendali.");
-            showEl("ai-agent-banner", true);
-            setText("ai-agent-banner", msg);
-            toast(msg);
-        },
-
-        renderEnterpriseAiTower: function () {
-            var feedEl = el("ai-insights-feed");
-            var pillEl = el("ai-health-score-pill");
-            if (!feedEl) return;
-
-            var dObj = getDay(state.date);
-            var sum = calcSummary(dObj);
-            var score = 100;
-            var insights = [];
-
-            var negRooms = ROOM_IDS.filter(function (r) { return sum.roomStats[r].closeP < 0; });
-            if (negRooms.length > 0) {
-                score -= negRooms.length * 25;
-                insights.push({
-                    tone: "bg-red-500/15 border-red-300/70 text-red-950",
-                    title: "Anomali Stok Minus (" + negRooms.map(function (r) { return "K" + r + ": " + sum.roomStats[r].closeP + "P"; }).join(", ") + ")",
-                    detail: "Gunakan Koreksi Stok (오적재 이동 / 실사 조정) agar saldo fisik akurat."
-                });
-            }
-
-            var lateCount = dObj.pending.filter(function (it) { return it.isDelayed || getOverdueMinutes(it.schedTime) > 0; }).length;
-            if (lateCount > 0) {
-                score -= Math.min(25, lateCount * 8);
-                insights.push({
-                    tone: "bg-amber-400/20 border-amber-300/80 text-amber-950",
-                    title: lateCount + " Rit Perlu Perhatian Waktu 상차",
-                    detail: "Gunakan Auto-Urutkan atau kirim pesan cepat ke supir untuk sinkronisasi dok."
-                });
-            }
-
-            var needP = dObj.pending.reduce(function (acc, it) { return acc + getTotalItemPallets(it); }, 0);
-            if (needP > sum.totalClosing) {
-                score -= 20;
-                insights.push({
-                    tone: "bg-amber-400/20 border-amber-300/80 text-amber-950",
-                    title: "Kebutuhan Antrean (" + needP + " P) > Sisa Stok (" + sum.totalClosing + " P)",
-                    detail: "Pastikan input 입고 (produksi malam/siang) sudah tercatat di tab Matriks."
-                });
-            }
-
-            if (insights.length === 0) {
-                var bestRoom = ROOM_IDS.slice().sort(function (a, b) { return sum.roomStats[b].closeP - sum.roomStats[a].closeP; })[0];
-                var bestAvail = bestRoom ? sum.roomStats[bestRoom].closeP : 0;
-                insights.push({
-                    tone: "bg-emerald-500/15 border-emerald-300/70 text-emerald-950",
-                    title: "Rekomendasi Prioritas: Kamar " + (bestRoom || "3") + " (" + bestAvail + " P tersedia)",
-                    detail: "Alur muat stabil · 1 Rit = 18 Palet · Auto-carryover stok aktif."
-                });
-            }
-
-            score = Math.max(10, Math.min(100, score));
-            if (pillEl) {
-                pillEl.textContent = "SLA " + score + " · " + (score >= 85 ? "OPTIMAL" : (score >= 60 ? "WASPADA" : "KRITIS"));
-                pillEl.className = "font-mono text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0 " +
-                    (score >= 85 ? "bg-emerald-500/20 text-emerald-950 border-emerald-400/40" : (score >= 60 ? "bg-amber-400/25 text-amber-950 border-amber-400/50" : "bg-red-500/20 text-red-950 border-red-400/50"));
-            }
-
-            feedEl.innerHTML = insights.map(function (ins) {
-                return '<div class="rounded-2xl border px-3 py-2 ' + ins.tone + '">' +
-                    '<div class="text-[11.5px] font-extrabold leading-snug">' + esc(ins.title) + '</div>' +
-                    '<div class="text-[10.5px] opacity-85 mt-0.5 leading-snug">' + esc(ins.detail) + '</div>' +
-                '</div>';
-            }).join("");
-        },
-
         changeDate: changeDate,
         shiftDate: shiftDate,
         jumpToOperationalToday: function () { changeDate(getOperationalToday()); },
@@ -4364,82 +3938,6 @@
             toast("Stock Awal Kamar 1–6 diperbarui (" + calcSummary(dObj).totalOpening + " P).");
         },
 
-        renderSmartAllocation: function (sumObj) {
-            var s = sumObj || calcSummary(getDay(state.date));
-            var ritsInp = el("split-target-rits");
-            var palsInp = el("split-target-pallets");
-            var listEl = el("smart-allocation-list");
-            if (!ritsInp || !palsInp || !listEl) return;
-
-            var targetRits = Math.max(1, Number(ritsInp.value) || 1);
-            var remPallets = targetRits * PALLETS_PER_RIT;
-            palsInp.value = remPallets + " P";
-
-            var ranked = ROOM_IDS.map(function (r) { return { room: r, avail: s.roomStats[r].closeP }; })
-                .filter(function (x) { return x.avail > 0; }).sort(function (a, b) { return b.avail - a.avail; });
-
-            var plan = [];
-            ranked.forEach(function (item) {
-                if (remPallets <= 0) return;
-                var take = Math.min(item.avail, remPallets);
-                plan.push({ room: item.room, avail: item.avail, take: take, ritsFit: Math.floor(take / PALLETS_PER_RIT) });
-                remPallets -= take;
-            });
-
-            if (plan.length === 0) {
-                listEl.innerHTML = '<div class="text-xs text-red-700 font-bold bg-red-50 border border-red-200 rounded-2xl p-2">Stok kamar K1–K6 saat ini 0 P.</div>';
-                return;
-            }
-            listEl.innerHTML = plan.map(function (p) {
-                return '<div class="bg-white/75 border border-white rounded-2xl px-3 py-2 text-xs space-y-1">' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                        '<strong class="text-slate-900">Kamar ' + p.room + '</strong>' +
-                        '<span class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 whitespace-nowrap">Stok: ' + p.avail + ' P</span>' +
-                    '</div>' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                        '<span class="text-[11px] text-slate-500">Rekomendasi Muat</span>' +
-                        '<span class="font-mono font-extrabold text-sky-700 whitespace-nowrap">Ambil ' + p.take + ' P (~' + p.ritsFit + ' Rit)</span>' +
-                    '</div>' +
-                '</div>';
-            }).join("");
-        },
-
-        applySmartAllocationToQueue: function () {
-            var dObj = getDay(state.date);
-            var unsetItems = dObj.pending.filter(function (p) { return !hasValidSplit(p) && (!p.room || p.room === "unset"); });
-            if (unsetItems.length === 0) { toast("Semua antrean truk sudah memiliki lokasi kamar."); return; }
-            var s = calcSummary(dObj);
-            var simAvail = {};
-            ROOM_IDS.forEach(function (r) { simAvail[r] = s.roomStats[r].closeP; });
-            var assigned = 0;
-            unsetItems.forEach(function (it) {
-                var need = Number(it.pallets) || PALLETS_PER_RIT;
-                var bestRoom = ROOM_IDS.slice().sort(function (a, b) { return simAvail[b] - simAvail[a]; })[0];
-                if (bestRoom && simAvail[bestRoom] >= need) {
-                    it.room = bestRoom;
-                    simAvail[bestRoom] -= need;
-                    assigned += 1;
-                }
-            });
-            saveState(); renderAll();
-            toast(assigned + " rit antrean dialokasikan otomatis ke kamar tersedia.");
-        },
-
-        saveRoomFacilityConfig: function () {
-            var thrInp = el("cfg-low-stock-threshold");
-            state.facilityConfig.lowStockThreshold = Math.max(0, Number(thrInp ? thrInp.value : 50) || 0);
-            saveState(); renderHeaderAndWidgets(); renderMasterTab();
-            toast("Ambang peringatan stok disimpan.");
-        },
-
-        toggleDockStatus: function (dockId) {
-            var dk = (state.facilityConfig.docks || []).find(function (d) { return d.id === dockId; });
-            if (!dk) return;
-            dk.active = !dk.active;
-            saveState(); renderMasterTab();
-            toast(dk.name + ": " + (dk.active ? "AKTIF" : "TUTUP"));
-        },
-
         bulkShiftPendingTimes: function (deltaMin) {
             var dObj = getDay(state.date);
             if (dObj.pending.length === 0) { toast("Tidak ada antrean truk untuk digeser."); return; }
@@ -4476,23 +3974,6 @@
             toast(count + " rit ditetapkan ke " + formatRoom(targetRoom) + ".");
         },
 
-        addMasterCenter: function () {
-            var inp = el("mc-center-name");
-            var val = inp ? (inp.value || "").trim() : "";
-            if (!val) return;
-            if (state.centerMaster.indexOf(val) === -1) {
-                state.centerMaster.push(val);
-                saveState(); renderMasterTab();
-                toast("Center " + val + " ditambahkan.");
-            }
-            if (inp) inp.value = "";
-        },
-
-        deleteMasterCenter: function (name) {
-            state.centerMaster = (state.centerMaster || []).filter(function (c) { return c !== name; });
-            saveState(); renderMasterTab();
-        },
-
         saveKakaoMapEntry: function () {
             var keyInp = el("km-key"), queryInp = el("km-query"), urlInp = el("km-url");
             var k = keyInp ? (keyInp.value || "").trim() : "";
@@ -4521,42 +4002,12 @@
             saveState(); renderAll();
         },
 
-        toggleSessionOnlyCreds: function (sessionOnly) {
-            state.aiDriveConfig.sessionOnly = Boolean(sessionOnly);
-            if (!sessionOnly) saveState();
-            else {
-                try {
-                    var raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        var parsed = JSON.parse(raw);
-                        if (parsed && parsed.aiDriveConfig) {
-                            parsed.aiDriveConfig.geminiApiKey = "";
-                            parsed.aiDriveConfig.googleAccessToken = "";
-                            parsed.aiDriveConfig.sessionOnly = true;
-                            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-                        }
-                    }
-                } catch (e) {}
-            }
-            toast(sessionOnly ? "Mode sesi aktif: API key & token tidak disimpan ke localStorage." : "Mode penyimpanan lokal aktif.");
-        },
-
-        saveAiDriveConfig: function () {
-            if (el("cfg-gemini-key")) state.aiDriveConfig.geminiApiKey = (el("cfg-gemini-key").value || "").trim();
-            if (el("cfg-gemini-model")) state.aiDriveConfig.geminiModel = (el("cfg-gemini-model").value || "gemini-2.5-flash").trim();
-            if (el("cfg-gdrive-client")) state.aiDriveConfig.googleClientId = (el("cfg-gdrive-client").value || "").trim();
-            if (state.aiDriveConfig.sessionOnly) {
-                var savedKey = state.aiDriveConfig.geminiApiKey;
-                var savedTok = state.aiDriveConfig.googleAccessToken;
-                state.aiDriveConfig.geminiApiKey = "";
-                state.aiDriveConfig.googleAccessToken = "";
-                saveState();
-                state.aiDriveConfig.geminiApiKey = savedKey;
-                state.aiDriveConfig.googleAccessToken = savedTok;
-            } else {
-                saveState();
-            }
-            renderAdvisor(); renderMasterTab();
+        saveGeminiKey: function () {
+            var inp = el("photo-gemini-key");
+            state.aiDriveConfig.geminiApiKey = ((inp ? inp.value : "") || "").trim();
+            saveState();
+            renderAdvisor();
+            toast(state.aiDriveConfig.geminiApiKey ? "Gemini API Key tersimpan. Pilih foto laporan untuk dibaca." : "Gemini API Key dikosongkan.");
         },
 
         runAiAgentAnalysis: function () {
@@ -4623,6 +4074,7 @@
 
         openPhotoModal: function () {
             photoPreview = null;
+            setVal("photo-gemini-key", state.aiDriveConfig.geminiApiKey || "");
             var btn = el("btn-photo-apply"); if (btn) btn.disabled = true;
             setHTML("photo-preview-box", "Belum ada foto dipilih.");
             showEl("photo-modal", true);
@@ -4632,7 +4084,7 @@
             var file = inputEl.files && inputEl.files[0];
             if (!file) return;
             if (!state.aiDriveConfig.geminiApiKey) {
-                setHTML("photo-preview-box", "⚠ Gemini API Key belum diisi. Isi dulu di Pengaturan AI & Drive.");
+                setHTML("photo-preview-box", "⚠ Gemini API Key belum diisi. Isi kolom key di atas lalu ketuk Simpan Key.");
                 return;
             }
             setHTML("photo-preview-box", "Membaca foto dengan Gemini…");
@@ -4836,252 +4288,6 @@
             }
             state.date = targetDate; saveState(); this.closeModal("kakao-modal"); renderAll();
             toast("Jadwal KakaoTalk (" + kakaoPreview.items.length + " Rit) diterapkan ke " + targetDate + ".");
-        },
-
-        parseKakaoWithGemini: function () {
-            var self = this;
-            var raw = (el("kakao-raw-text") && el("kakao-raw-text").value || "").trim();
-            if (!raw) { toast("Tempel teks jadwal KakaoTalk terlebih dahulu."); return; }
-            if (!state.aiDriveConfig.geminiApiKey || typeof fetch !== "function") {
-                this.previewKakao();
-                toast("Parser blok rute lokal dijalankan.");
-                return;
-            }
-            var modelName = state.aiDriveConfig.geminiModel || "gemini-2.5-flash";
-            var fallbackDate = (el("kakao-target-date") && el("kakao-target-date").value) || state.date;
-            toast("Memproses jadwal via Gemini AI (" + modelName + ")...");
-            var prompt = "Ekstrak jadwal dispatch KakaoTalk berikut menjadi JSON object murni tanpa markdown: {\"date\":\"YYYY-MM-DD\",\"items\":[{\"schedTime\":\"HH:MM atau Rutin\",\"center\":\"nama tujuan\",\"plate\":\"plat nomor\",\"driver\":\"nama supir\",\"phone\":\"010-...\"}]}. Gunakan tanggal " + fallbackDate + " jika tidak disebut. Teks:\n" + raw;
-            var reqBody = {
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { maxOutputTokens: 2048 }
-            };
-            if (modelName.indexOf("2.5") !== -1) reqBody.generationConfig.thinkingConfig = { thinkingBudget: 128 };
-            fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent", {
-                method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.aiDriveConfig.geminiApiKey }, body: JSON.stringify(reqBody)
-            }).then(function (r) { return r.json(); }).then(function (data) {
-                var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-                var txt = parts.filter(function (p) { return p && p.text && !p.thought; }).map(function (p) { return p.text; }).join("\n").replace(/```json|```/g, "").trim();
-                var parsed = JSON.parse(txt);
-                if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
-                    var tDate = parsed.date || fallbackDate;
-                    if (el("kakao-target-date")) el("kakao-target-date").value = tDate;
-                    var mapped = parsed.items.map(function (it, idx) {
-                        return {
-                            id: uid("p-ai-") + "-" + idx,
-                            schedTime: it.schedTime || "Rutin",
-                            actualTime: "",
-                            center: it.center || "센터미정",
-                            plate: it.plate || "차량미정",
-                            driver: it.driver || "-",
-                            phone: it.phone || "",
-                            room: "unset",
-                            pallets: PALLETS_PER_RIT,
-                            grade: "백색 (Putih)",
-                            rit: "Rit " + (idx + 1),
-                            note: "Gemini AI"
-                        };
-                    });
-                    kakaoPreview = { date: tDate, items: mapped, allItems: mapped };
-                    setText("kakao-preview-info", "Terdeteksi AI: " + mapped.length + " Rit");
-                    setText("btn-kakao-replace", "Ganti Semua Antrean (" + mapped.length + " Rit)");
-                    setHTML("kakao-precheck-box", mapped.slice(0, 6).map(function (it, i) {
-                        return "<div class='truncate'>" + (i + 1) + ". <strong class='font-mono'>" + esc(it.schedTime) + "</strong> · " + esc(it.center) + " · <span class='font-mono'>" + esc(it.plate) + "</span> (" + esc(it.driver) + ")</div>";
-                    }).join(""));
-                    toast("Parsing Gemini AI berhasil (" + mapped.length + " Rit).");
-                } else {
-                    self.previewKakao();
-                }
-            }).catch(function () {
-                self.previewKakao();
-                toast("Fallback ke parser lokal otomatis.");
-            });
-        },
-
-        _initGisTokenClient: function (onTokenReady) {
-            var cliInp = el("cfg-gdrive-client");
-            var cid = ((cliInp ? cliInp.value : "") || state.aiDriveConfig.googleClientId || DEFAULT_GDRIVE_CLIENT_ID).trim();
-            state.aiDriveConfig.googleClientId = cid;
-            saveState();
-
-            if (window.location.protocol === "content:" || window.location.protocol === "file:") {
-                toast("Buka via https://kawan-e9.github.io/cold.wms/ agar login Google Drive aktif.");
-                return null;
-            }
-            if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-                toast("Google Identity Services belum siap, tunggu 2 detik lalu coba lagi.");
-                return null;
-            }
-            return window.google.accounts.oauth2.initTokenClient({
-                client_id: cid,
-                scope: "https://www.googleapis.com/auth/drive.file",
-                callback: function (resp) {
-                    if (resp && resp.access_token) {
-                        state.aiDriveConfig.googleAccessToken = resp.access_token;
-                        saveState();
-                        renderMasterTab();
-                        toast("Google Drive terhubung!");
-                        if (typeof onTokenReady === "function") onTokenReady(resp.access_token);
-                    } else {
-                        toast("Otorisasi Google Drive dibatalkan atau gagal.");
-                    }
-                }
-            });
-        },
-
-        connectGoogleDrive: function (onReadyCallback) {
-            var tc = this._initGisTokenClient(onReadyCallback);
-            if (!tc) return;
-            tc.requestAccessToken({ prompt: state.aiDriveConfig.googleAccessToken ? "" : "consent" });
-        },
-
-        syncGoogleDriveNow: function () {
-            var self = this;
-            var dObj = getDay(state.date);
-            var fileName = "IceFoodAndVine_DrivePack_" + state.date + ".json";
-            var safeState = JSON.parse(JSON.stringify(state));
-            if (safeState.aiDriveConfig) {
-                safeState.aiDriveConfig.geminiApiKey = "";
-                safeState.aiDriveConfig.googleAccessToken = "";
-            }
-            var payloadStr = JSON.stringify({ company: "(주) 아이스푸드앤바인", exportedAt: new Date().toISOString(), date: state.date, snapshot: dObj, state: safeState }, null, 2);
-
-            if (!state.aiDriveConfig.googleAccessToken) {
-                if (window.location.protocol === "content:" || window.location.protocol === "file:") {
-                    downloadFile(fileName, payloadStr, "application/json");
-                    toast("Mode file lokal: Paket JSON diunduh. Buka via GitHub Pages untuk Sync Drive.");
-                    return;
-                }
-                this.connectGoogleDrive(function () { self.syncGoogleDriveNow(); });
-                return;
-            }
-
-            var token = state.aiDriveConfig.googleAccessToken;
-            toast("Mengunggah ke Google Drive...");
-            var q = encodeURIComponent("name = '" + fileName + "' and trashed = false");
-            fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id,name)", {
-                headers: { Authorization: "Bearer " + token }
-            }).then(function (r) {
-                if (r.status === 401) {
-                    state.aiDriveConfig.googleAccessToken = "";
-                    saveState();
-                    throw new Error("TOKEN_EXPIRED");
-                }
-                return r.json();
-            }).then(function (searchData) {
-                var existingId = (searchData.files && searchData.files.length > 0) ? searchData.files[0].id : null;
-                var metadata = { name: fileName, mimeType: "application/json" };
-                var form = new FormData();
-                form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-                form.append("file", new Blob([payloadStr], { type: "application/json" }));
-
-                var uploadUrl = existingId
-                    ? "https://www.googleapis.com/upload/drive/v3/files/" + existingId + "?uploadType=multipart"
-                    : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
-                return fetch(uploadUrl, {
-                    method: existingId ? "PATCH" : "POST",
-                    headers: { Authorization: "Bearer " + token },
-                    body: form
-                });
-            }).then(function (upRes) {
-                if (!upRes.ok) throw new Error("HTTP " + upRes.status);
-                state.aiDriveConfig.lastDriveSync = new Date().toISOString();
-                saveState();
-                toast("Sync Google Drive berhasil (" + fileName + ")!");
-            }).catch(function (err) {
-                if (err && err.message === "TOKEN_EXPIRED") {
-                    self.connectGoogleDrive(function () { self.syncGoogleDriveNow(); });
-                } else {
-                    downloadFile(fileName, payloadStr, "application/json");
-                    toast("Fallback: Paket JSON lokal diunduh (" + (err.message || "offline") + ").");
-                }
-            });
-        },
-
-        pullFromGoogleDrive: function () {
-            var self = this;
-            if (!state.aiDriveConfig.googleAccessToken) {
-                if (window.location.protocol === "content:" || window.location.protocol === "file:") {
-                    toast("Buka via https://kawan-e9.github.io/cold.wms/ untuk Tarik Drive.");
-                    return;
-                }
-                this.connectGoogleDrive(function () { self.pullFromGoogleDrive(); });
-                return;
-            }
-
-            var token = state.aiDriveConfig.googleAccessToken;
-            toast("Mencari cadangan terbaru di Google Drive...");
-            var exactName = "IceFoodAndVine_DrivePack_" + state.date + ".json";
-            var qExact = encodeURIComponent("name = '" + exactName + "' and trashed = false");
-            var qAny = encodeURIComponent("name contains 'IceFoodAndVine_DrivePack_' and trashed = false");
-            fetch("https://www.googleapis.com/drive/v3/files?q=" + qExact + "&pageSize=1&fields=files(id,name,modifiedTime)", {
-                headers: { Authorization: "Bearer " + token }
-            }).then(function (r) {
-                if (r.status === 401) {
-                    state.aiDriveConfig.googleAccessToken = "";
-                    saveState();
-                    throw new Error("TOKEN_EXPIRED");
-                }
-                return r.json();
-            }).then(function (exactData) {
-                if (exactData && exactData.files && exactData.files.length > 0) return exactData;
-                return fetch("https://www.googleapis.com/drive/v3/files?q=" + qAny + "&orderBy=modifiedTime desc&pageSize=1&fields=files(id,name,modifiedTime)", {
-                    headers: { Authorization: "Bearer " + token }
-                }).then(function (r2) {
-                if (r2.status === 401) {
-                    state.aiDriveConfig.googleAccessToken = "";
-                    saveState();
-                    throw new Error("TOKEN_EXPIRED");
-                }
-                return r2.json();
-                });
-            }).then(function (data) {
-                if (!data.files || data.files.length === 0) {
-                    toast("Belum ada file IceFoodAndVine_DrivePack di Google Drive.");
-                    return null;
-                }
-                var latest = data.files[0];
-                return fetch("https://www.googleapis.com/drive/v3/files/" + latest.id + "?alt=media", {
-                    headers: { Authorization: "Bearer " + token }
-                }).then(function (fr) { return fr.json(); }).then(function (parsed) {
-                    return { file: latest, data: parsed };
-                });
-            }).then(function (resObj) {
-                if (!resObj || !resObj.data) return;
-                var currentKey = state.aiDriveConfig && state.aiDriveConfig.geminiApiKey;
-                var currentTok = state.aiDriveConfig && state.aiDriveConfig.googleAccessToken;
-                var currentCid = state.aiDriveConfig && state.aiDriveConfig.googleClientId;
-                var incoming = resObj.data.state;
-                var validState = incoming && typeof incoming === "object" && !Array.isArray(incoming) &&
-                    incoming.days && typeof incoming.days === "object" && !Array.isArray(incoming.days) &&
-                    /^\d{4}-\d{2}-\d{2}$/.test(incoming.date || "") &&
-                    Object.keys(incoming.days).every(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) && incoming.days[k] && typeof incoming.days[k] === "object" && incoming.days[k].rooms && typeof incoming.days[k].rooms === "object"; });
-                if (validState) {
-                    if (!confirm("Tarik data dari " + resObj.file.name + "? Data lokal saat ini akan ditimpa. Cadangan lokal otomatis disimpan.")) { toast("Tarik Drive dibatalkan."); return; }
-                    try { localStorage.setItem(STORAGE_KEY + "_pre_drive_backup", JSON.stringify(state)); } catch (e) {}
-                    state = incoming;
-                } else if (resObj.data.snapshot && resObj.data.date && /^\d{4}-\d{2}-\d{2}$/.test(resObj.data.date)) {
-                    if (!confirm("Tarik snapshot " + resObj.data.date + " dari Drive? Data hari itu akan ditimpa.")) { toast("Tarik Drive dibatalkan."); return; }
-                    try { localStorage.setItem(STORAGE_KEY + "_pre_drive_backup", JSON.stringify(state)); } catch (e) {}
-                    state.date = resObj.data.date;
-                    state.days[resObj.data.date] = resObj.data.snapshot;
-                } else {
-                    toast("File Drive tidak valid, data lokal tidak diubah.");
-                    return;
-                }
-                if (!state.aiDriveConfig || typeof state.aiDriveConfig !== "object") state.aiDriveConfig = {};
-                if (currentKey) state.aiDriveConfig.geminiApiKey = currentKey;
-                if (currentTok) state.aiDriveConfig.googleAccessToken = currentTok;
-                if (currentCid) state.aiDriveConfig.googleClientId = currentCid;
-                saveState();
-                renderAll();
-                toast("Berhasil tarik data dari " + resObj.file.name + "!");
-            }).catch(function (err) {
-                if (err && err.message === "TOKEN_EXPIRED") {
-                    self.connectGoogleDrive(function () { self.pullFromGoogleDrive(); });
-                } else {
-                    toast("Tarik Drive gagal: " + (err.message || "error"));
-                }
-            });
         },
 
         selectQuickTruck: function (id) {
@@ -5714,7 +4920,6 @@
             renderQuickConsole();
             refreshInboundPreview();
             renderReportsTab();
-            if (window.WMS && window.WMS.renderEnterpriseAiTower) window.WMS.renderEnterpriseAiTower();
         },
 
         setReportType: function (rtype) { reportTypeMode = rtype || "combined"; renderReportsTab(); },
@@ -5748,13 +4953,6 @@
             else state.archives.unshift(entry);
             saveState(); renderAll();
             toast("Tutup Hari " + state.date + " terverifikasi (입고 + 출고 tersimpan).");
-        },
-
-        dualSaveEndShift: function () {
-            this.saveTodayArchive();
-            var dObj = getDay(state.date);
-            downloadFile("IceFoodAndVine_ShiftClose_" + state.date + ".json", JSON.stringify({ company: "(주) 아이스푸드앤바인", date: state.date, snapshot: dObj }, null, 2), "application/json");
-            toast("2 Salinan tersimpan.");
         },
 
         openArchiveDetail: function (id, viewMode) {
@@ -5955,10 +5153,6 @@
             toast("File CSV diunduh.");
         },
 
-        exportSQL: function () { downloadFile("icefoodenvine_wms_" + state.date + ".sql", generateSqliteSql(state.date), "application/sql;charset=utf-8"); toast("Database SQLite (.sql) berhasil diekspor."); },
-        calcRitToPal: function () { var rits = Math.max(1, Number(el("calc-rit-input") ? el("calc-rit-input").value : 1) || 1); setVal("calc-pal-input", rits * PALLETS_PER_RIT); renderMasterTab(); },
-        calcPalToRit: function () { var pals = Math.max(1, Number(el("calc-pal-input") ? el("calc-pal-input").value : 1) || 1); setVal("calc-rit-input", Math.ceil(pals / PALLETS_PER_RIT)); renderMasterTab(); },
-
         addMasterFleet: function () {
             var plate = el("mf-plate") ? el("mf-plate").value.trim() : "";
             if (!plate) { toast("Isi nomor plat armada terlebih dahulu."); return; }
@@ -6009,7 +5203,6 @@
             var safeCopy = JSON.parse(JSON.stringify(state));
             if (safeCopy.aiDriveConfig) {
                 safeCopy.aiDriveConfig.geminiApiKey = "";
-                safeCopy.aiDriveConfig.googleAccessToken = "";
             }
             downloadFile("IceFoodEnVine_SafeBackup_" + state.date + ".json", JSON.stringify(safeCopy, null, 2), "application/json");
             toast("Backup JSON aman diunduh (API Key dibersihkan).");
@@ -6076,11 +5269,9 @@
                     if (looksValid) {
                         var def = createBaselineState();
                         if (!Array.isArray(obj.fleetMaster)) obj.fleetMaster = def.fleetMaster;
-                        if (!Array.isArray(obj.centerMaster)) obj.centerMaster = def.centerMaster;
                         if (!Array.isArray(obj.archives)) obj.archives = [];
                         obj.facilityConfig = Object.assign({}, def.facilityConfig, obj.facilityConfig || {});
                         obj.aiDriveConfig = Object.assign({}, def.aiDriveConfig, obj.aiDriveConfig || {});
-                        obj.infraConfig = Object.assign({}, def.infraConfig, obj.infraConfig || {});
                         var currentKey = state.aiDriveConfig && state.aiDriveConfig.geminiApiKey;
                         var prevState = state;
                         state = obj;
@@ -6099,14 +5290,6 @@
             };
             reader.readAsText(inputEl.files[0]);
             inputEl.value = "";
-        },
-
-        clearGeminiApiKey: function () {
-            state.aiDriveConfig.geminiApiKey = "";
-            if (el("cfg-gemini-key")) el("cfg-gemini-key").value = "";
-            saveState();
-            renderAll();
-            toast("Gemini API Key dihapus dari penyimpanan browser.");
         }
     };
 
