@@ -1,0 +1,324 @@
+# Kontrak Data Cold WMS
+
+Dokumen ini adalah kontrak format data Cold WMS (`id.cold.wms`) setelah
+Fase 1 modularisasi. Isinya mendokumentasikan format yang **sudah berjalan**
+di `app.js`; modularisasi tidak mengubah format apa pun. Setiap perubahan
+format di masa depan wajib memperbarui dokumen ini dan menjaga kompatibilitas
+dengan data lama di HP pengguna.
+
+## 1. Penyimpanan
+
+| Hal | Nilai |
+| --- | --- |
+| Kunci localStorage utama | `icefoodenvine_html_wms_v40_splitroom` |
+| Kunci cadangan data rusak | `icefoodenvine_html_wms_v40_splitroom_corrupt_backup` |
+| Isi | Satu objek JSON `state` (lihat §2), ditulis utuh setiap perubahan |
+| Tanggal operasional | Tanggal lokal perangkat, format `YYYY-MM-DD`, dihitung ulang saat dipakai (bukan dibekukan saat aplikasi dibuka) |
+
+Perilaku kegagalan:
+
+- Bila isi localStorage tidak lolos validasi struktur (§7), salinan mentahnya
+  disimpan ke kunci cadangan data rusak, aplikasi mulai dari baseline, dan
+  pengguna diberi peringatan. Data lama tidak ditimpa diam-diam.
+- Bila penyimpanan penuh, pengguna diberi peringatan bahwa data **tidak**
+  tersimpan (maksimal satu peringatan per menit).
+
+## 2. Skema `state` (tingkat atas)
+
+```jsonc
+{
+  "date": "2026-12-15",              // tanggal operasional aktif, YYYY-MM-DD
+  "otherLabel": "Lainnya",           // label kustom kamar "other"
+  "stokLangsungMode": true,          // boolean
+  "fleetMaster": [ /* §5 */ ],
+  "kakaoMapDict": {                  // kamus rute KakaoMap per nama center
+    "곤지암": { "query": "쿠팡 곤지암1센터", "url": "" }
+  },
+  "facilityConfig": {
+    "lowStockThreshold": 50          // ambang peringatan stok menipis (P)
+  },
+  "days": {                          // peta tanggal -> objek hari (§3)
+    "2026-12-15": { /* hari */ }
+  },
+  "archives": [ /* §6 */ ],
+  "aiDriveConfig": {
+    "geminiApiKey": "",              // kunci milik pengguna, hanya lokal;
+                                     // dibersihkan dari file backup (§8)
+    "geminiModel": "gemini-2.5-flash"
+  }
+}
+```
+
+Catatan:
+
+- `days` adalah objek (bukan array); kuncinya wajib tanggal kalender valid
+  `YYYY-MM-DD`.
+- Field yang hilang saat memuat data lama diisi nilai bawaan
+  (`fleetMaster`, `kakaoMapDict`, `archives`, `facilityConfig`,
+  `aiDriveConfig`, `stokLangsungMode`), bukan dianggap rusak.
+
+## 3. Skema hari (`days["YYYY-MM-DD"]`)
+
+```jsonc
+{
+  "date": "2026-12-15",
+  "rooms": {                         // wajib ada; kunci "1".."6" (K1..K6)
+    "1": { "opening": 0,   "inbound": 0 },
+    "2": { "opening": 0,   "inbound": 0 },
+    "3": { "opening": 399, "inbound": 0 },
+    "4": { "opening": 392, "inbound": 0 },
+    "5": { "opening": 0,   "inbound": 0 },
+    "6": { "opening": 0,   "inbound": 0 }
+  },
+  "shiftSheet": {                    // lembar shift 청/백 (§3.1)
+    "nightProd":    { "blue": "", "white": "" },
+    "dayProd":      { "blue": "", "white": "" },
+    "coldOut":      { "blue": "", "white": "" },
+    "chillerStock": { "blue": "", "white": "" },
+    "anteroomStock":{ "blue": "", "white": "" }
+  },
+  "pending":   [ /* item rit, §4 */ ],
+  "completed": [ /* item rit, §4 */ ],
+  "cancelled": [ /* item rit, §4 */ ],
+  "stockLogs": [ /* §3.2 */ ],
+  "verification": {
+    "worker": "리즈키",
+    "supervisor": "과장님 / 이주용",
+    "status": "Draft",               // atau "Terverifikasi / Tutup Hari"
+    "note": ""
+  },
+  "openingManuallySet": true,        // opsional; true bila stok awal
+                                     // ditetapkan manual (carryover tidak
+                                     // menimpanya)
+  "photoReport": { /* opsional, §3.3 */ }
+}
+```
+
+### 3.1 `shiftSheet`
+
+Lima baris tetap, masing-masing pasangan `blue` (청) dan `white` (백):
+
+| Kunci | Arti |
+| --- | --- |
+| `nightProd` | Produksi malam (야간 생산) |
+| `dayProd` | Produksi siang (주간 생산) |
+| `coldOut` | Keluar cold-storage (냉동 출고) |
+| `chillerStock` | Stok chiller (냉장 재고) |
+| `anteroomStock` | Stok ruang depan (전실재고) |
+
+Nilai boleh string angka (`"72"`), angka (`72`), atau string kosong `""`
+(belum diisi). Semua pembacaan melewati `Number(...) || 0`.
+
+### 3.2 `stockLogs` (mutasi manual)
+
+```jsonc
+{
+  "id": "lg-...",        // unik, lihat §4.1
+  "time": "14:05",       // HH:MM lokal saat dicatat
+  "kind": "koreksi",     // "koreksi" | "ibgo" | jenis lain dari fitur asal
+  "room": "3",           // "1".."6"
+  "delta": -6,           // perubahan stok kamar tsb (P); boleh negatif;
+                         // 0 untuk catatan informatif (mis. 입고 via AI)
+  "label": "[실사 조정] Kamar 3 (-6 P)"
+}
+```
+
+Urutan: terbaru di depan (`unshift`). `delta` ikut perhitungan sisa fisik
+kamar (§9). Transfer antar kamar dicatat sebagai sepasang log `+qty` di
+kamar tujuan dan `-qty` di kamar asal.
+
+### 3.3 `photoReport` (hasil Foto Laporan)
+
+Ditulis saat foto laporan harian (일일 업무 보고) diterapkan:
+
+```jsonc
+{
+  "importedAt": "2026-12-15T09:00:00.000Z",   // ISO 8601 UTC
+  "inbound":  { "1": 0, "2": 0, "3": 40, "4": 12, "5": 0, "6": 0 },
+  "outbound": { "1": 0, "2": 0, "3": 18, "4": 18, "5": 0, "6": 0 },
+  "outboundTotal": 54,
+  "inboundTotal": 85,
+  "centers": { "곤지암": 36, "용인": 18 }      // maks. 50 entri, nama
+                                               // maks. 60 karakter
+}
+```
+
+Aturan penerapan: `inbound` per kamar ditulis ke `rooms[r].inbound` dan
+produksi/keluar ditulis ke `shiftSheet`. `outbound` foto **hanya catatan
+pembanding** dan tidak mengurangi stok, agar rit yang sudah dicatat manual
+tidak terhitung dua kali. Deteksi versi ganda membandingkan `inbound` per
+kamar, bukan hanya total.
+
+## 4. Skema item rit (`pending` / `completed` / `cancelled`)
+
+```jsonc
+{
+  "id": "p-...",              // unik, §4.1
+  "schedTime": "07:30",       // "HH:MM" atau "Rutin"
+  "actualTime": "07:32",      // "HH:MM" atau "" bila belum jalan
+  "center": "곤지암",          // tujuan
+  "plate": "경기94아5856",
+  "driver": "황철호",
+  "phone": "010-5512-5856",
+  "room": "3",                // "1".."6" | "other" | "unset"
+  "pallets": 18,              // bilangan bulat >= 0
+  "roomSplits": [             // opsional; pecah kamar, §4.2
+    { "room": "3", "pallets": 12 },
+    { "room": "4", "pallets": 6 }
+  ],
+  "sku": "쿠팡 350",
+  "grade": "백색 (Putih)",    // atau "청색 (Biru)"
+  "loadType": "출고",          // "출고" | "재고이동" | "P박스회수"
+  "issueTag": "Normal",       // "Normal" | "Antre Dok" | "Suhu" |
+                              // "Palet" | "Truk Telat"
+  "issueRemark": "",
+  "rit": "Rit 1",
+  "note": ""
+}
+```
+
+### 4.1 ID
+
+ID dibuat fungsi `uid(prefix)`: `prefix + Date.now() base36 + "-" +
+counter base36 + "-" + acak`. Awalan yang dipakai antara lain `p-`
+(pending), `c-` (completed), `lg-` (stock log), `f-` (armada),
+`arch-YYYY-MM-DD` (arsip). ID lama dari baseline/impor tetap sah apa adanya;
+yang penting unik di dalam daftarnya.
+
+### 4.2 Pecah kamar (`roomSplits`)
+
+- Dianggap sah hanya bila array dengan **minimal 2** entri; bila tidak,
+  aplikasi memakai `room` + `pallets` tunggal.
+- Total palet item = jumlah `roomSplits[].pallets` bila sah.
+- Alokasi per kamar mengikuti entri split; `room` pada split boleh
+  `"1".."6"`, `"other"`, atau `"unset"`.
+
+## 5. `fleetMaster` (master armada)
+
+```jsonc
+{ "id": "f-1", "plate": "경기94아5856", "driver": "황철호",
+  "phone": "010-5512-5856", "center": "성남 / 곤지암" }
+```
+
+## 6. `archives` (arsip tutup hari)
+
+```jsonc
+{
+  "id": "arch-2026-12-15",
+  "date": "2026-12-15",
+  "status": "Terverifikasi / Tutup Hari",
+  "opening": 791, "inbound": 85, "outbound": 54, "closing": 822,
+  "doneRit": 3, "totalRit": 7,
+  "snapshot": { /* salinan utuh objek hari §3 saat ditutup */ }
+}
+```
+
+Satu arsip per tanggal; menutup hari yang sama lagi meminta konfirmasi
+sebelum menimpa arsip lama.
+
+## 7. Validasi saat memuat
+
+Data lokal dianggap sah bila:
+
+- `state` objek (bukan array), `date` tanggal kalender valid;
+- `days` objek (bukan array), semua kuncinya tanggal kalender valid;
+- setiap hari objek dengan `rooms` objek; `pending`/`completed`/
+  `cancelled`/`stockLogs` bila ada harus array.
+
+Tidak sah → jalur cadangan data rusak (§1).
+
+## 8. Format backup JSON
+
+- Ekspor: salinan utuh `state` (JSON rapi, indentasi 2) dengan
+  `aiDriveConfig.geminiApiKey` **dikosongkan**. Nama berkas
+  `IceFoodEnVine_SafeBackup_<date>.json`.
+- Impor: berkas diperlakukan sebagai masukan tidak tepercaya dan divalidasi
+  lebih ketat daripada data lokal:
+  - `date` dan semua kunci `days` tanggal kalender valid, minimal satu hari;
+  - setiap hari punya `rooms` objek dan `pending`/`completed` array
+    (`cancelled`/`stockLogs` bila ada harus array);
+  - `opening`/`inbound` tiap kamar angka berhingga (boleh kosong);
+  - item rit: `pallets` bilangan bulat 0–10.000; `roomSplits` bila ada
+    array maks. 12 entri, tiap entri objek dengan `pallets` bulat ≥ 0 dan
+    `room` string/angka;
+  - `shiftSheet` bila ada: tiap baris pasangan `blue`/`white` angka
+    berhingga (boleh kosong).
+- Bila validasi gagal atau render setelah impor melempar error, backup
+  ditolak dan **data lama dipertahankan utuh**.
+- Kunci Gemini yang sudah terpasang di perangkat dipertahankan bila berkas
+  backup tidak membawa kunci.
+
+## 9. Aturan bisnis perhitungan
+
+Konstanta: **1 rit = 18 palet** (`PALLETS_PER_RIT`).
+
+Per kamar `r` ∈ K1..K6, untuk satu hari:
+
+```
+outP[r]   = jumlah alokasi completed ke kamar r (termasuk roomSplits)
+adjP[r]   = jumlah stockLogs.delta untuk kamar r
+closeP[r] = rooms[r].opening + rooms[r].inbound - outP[r] + adjP[r]
+```
+
+Agregat hari:
+
+```
+otherOut          = alokasi completed ke kamar "other"
+unsetOut          = alokasi completed ke kamar "unset" (belum ditentukan)
+roomInboundSum    = jumlah rooms[r].inbound
+shiftProdTotal    = nightProd + dayProd (blue + white)
+unallocatedShiftIn = max(0, shiftProdTotal - roomInboundSum)
+totalInbound      = roomInboundSum + unallocatedShiftIn
+dispatchAllOut    = jumlah outP[r] + otherOut + unsetOut
+shiftColdOutTotal = coldOut.blue + coldOut.white
+totalAllOut       = max(dispatchAllOut, shiftColdOutTotal)
+totalClosing (Sisa Fisik) =
+    jumlah closeP[r] + unallocatedShiftIn
+    - unsetOut - otherOut
+    - max(0, shiftColdOutTotal - dispatchAllOut)
+```
+
+Makna aturan:
+
+- Rit selesai dari kamar **Lainnya** (`other`) dan **belum ditentukan**
+  (`unset`) tetap mengurangi Sisa Fisik, walaupun tidak mengurangi kamar
+  K1–K6 mana pun.
+- Produksi shift yang belum teralokasi ke kamar (`unallocatedShiftIn`)
+  menambah Sisa Fisik.
+- Bila catatan keluar cold-storage (`coldOut`) lebih besar daripada rit
+  selesai yang tercatat, selisihnya ikut mengurangi Sisa Fisik; bila lebih
+  kecil, yang dipakai adalah rit tercatat. Keduanya tidak dijumlahkan
+  (anti hitung ganda).
+- Stok negatif **ditampilkan apa adanya** dengan peringatan, tidak
+  dijepit diam-diam ke nol pada angka hari berjalan.
+
+### Carryover (stok awal hari berikutnya)
+
+- Stok awal hari baru diambil dari hari aktif terakhir sebelumnya:
+  `opening[r] = max(0, closeP[r])` per kamar.
+- Catatan jujur: carryover per kamar hanya memakai `closeP[r]`; komponen
+  `other`/`unset`/produksi belum teralokasi yang masuk Sisa Fisik **tidak**
+  teralokasi ke kamar mana pun, jadi jumlah stok awal besok bisa berbeda
+  dari Sisa Fisik hari ini sebesar komponen tersebut.
+- Hari yang stok awalnya ditetapkan manual (`openingManuallySet`) atau yang
+  sudah punya gerakan/inbound sendiri tidak ditimpa carryover susulan
+  (`cascadeCarryoverFrom`).
+
+## 10. Berkas aplikasi (Fase 1)
+
+| Berkas | Peran |
+| --- | --- |
+| `index.html` | Struktur halaman saja |
+| `style.css` | Seluruh CSS (urutan blok sama seperti semula) |
+| `app.js` | Script utama; mendefinisikan `window.WMS` |
+| `sky.js` | Langit cuaca, langit panel Input Cepat, jam hidup |
+| `sw.js` | Service worker PWA; cache hanya aset sendiri + Tailwind CDN |
+| `manifest.json` | Manifest PWA |
+| `tools/cek.py` | Gerbang pra-push (Python stdlib) |
+| `docs/KONTRAK-DATA.md` | Dokumen ini |
+
+Urutan muat yang wajib dipertahankan: Tailwind CDN → `style.css` di head;
+`app.js` → `sky.js` di akhir body. Handler inline di HTML memanggil
+`WMS.*`, jadi `app.js` harus termuat sebelum pengguna berinteraksi dan
+sebelum `sky.js` (sky tidak bergantung pada WMS, tetapi urutan aslinya
+dipertahankan).
