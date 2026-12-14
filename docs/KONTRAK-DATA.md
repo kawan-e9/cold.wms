@@ -311,7 +311,6 @@ Makna aturan:
 | `index.html` | Struktur halaman saja |
 | `style.css` | Seluruh CSS (urutan blok sama seperti semula) |
 | `app.js` | Script utama; mendefinisikan `window.WMS` |
-| `scanner.js` | Pemindai laporan v4.0 (§12) |
 | `sky.js` | Langit cuaca, langit panel Input Cepat, jam hidup |
 | `sw.js` | Service worker PWA; cache hanya aset sendiri + Tailwind CDN |
 | `manifest.json` | Manifest PWA |
@@ -323,7 +322,7 @@ Makna aturan:
 | `docs/KONTRAK-DATA.md` | Dokumen ini |
 
 Urutan muat yang wajib dipertahankan: Tailwind CDN → `style.css` di head;
-`app.js` → `scanner.js` → `sky.js` di akhir body. Handler inline di HTML memanggil
+`app.js` → `sky.js` di akhir body. Handler inline di HTML memanggil
 `WMS.*`, jadi `app.js` harus termuat sebelum pengguna berinteraksi dan
 sebelum `sky.js` (sky tidak bergantung pada WMS, tetapi urutan aslinya
 dipertahankan).
@@ -385,7 +384,7 @@ python3 tools/laporan.py <file-backup.json> [--csv keluaran.csv]
 alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
 982 → 1017 → 1043 P.
 
-## 12. v4.0: penyimpanan, skema, undo, antrean, pemindai
+## 12. v4.0: penyimpanan, skema, undo, antrean; v4.1 pintasan CamScanner
 
 - **IndexedDB utama** (`cold-wms-db`, store `kv`, kunci `state`),
   localStorage kunci lama tetap cermin cadangan. Saat pertama jalan,
@@ -404,10 +403,12 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   menyimpan potret state sebelum aksi; tombol Urungkan di kaki halaman
   memulihkannya (audit/antrean tetap dipertahankan dan aksi undo sendiri
   tercatat).
-- **Pemindai laporan** (`scanner.js`, dimuat sesudah `app.js`): deteksi
-  tepi kertas (ambang Otsu + sudut ekstrem kontur terang), sudut geser
-  manual, warp perspektif empat titik murni canvas, mode Warna/Abu-abu/
-  Hitam-Putih + kontras/kecerahan, simpan `laporan-YYYY-MM-DD.jpg` dan
-  PDF satu halaman (JPEG tertanam DCTDecode, dibuat manual), Bagikan
-  lewat Web Share API dengan fallback unduh, dan teruskan hasil ke Foto
-  Laporan. Semua proses lokal, tidak ada unggahan.
+- **Pintasan CamScanner (v4.1)**: pemindai bawaan v4.0 dicabut karena
+  hasil di HP tidak optimal. Tombol **Buka CamScanner** di aksi cepat
+  membuka aplikasi CamScanner (`com.intsig.camscanner`) lewat intent URL
+  berpaket dengan fallback halaman Play Store bila tidak terpasang
+  (di WebView APK lewat `AndroidBridge.openExternal` + fallback native
+  di `MainActivity`; di Chrome lewat `S.browser_fallback_url`; bukan
+  Android langsung ke Play Store). Alur akhir shift: pindai kertas di
+  CamScanner, kirim ke KakaoTalk dari sana, lalu hasil pindaiannya
+  dipilih lewat **Foto Laporan** seperti semula.

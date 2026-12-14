@@ -17,7 +17,9 @@ OUT_DIR="$ROOT/dist"
 mkdir -p "$BUILD" "$OUT_DIR"
 
 # Always ship the latest fixed HTML + PWA companions inside the APK
-cp "$ROOT/index.html" "$ROOT/style.css" "$ROOT/app.js" "$ROOT/scanner.js" "$ROOT/sky.js" "$ROOT/manifest.json" "$ROOT/sw.js" "$ROOT/icon-192.png" "$ROOT/icon-512.png" "$ROOT/favicon.ico" "$ROOT/tailwind-helpers.css" "$APP/assets/"
+# Pemindai bawaan v4.0 dicabut di v4.1; jangan sampai salinan lama di assets ikut terkemas
+rm -f "$APP/assets/scanner.js"
+cp "$ROOT/index.html" "$ROOT/style.css" "$ROOT/app.js" "$ROOT/sky.js" "$ROOT/manifest.json" "$ROOT/sw.js" "$ROOT/icon-192.png" "$ROOT/icon-512.png" "$ROOT/favicon.ico" "$ROOT/tailwind-helpers.css" "$APP/assets/"
 
 echo "== aapt2 compile resources =="
 rm -rf "$BUILD/compiled" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"
@@ -34,8 +36,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 31 \
-  --version-name "4.0" \
+  --version-code 32 \
+  --version-name "4.1" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -80,7 +82,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Cold WMS, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Cold-WMS-v4.0.apk"
+FINAL="$OUT_DIR/Cold-WMS-v4.1.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \

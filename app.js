@@ -7,7 +7,15 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.0";
+    var APP_VERSION = "4.1";
+    /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
+       optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
+       Foto Laporan seperti semula. */
+    var CAMSCANNER_PACKAGE = "com.intsig.camscanner";
+    var CAMSCANNER_PLAY_URL = "https://play.google.com/store/apps/details?id=" + CAMSCANNER_PACKAGE;
+    var CAMSCANNER_INTENT_URL = "intent://#Intent;action=android.intent.action.MAIN;" +
+        "category=android.intent.category.LAUNCHER;package=" + CAMSCANNER_PACKAGE +
+        ";S.browser_fallback_url=" + encodeURIComponent(CAMSCANNER_PLAY_URL) + ";end";
     var SCHEMA_VERSION = 2;
     var STORAGE_KEY = "icefoodenvine_html_wms_v40_splitroom";
     var ROOM_IDS = ["1", "2", "3", "4", "5", "6"];
@@ -508,13 +516,25 @@
         saveState(); renderAll(); renderStorageStatus();
         toast("Diurungkan: " + summary);
     }
-    /* Jembatan untuk scanner.js: teruskan hasil pindaian ke Foto Laporan. */
-    window.__wmsPhotoFromScan = function (file) {
-        if (window.WMS && window.WMS.openPhotoModal) window.WMS.openPhotoModal();
-        if (window.WMS && window.WMS.handlePhotoFile) window.WMS.handlePhotoFile({ files: [file], value: "" });
-    };
-    window.__wmsToast = function (m) { toast(m); };
-    window.__wmsToday = function () { return state.date || getLocalTodayISO(); };
+    /* Buka CamScanner. Android: intent URL berpaket dengan fallback Play
+       Store (Chrome menghormati S.browser_fallback_url; WebView APK lewat
+       AndroidBridge.openExternal, MainActivity mencoba fallback yang sama
+       bila paket tidak terpasang). Bukan Android: halaman Play Store. */
+    function openCamScanner() {
+        var isAndroid = /Android/i.test((window.navigator && navigator.userAgent) || "");
+        if (!isAndroid) {
+            window.open(CAMSCANNER_PLAY_URL, "_blank", "noopener");
+            return CAMSCANNER_PLAY_URL;
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.openExternal === "function") {
+            try {
+                window.AndroidBridge.openExternal(CAMSCANNER_INTENT_URL);
+                return CAMSCANNER_INTENT_URL;
+            } catch (e) { /* jatuh ke navigasi intent biasa */ }
+        }
+        window.location.href = CAMSCANNER_INTENT_URL;
+        return CAMSCANNER_INTENT_URL;
+    }
 
     var lastSaveWarnAt = 0;
     function saveState() {
@@ -2448,6 +2468,10 @@
         },
 
         undoLast: function () { undoLastMutation(); },
+
+        openCamScanner: openCamScanner,
+        camscannerIntentUrl: CAMSCANNER_INTENT_URL,
+        camscannerPlayUrl: CAMSCANNER_PLAY_URL,
 
         openPhotoModal: function () {
             photoPreview = null;

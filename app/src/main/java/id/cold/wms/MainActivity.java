@@ -18,6 +18,8 @@ import android.os.Message;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -50,10 +52,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        enterFullscreen();
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0F172A"));
         setContentView(webView);
+        enterFullscreen();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -142,6 +144,7 @@ public class MainActivity extends Activity {
     }
 
     private void enterFullscreen() {
+        try {
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= 28) {
@@ -149,6 +152,15 @@ public class MainActivity extends Activity {
             lp.layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             window.setAttributes(lp);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
         }
         View decor = window.getDecorView();
         decor.setSystemUiVisibility(
@@ -158,6 +170,7 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -181,17 +194,41 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                Intent intent = null;
                 try {
-                    Intent intent;
                     if (url.startsWith("intent:")) {
                         intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
                     } else {
                         intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     }
-                    intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    // BROWSABLE hanya untuk tautan web; menambahkannya ke
+                    // intent MAIN/LAUNCHER (mis. pintasan CamScanner) bisa
+                    // membuat resolusi gagal walau aplikasinya terpasang.
+                    if (!Intent.ACTION_MAIN.equals(intent.getAction())) {
+                        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    }
                     startActivity(intent);
                 } catch (Exception e) {
-                    toast("Tidak bisa membuka tautan: " + url);
+                    // Paket tujuan tidak terpasang: hormati
+                    // S.browser_fallback_url dari intent URL (mis. halaman
+                    // Play Store CamScanner), seperti Chrome.
+                    String fallback = null;
+                    try {
+                        if (intent != null) {
+                            fallback = intent.getStringExtra("browser_fallback_url");
+                        }
+                    } catch (Exception ignored) {}
+                    boolean opened = false;
+                    if (fallback != null && (fallback.startsWith("https://")
+                            || fallback.startsWith("http://"))) {
+                        try {
+                            Intent fb = new Intent(Intent.ACTION_VIEW, Uri.parse(fallback));
+                            fb.addCategory(Intent.CATEGORY_BROWSABLE);
+                            startActivity(fb);
+                            opened = true;
+                        } catch (Exception ignored) {}
+                    }
+                    if (!opened) toast("Tidak bisa membuka tautan: " + url);
                 }
             }
         });
@@ -212,6 +249,7 @@ public class MainActivity extends Activity {
             flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         decor.setSystemUiVisibility(flags);
+        enterFullscreen();
         if (webView != null) webView.setBackgroundColor(bg);
     }
 

@@ -6,9 +6,9 @@ Jalankan sebelum push / build APK:
     python3 tools/cek.py
 
 Pemeriksaan:
-  1. Berkas inti ada (index.html, style.css, app.js, scanner.js, sky.js, sw.js,
+  1. Berkas inti ada (index.html, style.css, app.js, sky.js, sw.js,
      manifest.json) dan index.html memuatnya dengan urutan yang benar.
-  2. Sintaks JavaScript app.js, scanner.js, sky.js, sw.js lewat `node --check`
+  2. Sintaks JavaScript app.js, sky.js, sw.js lewat `node --check`
      (dilewati dengan catatan bila node tidak ada).
   3. Keseimbangan tag <div> dan <section> di index.html.
   4. Semua handler WMS.* yang dipanggil dari HTML/template terdefinisi
@@ -43,18 +43,17 @@ def baca(nama):
 
 
 def cek_berkas_dan_urutan(idx):
-    for nama in ("index.html", "style.css", "app.js", "scanner.js", "sky.js", "sw.js", "manifest.json"):
+    for nama in ("index.html", "style.css", "app.js", "sky.js", "sw.js", "manifest.json"):
         if not (ROOT / nama).is_file():
             masalah.append(f"Berkas inti tidak ada: {nama}")
-    for rujukan in ('href="./style.css"', 'src="./app.js"', 'src="./scanner.js"', 'src="./sky.js"',
+    for rujukan in ('href="./style.css"', 'src="./app.js"', 'src="./sky.js"',
                     "https://cdn.tailwindcss.com"):
         if rujukan not in idx:
             masalah.append(f"index.html tidak memuat: {rujukan}")
     pos_app = idx.find('src="./app.js"')
-    pos_scan = idx.find('src="./scanner.js"')
     pos_sky = idx.find('src="./sky.js"')
-    if -1 not in (pos_app, pos_scan, pos_sky) and not (pos_app < pos_scan < pos_sky):
-        masalah.append("Urutan script salah: harus app.js -> scanner.js -> sky.js")
+    if -1 not in (pos_app, pos_sky) and not (pos_app < pos_sky):
+        masalah.append("Urutan script salah: harus app.js -> sky.js")
     if "<style" in idx:
         masalah.append("index.html masih memuat blok <style> inline; CSS harus di style.css")
 
@@ -64,7 +63,7 @@ def cek_sintaks_js():
     if not node:
         catatan.append("node tidak ditemukan; pemeriksaan sintaks JS dilewati.")
         return
-    for nama in ("app.js", "scanner.js", "sky.js", "sw.js"):
+    for nama in ("app.js", "sky.js", "sw.js"):
         path = ROOT / nama
         if not path.is_file():
             continue
@@ -88,15 +87,15 @@ def cek_keseimbangan_tag(idx):
             catatan.append(f"Tag <{tag}> seimbang: {buka} pasang.")
 
 
-def cek_handler_wms(idx, app, sky, scanner=""):
+def cek_handler_wms(idx, app, sky):
     awal = app.find("window.WMS = {")
     if awal == -1:
         masalah.append("window.WMS tidak ditemukan di app.js")
         return
     blok = app[awal:]
     terdefinisi = set(re.findall(r"^ {8}([A-Za-z_$][\w$]*):", blok, re.M))
-    terdefinisi |= set(re.findall(r"window\.WMS\.([A-Za-z_$][\w$]*)\s*=", app + scanner))
-    terpakai = set(re.findall(r"WMS\.([A-Za-z_$][\w$]*)", idx + app + sky + scanner))
+    terdefinisi |= set(re.findall(r"window\.WMS\.([A-Za-z_$][\w$]*)\s*=", app))
+    terpakai = set(re.findall(r"WMS\.([A-Za-z_$][\w$]*)", idx + app + sky))
     hilang = sorted(terpakai - terdefinisi)
     for nama in hilang:
         masalah.append(f"Handler WMS.{nama} dipanggil tetapi tidak terdefinisi di app.js")
@@ -105,11 +104,11 @@ def cek_handler_wms(idx, app, sky, scanner=""):
         f"{len(hilang)} hilang.")
 
 
-def cek_id(idx, app, sky, scanner=""):
-    semua = idx + app + sky + scanner
+def cek_id(idx, app, sky):
+    semua = idx + app + sky
     terdefinisi = set(re.findall(r'id="([^"]+)"', semua))
     terdefinisi |= set(re.findall(r"id='([^']+)'", semua))
-    terdefinisi |= set(re.findall(r'\.id\s*=\s*"([^"]+)"', app + sky + scanner))
+    terdefinisi |= set(re.findall(r'\.id\s*=\s*"([^"]+)"', app + sky))
 
     pola_rujukan = [
         r'\bel\("([^"]+)"\)',
@@ -122,7 +121,7 @@ def cek_id(idx, app, sky, scanner=""):
     ]
     dirujuk = set()
     for pola in pola_rujukan:
-        dirujuk |= set(re.findall(pola, app + sky + scanner))
+        dirujuk |= set(re.findall(pola, app + sky))
 
     hilang = []
     for ref in sorted(dirujuk):
@@ -165,14 +164,13 @@ def main():
     idx = baca("index.html")
     app = baca("app.js")
     sky = baca("sky.js")
-    scanner = baca("scanner.js")
     sw = baca("sw.js")
 
     cek_berkas_dan_urutan(idx)
     cek_sintaks_js()
     cek_keseimbangan_tag(idx)
-    cek_handler_wms(idx, app, sky, scanner)
-    cek_id(idx, app, sky, scanner)
+    cek_handler_wms(idx, app, sky)
+    cek_id(idx, app, sky)
     cek_aset_sw(sw)
 
     print(f"=== Gerbang pra-push Cold WMS ({ROOT}) ===")

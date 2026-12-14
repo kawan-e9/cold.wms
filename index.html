@@ -85,9 +85,9 @@
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>Foto Laporan</span>
             </button>
-            <button type="button" onclick="WMS.openScanner()" class="col-span-2 h-[44px] inline-flex items-center justify-center gap-1.5 px-2 rounded-2xl bg-teal-500/20 backdrop-blur-md border border-white/75 text-teal-900 text-[11px] font-extrabold shadow-2xs hover:bg-teal-500/30 btn-1line">
+            <button type="button" onclick="WMS.openCamScanner()" class="col-span-2 h-[44px] inline-flex items-center justify-center gap-1.5 px-2 rounded-2xl bg-teal-500/20 backdrop-blur-md border border-white/75 text-teal-900 text-[11px] font-extrabold shadow-2xs hover:bg-teal-500/30 btn-1line">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-                <span>Pindai Laporan</span>
+                <span>Buka CamScanner</span>
             </button>
             <button type="button" onclick="WMS.openKoreksiModal()" class="h-[44px] inline-flex items-center justify-center gap-1 px-2 rounded-2xl bg-amber-500/20 backdrop-blur-md border border-white/75 text-amber-950 text-[10.5px] font-bold shadow-2xs hover:bg-amber-500/30 btn-1line">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
@@ -889,57 +889,13 @@
     </div>
 </div>
 
-<!-- =====================================================================
-     MODAL 1: IMPORT JADWAL KAKAOTALK (DIRECT CHILD OF BODY)
-     ===================================================================== -->
-<div id="scan-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10060] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[94vh] overflow-y-auto p-4 space-y-3">
-        <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm">Pindai Laporan</span>
-            <button type="button" onclick="WMS.closeScanner()" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
-        </div>
-        <p class="text-[11px] text-slate-600">Foto kertas laporan akhir shift. Tepi terdeteksi otomatis, geser titik biru ke sudut kertas bila meleset. Semua proses di HP ini, tidak diunggah ke mana pun.</p>
-        <div class="grid grid-cols-2 gap-2">
-            <label class="h-[48px] inline-flex items-center justify-center gap-1.5 rounded-2xl bg-teal-600 text-white text-xs font-extrabold cursor-pointer">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span>Kamera</span>
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="WMS.scanFile(this)">
-            </label>
-            <label class="h-[48px] inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-200/85 text-slate-800 text-xs font-extrabold cursor-pointer">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <span>Galeri</span>
-                <input type="file" accept="image/*" class="hidden" onchange="WMS.scanFile(this)">
-            </label>
-        </div>
-        <div id="scan-status" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700">Belum ada foto. Ketuk Kamera atau Galeri.</div>
-        <div class="flex justify-center"><canvas id="scan-canvas" class="rounded-2xl max-w-full"></canvas></div>
-        <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="scan-mode-warna" onclick="WMS.scanSetMode('warna')" class="scan-mode-btn scan-mode-active h-[44px] rounded-2xl bg-slate-200/85 text-slate-800 text-xs font-extrabold">Warna</button>
-            <button type="button" id="scan-mode-abu" onclick="WMS.scanSetMode('abu')" class="scan-mode-btn h-[44px] rounded-2xl bg-slate-200/85 text-slate-800 text-xs font-extrabold">Abu-abu</button>
-            <button type="button" id="scan-mode-bw" onclick="WMS.scanSetMode('bw')" class="scan-mode-btn h-[44px] rounded-2xl bg-slate-200/85 text-slate-800 text-xs font-extrabold">Hitam-Putih</button>
-        </div>
-        <div class="grid grid-cols-2 gap-3 text-[11px] font-bold text-slate-700">
-            <label>Kontras<input type="range" id="scan-contrast" min="-40" max="80" value="18" oninput="WMS.scanAdjust()" class="w-full h-[36px]"></label>
-            <label>Kecerahan<input type="range" id="scan-brightness" min="-40" max="60" value="8" oninput="WMS.scanAdjust()" class="w-full h-[36px]"></label>
-        </div>
-        <img id="scan-result" alt="Hasil pindaian laporan" class="hidden w-full rounded-2xl border border-slate-200">
-        <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btn-scan-jpg" onclick="WMS.scanSaveJpg()" disabled class="h-[48px] rounded-2xl bg-slate-950 text-white text-xs font-extrabold disabled:opacity-40">Simpan JPG</button>
-            <button type="button" id="btn-scan-pdf" onclick="WMS.scanSavePdf()" disabled class="h-[48px] rounded-2xl bg-slate-950 text-white text-xs font-extrabold disabled:opacity-40">Simpan PDF</button>
-            <button type="button" id="btn-scan-share" onclick="WMS.scanShare()" disabled class="h-[48px] rounded-2xl bg-teal-600 text-white text-xs font-extrabold disabled:opacity-40">Bagikan</button>
-            <button type="button" id="btn-scan-foto" onclick="WMS.scanUseForPhoto()" disabled class="h-[48px] rounded-2xl bg-violet-600 text-white text-xs font-extrabold disabled:opacity-40">Pakai untuk Foto Laporan</button>
-        </div>
-        <button type="button" onclick="WMS.scanResetCorners()" class="w-full h-[44px] rounded-2xl bg-slate-200/85 text-slate-800 text-xs font-extrabold">Deteksi Ulang Tepi</button>
-    </div>
-</div>
-
 <div id="photo-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
         <div class="flex items-center justify-between">
             <span class="font-extrabold text-sm">Impor Foto Laporan Harian (일일 업무 보고)</span>
             <button type="button" onclick="WMS.closeModal('photo-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
         </div>
-        <p class="text-[11px] text-slate-600">Pilih foto/scan laporan. Gemini membaca tabel 출고·입고 per kamar dan produksi 야간·주간, lalu sistem memvalidasi totalnya. Hasilnya draf: periksa dulu sebelum diterapkan.</p>
+        <p class="text-[11px] text-slate-600">Pilih foto laporan atau hasil pindai CamScanner. Gemini membaca tabel 출고·입고 per kamar dan produksi 야간·주간, lalu sistem memvalidasi totalnya. Hasilnya draf: periksa dulu sebelum diterapkan.</p>
         <div class="flex items-center gap-1.5">
             <input type="password" id="photo-gemini-key" placeholder="Gemini API Key (untuk baca foto)" autocomplete="off" class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-[11px]">
             <button type="button" onclick="WMS.saveGeminiKey()" class="px-3 py-1.5 rounded-2xl bg-violet-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0">Simpan Key</button>
@@ -1450,7 +1406,6 @@
 
 <script>setTimeout(function(){if(!window.WMS){var n=document.getElementById('script-fail');if(n)n.classList.remove('hidden');}},4000);</script>
 <script src="./app.js"></script>
-<script src="./scanner.js"></script>
 <script src="./sky.js"></script>
 </body>
 </html>
