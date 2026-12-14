@@ -1952,7 +1952,8 @@
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "\u2019");
     }
 
     function nowHHMM() {
@@ -2196,7 +2197,11 @@
             var raw = window.localStorage.getItem(STORAGE_KEY);
             if (!raw) return createBaselineState();
             var parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== "object" || !parsed.days || !parsed.date) return createBaselineState();
+            if (!parsed || typeof parsed !== "object" || !parsed.days || !parsed.date) {
+                try { window.localStorage.setItem(STORAGE_KEY + "_corrupt_backup", raw); } catch (e2) {}
+                window.__wmsCorruptWarn = true;
+                return createBaselineState();
+            }
             var def = createBaselineState();
             if (typeof parsed.stokLangsungMode !== "boolean") parsed.stokLangsungMode = true;
             if (!Array.isArray(parsed.fleetMaster)) parsed.fleetMaster = def.fleetMaster;
@@ -2245,11 +2250,21 @@
             }
             return parsed;
         } catch (e) {
+            try {
+                var rawBad = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+                if (rawBad) window.localStorage.setItem(STORAGE_KEY + "_corrupt_backup", rawBad);
+            } catch (e2) {}
+            window.__wmsCorruptWarn = true;
             return createBaselineState();
         }
     }
 
     var state = loadState();
+    if (window.__wmsCorruptWarn) {
+        setTimeout(function () {
+            toast("⚠ Data lokal rusak, dimulai dari baseline. Salinan mentah disimpan di penyimpanan cadangan browser.");
+        }, 800);
+    }
     var quickRoom = "3";
     var quickPallets = 18;
     var quickSplitMode = false;
@@ -2394,6 +2409,7 @@
 
         var roomOutMap = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0 };
         var otherOut = 0;
+        var unsetOut = 0;
 
         (d.completed || []).forEach(function (it) {
             var allocs = getItemAllocations(it);
@@ -2402,6 +2418,8 @@
                     roomOutMap[al.room] += al.pallets;
                 } else if (al.room === "other") {
                     otherOut += al.pallets;
+                } else {
+                    unsetOut += al.pallets;
                 }
             });
         });
@@ -2428,9 +2446,9 @@
 
         var unallocatedShiftIn = Math.max(0, shiftProdTotal - roomInboundSum);
         var effectiveInbound = roomInboundSum + unallocatedShiftIn;
-        var dispatchAllOut = totalP3Out + otherOut;
+        var dispatchAllOut = totalP3Out + otherOut + unsetOut;
         var effectiveAllOut = Math.max(dispatchAllOut, shiftColdOutTotal);
-        var effectiveClosing = totalClosing + unallocatedShiftIn - Math.max(0, shiftColdOutTotal - dispatchAllOut);
+        var effectiveClosing = totalClosing + unallocatedShiftIn - unsetOut - Math.max(0, shiftColdOutTotal - dispatchAllOut);
 
         return {
             roomStats: roomStats,
@@ -2445,6 +2463,7 @@
             totalP3Out: totalP3Out,
             totalAdjSum: totalAdjSum,
             otherOut: otherOut,
+            unsetOut: unsetOut,
             totalAllOut: effectiveAllOut,
             totalClosing: effectiveClosing
         };
@@ -2769,13 +2788,28 @@
             "-- Operational Date: " + dObj.date,
             "CREATE TABLE IF NOT EXISTS wms_room_inventory (op_date TEXT, room_id TEXT, opening_pallets INTEGER, inbound_pallets INTEGER, PRIMARY KEY (op_date, room_id));",
             "CREATE TABLE IF NOT EXISTS wms_shift_sheet (op_date TEXT, category_key TEXT, blue_pallets INTEGER, white_pallets INTEGER, PRIMARY KEY (op_date, category_key));",
-            "CREATE TABLE IF NOT EXISTS wms_dispatch_routes (id TEXT PRIMARY KEY, op_date TEXT, status TEXT, sched_time TEXT, actual_time TEXT, center_name TEXT, plate_no TEXT, driver_name TEXT, driver_phone TEXT, room_id TEXT, pallets INTEGER, split_json TEXT, sku TEXT, grade TEXT);"
+            "CREATE TABLE IF NOT EXISTS wms_dispatch_routes (id TEXT PRIMARY KEY, op_date TEXT, status TEXT, sched_time TEXT, actual_time TEXT, center_name TEXT, plate_no TEXT, driver_name TEXT, driver_phone TEXT, room_id TEXT, pallets INTEGER, split_json TEXT, sku TEXT, grade TEXT);",
+            "CREATE TABLE IF NOT EXISTS wms_stock_logs (id TEXT, op_date TEXT, room_id TEXT, delta INTEGER, note TEXT, created_at TEXT);"
         ];
         ROOM_IDS.forEach(function (r) {
             var rm = dObj.rooms[r] || { opening: 0, inbound: 0 };
             lines.push("INSERT OR REPLACE INTO wms_room_inventory VALUES (" + escSql(dObj.date) + ", " + escSql(r) + ", " + (Number(rm.opening) || 0) + ", " + (Number(rm.inbound) || 0) + ");");
         });
-        dObj.completed.forEach(function (c) {
+        var shSheet = dObj.shiftSheet || {};
+        ["nightProd", "dayProd", "coldOut", "chillerStock", "anteroomStock"].forEach(function (key) {
+            var pair = shSheet[key] || {};
+            lines.push("INSERT OR REPLACE INTO wms_shift_sheet VALUES (" + escSql(dObj.date) + ", " + escSql(key) + ", " + (Number(pair.blue) || 0) + ", " + (Number(pair.white) || 0) + ");");
+        });
+        (dObj.pending || []).forEach(function (c) {
+            lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'PENDING', " + escSql(c.schedTime) + ", " + escSql(c.actualTime || "") + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
+        });
+        (dObj.cancelled || []).forEach(function (c) {
+            lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'CANCELLED', " + escSql(c.schedTime) + ", " + escSql(c.actualTime || "") + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
+        });
+        (dObj.stockLogs || []).forEach(function (lg) {
+            lines.push("INSERT INTO wms_stock_logs VALUES (" + escSql(lg.id || "") + ", " + escSql(dObj.date) + ", " + escSql(lg.room || "") + ", " + (Number(lg.delta) || 0) + ", " + escSql(lg.note || lg.reason || "") + ", " + escSql(lg.createdAt || lg.time || "") + ");");
+        });
+        (dObj.completed || []).forEach(function (c) {
             lines.push("INSERT OR REPLACE INTO wms_dispatch_routes VALUES (" + escSql(c.id) + ", " + escSql(dObj.date) + ", 'COMPLETED', " + escSql(c.schedTime) + ", " + escSql(c.actualTime) + ", " + escSql(c.center) + ", " + escSql(c.plate) + ", " + escSql(c.driver) + ", " + escSql(c.phone || "") + ", " + escSql(c.room) + ", " + getTotalItemPallets(c) + ", " + escSql(c.roomSplits ? JSON.stringify(c.roomSplits) : "") + ", " + escSql(c.sku || "쿠팡 350") + ", " + escSql(formatGradeLabel(c.grade)) + ");");
         });
         return lines.join("\n");
@@ -3074,6 +3108,7 @@
             setText("q-split-sum-badge", "Total: " + totSplit + " P");
 
             var warns = [];
+        if (photoFixed) warns.push("⚠ Ada angka desimal/negatif dari pembacaan foto, sudah dibulatkan dan dibatasi minimal 0. Periksa kembali angkanya.");
             if (ROOM_IDS.indexOf(rA) !== -1 && qA > sumStats[rA].closeP) warns.push("K" + rA + " sisa " + sumStats[rA].closeP + " P");
             if (ROOM_IDS.indexOf(rB) !== -1 && qB > sumStats[rB].closeP) warns.push("K" + rB + " sisa " + sumStats[rB].closeP + " P");
             if (warns.length > 0) {
@@ -3801,7 +3836,29 @@
         var d = new Date(p[0], p[1] - 1, p[2]);
         return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
     }
+    function sanitizePhotoNumbers(parsed) {
+        var fixed = false;
+        var clean = function (v) {
+            var n = Number(v) || 0;
+            var c = Math.max(0, Math.round(n));
+            if (c !== n) fixed = true;
+            return c;
+        };
+        ["inbound", "outbound"].forEach(function (k) {
+            if (!parsed[k] || typeof parsed[k] !== "object") parsed[k] = {};
+            ROOM_IDS.forEach(function (r) { parsed[k][r] = clean(parsed[k][r]); });
+        });
+        ["nightProd", "dayProd", "coldOut"].forEach(function (k) {
+            if (!parsed[k] || typeof parsed[k] !== "object") parsed[k] = {};
+            parsed[k].blue = clean(parsed[k].blue);
+            parsed[k].white = clean(parsed[k].white);
+        });
+        parsed.inboundTotal = clean(parsed.inboundTotal);
+        parsed.outboundTotal = clean(parsed.outboundTotal);
+        return fixed;
+    }
     function renderPhotoPreview(parsed) {
+        var photoFixed = sanitizePhotoNumbers(parsed);
         var sumRooms = function (m) { return ROOM_IDS.reduce(function (a, r) { return a + (Number(m && m[r]) || 0); }, 0); };
         var outSum = sumRooms(parsed.outbound), inSum = sumRooms(parsed.inbound);
         var outTot = Number(parsed.outboundTotal) || 0, inTot = Number(parsed.inboundTotal) || 0;
@@ -4590,15 +4647,15 @@
             var dObj = getDay(targetDate);
             var storedInbound = {}, storedOutbound = {};
             ROOM_IDS.forEach(function (r) {
-                var inQty = Math.max(0, Number(photoPreview.inbound && photoPreview.inbound[r]) || 0);
+                var inQty = Math.max(0, Math.round(Number(photoPreview.inbound && photoPreview.inbound[r]) || 0));
                 dObj.rooms[r].inbound = inQty;
                 storedInbound[r] = inQty;
-                storedOutbound[r] = Math.max(0, Number(photoPreview.outbound && photoPreview.outbound[r]) || 0);
+                storedOutbound[r] = Math.max(0, Math.round(Number(photoPreview.outbound && photoPreview.outbound[r]) || 0));
             });
             if (!dObj.shiftSheet) dObj.shiftSheet = createDefaultShiftSheet();
             var setPair = function (key, src) {
-                dObj.shiftSheet[key].blue = String(Math.max(0, Number(src && src.blue) || 0));
-                dObj.shiftSheet[key].white = String(Math.max(0, Number(src && src.white) || 0));
+                dObj.shiftSheet[key].blue = String(Math.max(0, Math.round(Number(src && src.blue) || 0)));
+                dObj.shiftSheet[key].white = String(Math.max(0, Math.round(Number(src && src.white) || 0)));
             };
             setPair("nightProd", photoPreview.nightProd);
             setPair("dayProd", photoPreview.dayProd);
@@ -4607,8 +4664,8 @@
                 importedAt: new Date().toISOString(),
                 inbound: storedInbound,
                 outbound: storedOutbound,
-                outboundTotal: Number(photoPreview.outboundTotal) || 0,
-                inboundTotal: Number(photoPreview.inboundTotal) || 0,
+                outboundTotal: Math.max(0, Math.round(Number(photoPreview.outboundTotal) || 0)),
+                inboundTotal: Math.max(0, Math.round(Number(photoPreview.inboundTotal) || 0)),
                 centers: photoPreview.centers || {}
             };
             if (targetDate !== state.date) changeDate(targetDate);
@@ -4817,7 +4874,12 @@
             var self = this;
             var dObj = getDay(state.date);
             var fileName = "IceFoodAndVine_DrivePack_" + state.date + ".json";
-            var payloadStr = JSON.stringify({ company: "(주) 아이스푸드앤바인", exportedAt: new Date().toISOString(), date: state.date, snapshot: dObj, state: state }, null, 2);
+            var safeState = JSON.parse(JSON.stringify(state));
+            if (safeState.aiDriveConfig) {
+                safeState.aiDriveConfig.geminiApiKey = "";
+                safeState.aiDriveConfig.googleAccessToken = "";
+            }
+            var payloadStr = JSON.stringify({ company: "(주) 아이스푸드앤바인", exportedAt: new Date().toISOString(), date: state.date, snapshot: dObj, state: safeState }, null, 2);
 
             if (!state.aiDriveConfig.googleAccessToken) {
                 if (window.location.protocol === "content:" || window.location.protocol === "file:") {
@@ -5883,15 +5945,38 @@
             reader.onload = function (ev) {
                 try {
                     var obj = JSON.parse(ev.target.result);
+                    var validDateKey = function (k) {
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(k || "")) return false;
+                        var pp = k.split("-").map(Number);
+                        var dd = new Date(pp[0], pp[1] - 1, pp[2]);
+                        return dd.getFullYear() === pp[0] && dd.getMonth() === pp[1] - 1 && dd.getDate() === pp[2];
+                    };
+                    var numOk = function (v) { return v == null || v === "" || Number.isFinite(Number(v)); };
                     var validDay = function (d) {
-                        return d && typeof d === "object" && d.rooms && typeof d.rooms === "object" &&
-                            Array.isArray(d.pending || []) && Array.isArray(d.completed || []);
+                        if (!d || typeof d !== "object" || !d.rooms || typeof d.rooms !== "object") return false;
+                        if (!Array.isArray(d.pending) || !Array.isArray(d.completed)) return false;
+                        if (d.cancelled != null && !Array.isArray(d.cancelled)) return false;
+                        if (d.stockLogs != null && !Array.isArray(d.stockLogs)) return false;
+                        var roomsOk = ROOM_IDS.every(function (r) {
+                            var rm = d.rooms[r];
+                            return rm == null || (typeof rm === "object" && numOk(rm.opening) && numOk(rm.inbound));
+                        });
+                        if (!roomsOk) return false;
+                        if (d.shiftSheet != null) {
+                            if (typeof d.shiftSheet !== "object") return false;
+                            var sheetOk = ["nightProd", "dayProd", "coldOut", "chillerStock", "anteroomStock"].every(function (key) {
+                                var pair = d.shiftSheet[key];
+                                return pair == null || (typeof pair === "object" && numOk(pair.blue) && numOk(pair.white));
+                            });
+                            if (!sheetOk) return false;
+                        }
+                        return true;
                     };
                     var dayKeys = (obj && obj.days && typeof obj.days === "object" && !Array.isArray(obj.days))
                         ? Object.keys(obj.days) : [];
-                    var looksValid = obj && typeof obj === "object" && typeof obj.date === "string" &&
-                        /^\d{4}-\d{2}-\d{2}$/.test(obj.date) && dayKeys.length > 0 &&
-                        dayKeys.every(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k) && validDay(obj.days[k]); });
+                    var looksValid = obj && typeof obj === "object" && validDateKey(obj.date) &&
+                        dayKeys.length > 0 &&
+                        dayKeys.every(function (k) { return validDateKey(k) && validDay(obj.days[k]); });
                     if (looksValid) {
                         var def = createBaselineState();
                         if (!Array.isArray(obj.fleetMaster)) obj.fleetMaster = def.fleetMaster;

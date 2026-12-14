@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cold-wms-v17-6';
+const CACHE_NAME = 'cold-wms-v17-7';
 const ASSETS = [
   './',
   './index.html',
