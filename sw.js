@@ -1,5 +1,5 @@
-const CACHE_NAME = 'cold-wms-v20-0';
-const ASSETS = ['./','./index.html','./style.css','./app.js','./sky.js','./manifest.json','./sw.js','./icon-192.png','./icon-512.png','./favicon.ico','./tailwind-helpers.css'];
+const CACHE_NAME = 'cold-wms-v21-0';
+const ASSETS = ['./','./index.html','./style.css','./app.js','./scanner.js','./sky.js','./manifest.json','./sw.js','./icon-192.png','./icon-512.png','./favicon.ico','./tailwind-helpers.css'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
     return Promise.all(ASSETS.map(function (a) { return cache.add(a).catch(function () {}); }))

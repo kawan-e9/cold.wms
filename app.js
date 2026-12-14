@@ -7,7 +7,8 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "3.9";
+    var APP_VERSION = "4.0";
+    var SCHEMA_VERSION = 2;
     var STORAGE_KEY = "icefoodenvine_html_wms_v40_splitroom";
     var ROOM_IDS = ["1", "2", "3", "4", "5", "6"];
     var PALLETS_PER_RIT = 18;
@@ -256,6 +257,9 @@
         var day20 = createEmptyDay(TODAY_OPERATIONAL, { "1": 0, "2": 0, "3": 453, "4": 392, "5": 0, "6": 0 });
 
         return {
+            schemaVersion: SCHEMA_VERSION,
+            auditTrail: [],
+            changeQueue: [],
             date: TODAY_OPERATIONAL,
             otherLabel: "Lainnya",
             stokLangsungMode: true,
@@ -300,6 +304,21 @@
         if (!isValidDateKey(obj.date)) return false;
         if (!obj.days || typeof obj.days !== "object" || Array.isArray(obj.days)) return false;
         return Object.keys(obj.days).every(function (k) { return isValidDateKey(k) && isValidDayObj(obj.days[k]); });
+    }
+
+    /* Skema berversi: migrasi berurutan, data lama tidak dibuang. */
+    function migrateState(parsed) {
+        if (!parsed || typeof parsed !== "object") return parsed;
+        var v = Number(parsed.schemaVersion) || 1;
+        if (v < 2) { /* v1 -> v2: audit trail + antrean perubahan offline */
+            if (!Array.isArray(parsed.auditTrail)) parsed.auditTrail = [];
+            if (!Array.isArray(parsed.changeQueue)) parsed.changeQueue = [];
+            v = 2;
+        }
+        parsed.schemaVersion = v;
+        if (!Array.isArray(parsed.auditTrail)) parsed.auditTrail = [];
+        if (!Array.isArray(parsed.changeQueue)) parsed.changeQueue = [];
+        return parsed;
     }
 
     function loadState() {
@@ -356,7 +375,7 @@
                     }
                 }
             }
-            return parsed;
+            return migrateState(parsed);
         } catch (e) {
             try {
                 var rawBad = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
@@ -392,8 +411,116 @@
     var pendingCenterFilter = "";
     var mapRouteFilter = "all";
 
+
+    /* ===== v4.0: IndexedDB utama, localStorage cermin cadangan ===== */
+    var idbDb = null, idbReady = false, idbFailed = false, idbWriteTimer = null;
+    function idbOpen(cb) {
+        if (!window.indexedDB) { idbFailed = true; cb(null); return; }
+        try {
+            var req = window.indexedDB.open("cold-wms-db", 1);
+            req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+            req.onsuccess = function () { idbDb = req.result; idbReady = true; cb(idbDb); };
+            req.onerror = function () { idbFailed = true; cb(null); };
+        } catch (e) { idbFailed = true; cb(null); }
+    }
+    function idbPutState() {
+        if (!idbDb) return;
+        try {
+            var tx = idbDb.transaction("kv", "readwrite");
+            tx.objectStore("kv").put(JSON.stringify(state), "state");
+        } catch (e) { idbFailed = true; renderStorageStatus(); }
+    }
+    function idbSchedulePut() {
+        if (!idbReady) return;
+        clearTimeout(idbWriteTimer);
+        idbWriteTimer = setTimeout(idbPutState, 250);
+    }
+    function initIndexedDb() {
+        idbOpen(function (db) {
+            if (!db) {
+                renderStorageStatus();
+                setTimeout(function () { toast("IndexedDB tidak tersedia, aplikasi jalan dari penyimpanan lokal cadangan."); }, 900);
+                return;
+            }
+            try {
+                var tx = db.transaction("kv", "readonly");
+                var getReq = tx.objectStore("kv").get("state");
+                getReq.onsuccess = function () {
+                    var raw = getReq.result;
+                    if (raw) {
+                        try {
+                            var fromIdb = migrateState(JSON.parse(raw));
+                            if (isValidStateObj(fromIdb) && (Number(fromIdb._savedAt) || 0) > (Number(state._savedAt) || 0)) {
+                                state = fromIdb;
+                                try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                                renderAll();
+                            } else { idbPutState(); }
+                        } catch (e) { idbPutState(); }
+                    } else {
+                        /* Migrasi pertama: data localStorage lama ditulis ke IndexedDB. */
+                        idbPutState();
+                    }
+                    renderStorageStatus();
+                };
+                getReq.onerror = function () { idbFailed = true; renderStorageStatus(); };
+            } catch (e) { idbFailed = true; renderStorageStatus(); }
+        });
+    }
+    function renderStorageStatus() {
+        setText("storage-status", idbReady ? "IndexedDB aktif" : (idbFailed ? "Penyimpanan cadangan" : "Menyiapkan penyimpanan…"));
+        setText("queue-count", "Antrean offline: " + ((state.changeQueue || []).length));
+        var btn = el("btn-undo-last");
+        if (btn) {
+            btn.disabled = !lastUndo;
+            btn.textContent = lastUndo ? ("Urungkan: " + lastUndo.summary) : "Urungkan";
+        }
+        var box = el("audit-list");
+        if (box) {
+            var items = (state.auditTrail || []).slice(0, 5);
+            box.innerHTML = items.length ? items.map(function (a) {
+                return '<div class="flex justify-between gap-2"><span class="truncate">' + esc(a.summary) + '</span><span class="font-mono shrink-0">' + esc(a.time) + '</span></div>';
+            }).join("") : '<div>Belum ada perubahan tercatat.</div>';
+        }
+    }
+    /* Undo satu langkah + audit trail + antrean offline */
+    var lastUndo = null;
+    function snapshotState() { return JSON.stringify(state); }
+    function recordMutation(action, summary, snapshotBefore) {
+        var now = new Date();
+        var entry = { id: uid("chg-"), at: now.toISOString(), time: nowHHMM(), action: action, summary: summary, date: state.date };
+        if (!Array.isArray(state.auditTrail)) state.auditTrail = [];
+        if (!Array.isArray(state.changeQueue)) state.changeQueue = [];
+        state.auditTrail.unshift(entry);
+        state.auditTrail = state.auditTrail.slice(0, 50);
+        state.changeQueue.push(entry);
+        state.changeQueue = state.changeQueue.slice(-200);
+        if (snapshotBefore) lastUndo = { action: action, summary: summary, snapshot: snapshotBefore };
+        renderStorageStatus();
+    }
+    function undoLastMutation() {
+        if (!lastUndo) { toast("Tidak ada aksi yang bisa diurungkan."); return; }
+        var summary = lastUndo.summary;
+        var auditKeep = state.auditTrail || [], queueKeep = state.changeQueue || [];
+        try { state = migrateState(JSON.parse(lastUndo.snapshot)); } catch (e) { toast("Urungkan gagal, data tetap seperti sekarang."); return; }
+        state.auditTrail = auditKeep; state.changeQueue = queueKeep;
+        lastUndo = null;
+        recordMutation("undo", "Urungkan: " + summary, null);
+        saveState(); renderAll(); renderStorageStatus();
+        toast("Diurungkan: " + summary);
+    }
+    /* Jembatan untuk scanner.js: teruskan hasil pindaian ke Foto Laporan. */
+    window.__wmsPhotoFromScan = function (file) {
+        if (window.WMS && window.WMS.openPhotoModal) window.WMS.openPhotoModal();
+        if (window.WMS && window.WMS.handlePhotoFile) window.WMS.handlePhotoFile({ files: [file], value: "" });
+    };
+    window.__wmsToast = function (m) { toast(m); };
+    window.__wmsToday = function () { return state.date || getLocalTodayISO(); };
+
     var lastSaveWarnAt = 0;
     function saveState() {
+        state.schemaVersion = SCHEMA_VERSION;
+        state._savedAt = Date.now();
+        idbSchedulePut();
         try {
             if (window.localStorage) {
                 window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1811,6 +1938,7 @@
         renderCentersTab();
         renderReportsTab();
         renderMasterTab();
+        renderStorageStatus();
     }
 
     setInterval(function () {
@@ -2319,6 +2447,8 @@
             }
         },
 
+        undoLast: function () { undoLastMutation(); },
+
         openPhotoModal: function () {
             photoPreview = null;
             setVal("photo-gemini-key", state.aiDriveConfig.geminiApiKey || "");
@@ -2612,6 +2742,7 @@
             var finalPallets = splitArr ? (splitArr[0].pallets + splitArr[1].pallets) : pallets;
             var finalRoom = splitArr ? splitArr[0].room : room;
 
+            var snapQuick = snapshotState();
             dObj.pending = dObj.pending.filter(function (p) { return p.id !== target.id; });
             var completedRec = {
                 id: uid("c-"),
@@ -2641,6 +2772,7 @@
             });
 
             autoSyncColdOutFromCompleted(dObj);
+            recordMutation("selesai-rit", "Selesai rit " + target.plate + " " + finalPallets + " P", snapQuick);
             if (cmdInp) cmdInp.value = "";
             if (el("q-issue-remark")) el("q-issue-remark").value = "";
             saveState();
@@ -2668,6 +2800,7 @@
                 return;
             }
             var totP = getTotalItemPallets(it);
+            var snapBefore = snapshotState();
             dObj.pending = dObj.pending.filter(function (p) { return p.id !== id; });
             var completedRec = {
                 id: uid("c-"),
@@ -2690,6 +2823,7 @@
             if (isSplit) completedRec.roomSplits = JSON.parse(JSON.stringify(it.roomSplits));
             dObj.completed.unshift(completedRec);
             autoSyncColdOutFromCompleted(dObj);
+            recordMutation("selesai-rit", "Selesai rit " + it.plate + " " + totP + " P", snapBefore);
             saveState();
             renderAll();
             toast(it.plate + " selesai muat (" + formatItemRoomSummary(completedRec) + ") & stok kamar terpotong.");
@@ -2816,8 +2950,10 @@
                 newItem.pallets = Math.max(1, Number(el("add-pallets") ? el("add-pallets").value : PALLETS_PER_RIT) || PALLETS_PER_RIT);
             }
 
+            var snapAdd = snapshotState();
             dObj.pending.push(newItem);
             quickPendingId = newItem.id;
+            recordMutation("tambah-rit", "Tambah rit " + plate + " " + getTotalItemPallets(newItem) + " P", snapAdd);
             saveState();
             this.closeModal("add-rit-modal");
             renderAll();
@@ -2955,6 +3091,7 @@
         },
 
         saveKoreksiModal: function () {
+            var snapKor = snapshotState();
             var dObj = getDay(state.date);
             var mode = el("kor-mode") ? el("kor-mode").value : "opname";
             var note = el("kor-note") ? el("kor-note").value.trim() : "";
@@ -3050,6 +3187,7 @@
                 toast("Koreksi warna palet 청/백 (" + cQty + " P) disimpan.");
             }
 
+            recordMutation("koreksi-stok", "Koreksi stok (" + mode + ")", snapKor);
             saveState();
             this.renderKoreksiDailyHistory();
             renderAll();
@@ -3521,7 +3659,7 @@
                         obj.aiDriveConfig = Object.assign({}, def.aiDriveConfig, obj.aiDriveConfig || {});
                         var currentKey = state.aiDriveConfig && state.aiDriveConfig.geminiApiKey;
                         var prevState = state;
-                        state = obj;
+                        state = migrateState(obj);
                         if (currentKey && state.aiDriveConfig && !state.aiDriveConfig.geminiApiKey) state.aiDriveConfig.geminiApiKey = currentKey;
                         try {
                             renderAll();
@@ -3680,4 +3818,5 @@
 
     setText("app-version", "Cold WMS v" + APP_VERSION);
     renderAll();
+    initIndexedDb();
 })();

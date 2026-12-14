@@ -417,3 +417,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Pemindai laporan v4.0 */
+.scan-mode-active { background-color: #0f766e !important; color: #ffffff !important; }
+#scan-canvas { touch-action: none; }
