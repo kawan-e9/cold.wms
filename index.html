@@ -381,7 +381,7 @@
 </head>
 <body>
 
-<div class="ios-shell" id="app-shell">
+<div class="ios-shell">
 
     <!-- =====================================================================
          DYNAMIC ISLAND & LIQUID GLASS HEADER
@@ -1253,7 +1253,7 @@
             <input type="password" id="photo-gemini-key" placeholder="Gemini API Key (untuk baca foto)" autocomplete="off" class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-[11px]">
             <button type="button" onclick="WMS.saveGeminiKey()" class="px-3 py-1.5 rounded-2xl bg-violet-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0">Simpan Key</button>
         </div>
-        <input type="file" id="photo-file-input" accept="image/*" onchange="WMS.handlePhotoFile(this)" class="w-full text-xs">
+        <input type="file" accept="image/*" onchange="WMS.handlePhotoFile(this)" class="w-full text-xs">
         <div id="photo-preview-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700">Belum ada foto dipilih.</div>
         <div class="flex justify-end gap-2">
             <button type="button" onclick="WMS.closeModal('photo-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
@@ -4521,7 +4521,7 @@
                 state.fleetMaster.map(function (fl) {
                     return '<option value="' + esc(fl.id) + '">' + esc(fl.plate + " · " + fl.driver + " (" + fl.center + ")") + '</option>';
                 }).join(""));
-            setText("add-opt-other", getOtherLabel());
+            setText("add-opt-other", getOtherLabel()); setText("bulk-opt-other", getOtherLabel());
             if (el("add-pallets")) el("add-pallets").value = 18;
             showEl("add-rit-modal", true);
         },
@@ -5482,9 +5482,6 @@ body{background:transparent!important}
 
 <style>
 /* UI kaca iOS untuk kartu dan tombol utama */
-.glass-card{
-  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
-}
 button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);}
 </style>
 <script>
