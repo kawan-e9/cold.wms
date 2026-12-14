@@ -5849,40 +5849,7 @@
                 "</style></head><body>" +
                 "<div class='print-toolbar'><span style='font-size:11.5px;font-weight:700;color:#334155;'>(주) 아이스푸드앤바인 · 출고팀 · 음성3공장 공식 보고서 (가로 인쇄 / A4 Landscape)</span><button type='button' class='btn-print' onclick='window.print()'>인쇄 / PDF 저장</button></div>" +
                 "<div class='sheet'><div class='doc-header'><div><span class='co-badge'>COLD-CHAIN WMS · 1회전 = 18파레트</span><h1 class='co-name'>(주) 아이스푸드앤바인</h1><p class='co-sub'>출고팀 · 음성3공장</p></div><div class='doc-title-box'><h2 class='doc-title-kr'>" + esc(docTitleKr) + "</h2><div class='doc-period'>" + esc(periodLabelKr) + " · 출력일시: " + esc(state.date) + " " + esc(nowHHMM()) + "</div></div></div>" + daySectionsHtml + "<div class='doc-footer'><span>(주) 아이스푸드앤바인 · 출고팀 · 음성3공장</span><span>문서구분: " + esc(mode.toUpperCase()) + " · 한국어 전용 공식 보고서</span></div></div>
-<script>
-(function(){
- var panel=document.getElementById("quick-panel"),cv=document.getElementById("quick-sky");
- if(!panel||!cv)return; var x=cv.getContext("2d"),mode="clear",t=0;
- var drops=Array.from({length:50},function(){return{x:Math.random(),y:Math.random(),s:Math.random()*3+3};});
- function size(){cv.width=panel.clientWidth;cv.height=panel.clientHeight;}size();addEventListener("resize",size);
- function draw(){t++;var W=cv.width,H=cv.height;if(!W||!H){requestAnimationFrame(draw);return;}
-  var now=new Date(),hr=now.getHours()+now.getMinutes()/60,mon=now.getMonth()+1;
-  var rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2;
-  var night=hr<rise||hr>=set,dusk=hr>=set-1.2&&hr<set,dawn=hr>=rise&&hr<rise+1;
-  var season=mon>=3&&mon<=5?"#ec4899":mon>=6&&mon<=8?"#f97316":mon>=9&&mon<=11?"#dc2626":"#38bdf8";
-  var skies=mode==="rain"?["#334155","#64748b"]:mode==="snow"?["#475569","#94a3b8"]:night?["#0b1226","#1e2a4a"]:dusk?["#4c3a6b","#b45309"]:dawn?["#7c5a7a","#d97706"]:["#155e8a","#38bdf8"];
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,skies[0]);g.addColorStop(1,skies[1]);
-  x.globalAlpha=.55;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
-  var prog=Math.min(1,Math.max(0,(hr-rise)/(set-rise)));
-  var sx=night?W*.84:W*(.1+prog*.8),sy=night?H*.12:H*(.34-Math.sin(prog*Math.PI)*.22);
-  var glow=x.createRadialGradient(sx,sy,2,sx,sy,90);
-  glow.addColorStop(0,night?"rgba(253,246,216,.7)":"rgba(255,225,130,.8)");glow.addColorStop(1,"rgba(255,225,130,0)");
-  x.fillStyle=glow;x.beginPath();x.arc(sx,sy,90,0,7);x.fill();
-  x.fillStyle=night?"#fdf6d8":"#ffd94d";x.beginPath();x.arc(sx,sy,20,0,7);x.fill();
-  if(night){x.fillStyle=skies[0];x.beginPath();x.arc(sx+8,sy-5,17,0,7);x.fill();
-   for(var i=0;i<40;i++){x.fillStyle="rgba(255,255,255,"+(.25+.6*Math.abs(Math.sin(t/30+i)))+")";x.fillRect((i*89)%W,(i*47)%(H*.7),2,2);}}
-  x.fillStyle=season;x.globalAlpha=.18;x.fillRect(0,H-6,W,6);x.globalAlpha=1;
-  if(mode==="rain"){x.strokeStyle="rgba(220,238,255,.7)";x.lineWidth=1.6;
-   drops.forEach(function(d){x.beginPath();x.moveTo(d.x*W,d.y*H);x.lineTo(d.x*W-3,d.y*H+13);x.stroke();d.y+=d.s*.004;if(d.y>1.03){d.y=-.03;d.x=Math.random();}});}
-  if(mode==="snow"){x.fillStyle="rgba(255,255,255,.85)";
-   drops.forEach(function(d){x.beginPath();x.arc(d.x*W,d.y*H,2.2,0,7);x.fill();d.y+=d.s*.0014;d.x+=Math.sin(d.y*30)*.0006;if(d.y>1.03){d.y=-.03;d.x=Math.random();}});}
-  requestAnimationFrame(draw);}
- draw();
- fetch("https://api.open-meteo.com/v1/forecast?latitude=36.94&longitude=127.69&current=weather_code")
-  .then(function(r){return r.json();}).then(function(d){var c=(d.current&&d.current.weather_code)||0;
-   mode=[71,73,75,77,85,86].indexOf(c)>=0?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].indexOf(c)>=0?"rain":"clear";}).catch(function(){});
-})();
-</script>
+
 </body></html>";
 
             downloadFile("IceFoodEnVine_" + mode.toUpperCase() + "_" + period + "_" + state.date + ".html", html, "text/html;charset=utf-8");
@@ -6233,5 +6200,39 @@ body{background:transparent!important}
 }
 button{backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);}
 </style>
+<script>
+(function(){
+ var panel=document.getElementById("quick-panel"),cv=document.getElementById("quick-sky");
+ if(!panel||!cv)return; var x=cv.getContext("2d"),mode="clear",t=0;
+ var drops=Array.from({length:50},function(){return{x:Math.random(),y:Math.random(),s:Math.random()*3+3};});
+ function size(){cv.width=panel.clientWidth;cv.height=panel.clientHeight;}size();addEventListener("resize",size);
+ function draw(){t++;var W=cv.width,H=cv.height;if(!W||!H){requestAnimationFrame(draw);return;}
+  var now=new Date(),hr=now.getHours()+now.getMinutes()/60,mon=now.getMonth()+1;
+  var rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2;
+  var night=hr<rise||hr>=set,dusk=hr>=set-1.2&&hr<set,dawn=hr>=rise&&hr<rise+1;
+  var season=mon>=3&&mon<=5?"#ec4899":mon>=6&&mon<=8?"#f97316":mon>=9&&mon<=11?"#dc2626":"#38bdf8";
+  var skies=mode==="rain"?["#334155","#64748b"]:mode==="snow"?["#475569","#94a3b8"]:night?["#0b1226","#1e2a4a"]:dusk?["#4c3a6b","#b45309"]:dawn?["#7c5a7a","#d97706"]:["#155e8a","#38bdf8"];
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,skies[0]);g.addColorStop(1,skies[1]);
+  x.globalAlpha=.55;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
+  var prog=Math.min(1,Math.max(0,(hr-rise)/(set-rise)));
+  var sx=night?W*.84:W*(.1+prog*.8),sy=night?H*.12:H*(.34-Math.sin(prog*Math.PI)*.22);
+  var glow=x.createRadialGradient(sx,sy,2,sx,sy,90);
+  glow.addColorStop(0,night?"rgba(253,246,216,.7)":"rgba(255,225,130,.8)");glow.addColorStop(1,"rgba(255,225,130,0)");
+  x.fillStyle=glow;x.beginPath();x.arc(sx,sy,90,0,7);x.fill();
+  x.fillStyle=night?"#fdf6d8":"#ffd94d";x.beginPath();x.arc(sx,sy,20,0,7);x.fill();
+  if(night){x.fillStyle=skies[0];x.beginPath();x.arc(sx+8,sy-5,17,0,7);x.fill();
+   for(var i=0;i<40;i++){x.fillStyle="rgba(255,255,255,"+(.25+.6*Math.abs(Math.sin(t/30+i)))+")";x.fillRect((i*89)%W,(i*47)%(H*.7),2,2);}}
+  x.fillStyle=season;x.globalAlpha=.18;x.fillRect(0,H-6,W,6);x.globalAlpha=1;
+  if(mode==="rain"){x.strokeStyle="rgba(220,238,255,.7)";x.lineWidth=1.6;
+   drops.forEach(function(d){x.beginPath();x.moveTo(d.x*W,d.y*H);x.lineTo(d.x*W-3,d.y*H+13);x.stroke();d.y+=d.s*.004;if(d.y>1.03){d.y=-.03;d.x=Math.random();}});}
+  if(mode==="snow"){x.fillStyle="rgba(255,255,255,.85)";
+   drops.forEach(function(d){x.beginPath();x.arc(d.x*W,d.y*H,2.2,0,7);x.fill();d.y+=d.s*.0014;d.x+=Math.sin(d.y*30)*.0006;if(d.y>1.03){d.y=-.03;d.x=Math.random();}});}
+  requestAnimationFrame(draw);}
+ draw();
+ fetch("https://api.open-meteo.com/v1/forecast?latitude=36.94&longitude=127.69&current=weather_code")
+  .then(function(r){return r.json();}).then(function(d){var c=(d.current&&d.current.weather_code)||0;
+   mode=[71,73,75,77,85,86].indexOf(c)>=0?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].indexOf(c)>=0?"rain":"clear";}).catch(function(){});
+})();
+</script>
 </body>
 </html>
