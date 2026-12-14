@@ -7,6 +7,7 @@
 (function () {
     "use strict";
 
+    var APP_VERSION = "3.9";
     var STORAGE_KEY = "icefoodenvine_html_wms_v40_splitroom";
     var ROOM_IDS = ["1", "2", "3", "4", "5", "6"];
     var PALLETS_PER_RIT = 18;
@@ -1127,10 +1128,10 @@
                     '<button type="button" onclick="WMS.openSmsTemplateModal(\'pending\',\'' + esc(it.id) + '\')" class="btn-fit inline-flex items-center justify-center gap-1.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white text-[11.5px] font-bold shadow-xs" style="padding:10px 8px;">' + SVG_MSG + ' <span class="truncate">Kirim Pesan</span></button>' +
                 '</div>' +
                 '<div class="flex flex-wrap gap-1.5">' +
-                    '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(it.center) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' KakaoMap Rute</button>' +
-                    '<button type="button" onclick="WMS.delayPending30(\'' + esc(it.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_CLOCK + ' +30m</button>' +
-                    '<button type="button" onclick="WMS.openEditModal(\'pending\',\'' + esc(it.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-white/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' Edit</button>' +
-                    '<button type="button" onclick="WMS.cancelPending(\'' + esc(it.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-red-500/15 text-red-800 text-[11px] font-bold whitespace-nowrap">' + SVG_CANCEL + ' Cancel</button>' +
+                    '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(it.center) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' KakaoMap Rute</button>' +
+                    '<button type="button" onclick="WMS.delayPending30(\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_CLOCK + ' +30m</button>' +
+                    '<button type="button" onclick="WMS.openEditModal(\'pending\',\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-white/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' Edit</button>' +
+                    '<button type="button" onclick="WMS.cancelPending(\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-red-500/15 text-red-800 text-[11px] font-bold whitespace-nowrap">' + SVG_CANCEL + ' Cancel</button>' +
                 '</div>' +
             '</div>';
         }).join(""));
@@ -1244,9 +1245,9 @@
         updateSearchSortToolbarUI(dObj.pending.length, filteredPending.length);
 
         if (dObj.pending.length === 0) {
-            setHTML("pending-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-500">Belum ada antrean truk pada ' + esc(state.date) + '.</div>');
+            setHTML("pending-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-600">Belum ada antrean truk pada ' + esc(state.date) + '.</div>');
         } else if (filteredPending.length === 0) {
-            setHTML("pending-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-500 space-y-2">' +
+            setHTML("pending-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-600 space-y-2">' +
                 '<div>Tidak ada armada yang cocok dengan pencarian/filter saat ini.</div>' +
                 '<button type="button" onclick="WMS.resetPendingFilterSort()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-[11px] font-bold whitespace-nowrap">Reset Pencarian &amp; Filter</button>' +
             '</div>');
@@ -1275,26 +1276,26 @@
                                 '<button type="button" onclick="WMS.togglePendingItemSplit(\'' + esc(it.id) + '\')" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-slate-800 text-[10px] font-bold">Gabung 1 Kamar</button>' +
                             '</div>' +
                             '<div class="grid grid-cols-[1fr_68px] gap-1.5">' +
-                                '<select onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',0,\'room\',this.value)" class="lg-input h-[32px] rounded-xl px-2 text-xs font-bold text-slate-800">' +
+                                '<select onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',0,\'room\',this.value)" class="lg-input h-[40px] rounded-xl px-2 text-xs font-bold text-slate-800">' +
                                     buildRoomOptionsHtml(spA.room, lbl, false) +
                                 '</select>' +
-                                '<input type="number" min="1" max="50" value="' + (spA.pallets || 3) + '" onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',0,\'pallets\',this.value)" class="lg-input h-[32px] rounded-xl px-1.5 font-mono text-xs font-extrabold text-center">' +
+                                '<input type="number" min="1" max="50" value="' + (spA.pallets || 3) + '" onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',0,\'pallets\',this.value)" class="lg-input h-[40px] rounded-xl px-1.5 font-mono text-xs font-extrabold text-center">' +
                             '</div>' +
                             '<div class="grid grid-cols-[1fr_68px] gap-1.5">' +
-                                '<select onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',1,\'room\',this.value)" class="lg-input h-[32px] rounded-xl px-2 text-xs font-bold text-slate-800">' +
+                                '<select onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',1,\'room\',this.value)" class="lg-input h-[40px] rounded-xl px-2 text-xs font-bold text-slate-800">' +
                                     buildRoomOptionsHtml(spB.room, lbl, false) +
                                 '</select>' +
-                                '<input type="number" min="1" max="50" value="' + (spB.pallets || 3) + '" onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',1,\'pallets\',this.value)" class="lg-input h-[32px] rounded-xl px-1.5 font-mono text-xs font-extrabold text-center">' +
+                                '<input type="number" min="1" max="50" value="' + (spB.pallets || 3) + '" onchange="WMS.setPendingSplitPart(\'' + esc(it.id) + '\',1,\'pallets\',this.value)" class="lg-input h-[40px] rounded-xl px-1.5 font-mono text-xs font-extrabold text-center">' +
                             '</div>' +
                         '</div>';
                 } else {
                     roomControlsHtml =
                         '<div class="grid grid-cols-[1fr_68px_auto] gap-1.5 mb-2">' +
-                            '<select onchange="WMS.setPendingRoom(\'' + esc(it.id) + '\',this.value)" class="lg-input h-[36px] min-w-0 w-full rounded-2xl px-2.5 text-xs font-bold text-slate-800">' +
+                            '<select onchange="WMS.setPendingRoom(\'' + esc(it.id) + '\',this.value)" class="lg-input h-[40px] min-w-0 w-full rounded-2xl px-2.5 text-xs font-bold text-slate-800">' +
                                 buildRoomOptionsHtml(it.room, lbl, true) +
                             '</select>' +
-                            '<input type="number" min="1" max="50" value="' + (it.pallets || 18) + '" onchange="WMS.setPendingPallets(\'' + esc(it.id) + '\',this.value)" class="lg-input h-[36px] rounded-2xl px-1.5 font-mono text-xs font-extrabold text-center">' +
-                            '<button type="button" onclick="WMS.togglePendingItemSplit(\'' + esc(it.id) + '\')" class="h-[36px] px-2.5 rounded-2xl bg-amber-500/20 border border-amber-300/70 text-amber-950 text-[10.5px] font-extrabold whitespace-nowrap">+ Pecah</button>' +
+                            '<input type="number" min="1" max="50" value="' + (it.pallets || 18) + '" onchange="WMS.setPendingPallets(\'' + esc(it.id) + '\',this.value)" class="lg-input h-[40px] rounded-2xl px-1.5 font-mono text-xs font-extrabold text-center">' +
+                            '<button type="button" onclick="WMS.togglePendingItemSplit(\'' + esc(it.id) + '\')" class="h-[40px] px-2.5 rounded-2xl bg-amber-500/20 border border-amber-300/70 text-amber-950 text-[10.5px] font-extrabold whitespace-nowrap">+ Pecah</button>' +
                         '</div>';
                 }
 
@@ -1309,7 +1310,7 @@
                     '</div>' +
                     '<div class="text-xs text-slate-700 mb-2">' +
                         '<span class="font-mono font-extrabold text-slate-900">' + esc(it.plate) + '</span> · <span class="font-semibold">' + esc(it.driver) + '</span>' +
-                        (it.phone ? '<span class="font-mono text-slate-500"> · ' + esc(it.phone) + '</span>' : '<span class="text-amber-700 text-[11px]"> · (No. telepon belum diisi)</span>') +
+                        (it.phone ? '<span class="font-mono text-slate-600"> · ' + esc(it.phone) + '</span>' : '<span class="text-amber-700 text-[11px]"> · (No. telepon belum diisi)</span>') +
                     '</div>' +
                     '<div class="grid grid-cols-2 gap-2 mb-2">' +
                         callAction +
@@ -1317,18 +1318,18 @@
                     '</div>' +
                     roomControlsHtml +
                     '<div class="flex flex-wrap gap-1.5">' +
-                        '<button type="button" onclick="WMS.completePending(\'' + esc(it.id) + '\')" class="h-[32px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-slate-950 text-white text-[11px] font-bold whitespace-nowrap">' + SVG_CHECK + ' <span>Selesai Muat</span></button>' +
-                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(it.center) + '\')" class="h-[32px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' <span>KakaoMap Rute</span></button>' +
-                        '<button type="button" onclick="WMS.openEditModal(\'pending\',\'' + esc(it.id) + '\')" class="h-[32px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-sky-500/18 text-sky-900 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' <span>Ganti Truk</span></button>' +
-                        '<button type="button" onclick="WMS.delayPending30(\'' + esc(it.id) + '\')" class="h-[32px] inline-flex items-center gap-1 px-2 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_CLOCK + ' <span>+30m</span></button>' +
-                        '<button type="button" onclick="WMS.cancelPending(\'' + esc(it.id) + '\')" class="h-[32px] inline-flex items-center gap-1 px-2 rounded-xl bg-red-500/15 text-red-800 text-[11px] font-bold whitespace-nowrap">' + SVG_CANCEL + ' <span>Cancel</span></button>' +
+                        '<button type="button" onclick="WMS.completePending(\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-slate-950 text-white text-[11px] font-bold whitespace-nowrap">' + SVG_CHECK + ' <span>Selesai Muat</span></button>' +
+                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(it.center) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' <span>KakaoMap Rute</span></button>' +
+                        '<button type="button" onclick="WMS.openEditModal(\'pending\',\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-sky-500/18 text-sky-900 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' <span>Ganti Truk</span></button>' +
+                        '<button type="button" onclick="WMS.delayPending30(\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_CLOCK + ' <span>+30m</span></button>' +
+                        '<button type="button" onclick="WMS.cancelPending(\'' + esc(it.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2 rounded-xl bg-red-500/15 text-red-800 text-[11px] font-bold whitespace-nowrap">' + SVG_CANCEL + ' <span>Cancel</span></button>' +
                     '</div>' +
                 '</div>';
             }).join(""));
         }
 
         if (dObj.completed.length === 0) {
-            setHTML("completed-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-500">Belum ada muatan selesai pada ' + esc(state.date) + '.</div>');
+            setHTML("completed-list", '<div class="lg-card rounded-[22px] p-4 text-center text-xs text-slate-600">Belum ada muatan selesai pada ' + esc(state.date) + '.</div>');
         } else {
             setHTML("completed-list", dObj.completed.map(function (c, idx) {
                 var telHref = buildTelHref(c.phone);
@@ -1337,7 +1338,7 @@
                 var lTypeBadge = (c.loadType && c.loadType !== "출고") ? ' <span class="ml-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/18 text-indigo-800 whitespace-nowrap">' + esc(c.loadType) + '</span>' : "";
                 var issue = ((c.issueTag && c.issueTag !== "Normal") || c.issueRemark) ? ' <span class="ml-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/18 text-red-800 whitespace-nowrap">' + esc(c.issueTag && c.issueTag !== "Normal" ? c.issueTag : "Kendala") + '</span>' : "";
                 var callBtn = telHref
-                    ? '<a href="' + telHref + '" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">' + SVG_PHONE + ' Call</a>'
+                    ? '<a href="' + telHref + '" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">' + SVG_PHONE + ' Call</a>'
                     : "";
 
                 return '<div class="lg-card rounded-[22px] p-3 border-l-4 border-l-emerald-500">' +
@@ -1354,22 +1355,22 @@
                     '</div>' +
                     '<div class="flex flex-wrap gap-1.5">' +
                         callBtn +
-                        '<button type="button" onclick="WMS.openSmsTemplateModal(\'completed\',\'' + esc(c.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-sky-500/18 text-sky-900 text-[11px] font-bold whitespace-nowrap">' + SVG_MSG + ' Pesan</button>' +
-                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(c.center) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-bold whitespace-nowrap">' + SVG_NAV + ' KakaoMap</button>' +
-                        '<button type="button" onclick="WMS.openEditModal(\'completed\',\'' + esc(c.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-white/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' Edit</button>' +
-                        '<button type="button" onclick="WMS.undoCompleted(\'' + esc(c.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_UNDO + ' Batal Muat</button>' +
+                        '<button type="button" onclick="WMS.openSmsTemplateModal(\'completed\',\'' + esc(c.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-sky-500/18 text-sky-900 text-[11px] font-bold whitespace-nowrap">' + SVG_MSG + ' Pesan</button>' +
+                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(c.center) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/25 text-amber-950 text-[11px] font-bold whitespace-nowrap">' + SVG_NAV + ' KakaoMap</button>' +
+                        '<button type="button" onclick="WMS.openEditModal(\'completed\',\'' + esc(c.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-white/80 text-slate-700 text-[11px] font-bold whitespace-nowrap">' + SVG_EDIT + ' Edit</button>' +
+                        '<button type="button" onclick="WMS.undoCompleted(\'' + esc(c.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-500/18 text-amber-900 text-[11px] font-bold whitespace-nowrap">' + SVG_UNDO + ' Batal Muat</button>' +
                     '</div>' +
                 '</div>';
             }).join(""));
         }
 
         if (dObj.cancelled.length === 0) {
-            setHTML("cancelled-list", '<div class="lg-card rounded-[22px] p-3.5 text-center text-xs text-slate-500">Tidak ada jadwal dibatalkan.</div>');
+            setHTML("cancelled-list", '<div class="lg-card rounded-[22px] p-3.5 text-center text-xs text-slate-600">Tidak ada jadwal dibatalkan.</div>');
         } else {
             setHTML("cancelled-list", dObj.cancelled.map(function (x) {
                 return '<div class="lg-card rounded-[22px] p-3 border-l-4 border-l-red-500 flex items-center justify-between gap-2">' +
                     '<span class="text-xs text-slate-700"><strong class="font-mono">' + esc(x.plate) + '</strong> → ' + esc(x.center) + '</span>' +
-                    '<button type="button" onclick="WMS.restoreCancelled(\'' + esc(x.id) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">' + SVG_UNDO + ' Pulihkan</button>' +
+                    '<button type="button" onclick="WMS.restoreCancelled(\'' + esc(x.id) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">' + SVG_UNDO + ' Pulihkan</button>' +
                 '</div>';
             }).join(""));
         }
@@ -1405,7 +1406,7 @@
             return '<tr class="border-b border-slate-300/80 ' + rowBg + '">' +
                 '<td class="pl-2.5 pr-1 border-r border-slate-300/80">' +
                     '<div class="text-[11.5px] font-black leading-tight ' + labelColor + '">' + esc(rw.kr) + '</div>' +
-                    '<div class="text-[9.5px] font-semibold text-slate-500 leading-tight mt-0.5">' + esc(rw.idLabel) + '</div>' +
+                    '<div class="text-[10.5px] font-semibold text-slate-600 leading-tight mt-0.5">' + esc(rw.idLabel) + '</div>' +
                 '</td>' +
                 '<td class="border-r border-slate-300/80 bg-blue-50/40">' +
                     '<div class="flex items-center justify-center gap-1">' +
@@ -1484,9 +1485,9 @@
                 '</div>' +
                 '<input type="number" min="0" id="in-val-' + r + '" value="' + esc(prevVals[r]) + '" placeholder="0" oninput="WMS.refreshInboundPreview()" class="w-full rounded-xl border border-slate-300 bg-white py-1.5 px-2 font-mono text-base font-extrabold text-center text-slate-900">' +
                 '<div class="grid grid-cols-3 gap-1 mt-1.5">' +
-                    '<button type="button" onclick="WMS.addInboundQuick(\'' + r + '\',6)" class="h-[28px] rounded-xl bg-slate-200/80 text-slate-800 font-mono text-[10.5px] font-extrabold whitespace-nowrap">+6</button>' +
-                    '<button type="button" onclick="WMS.addInboundQuick(\'' + r + '\',18)" class="h-[28px] rounded-xl bg-slate-200/80 text-slate-800 font-mono text-[10.5px] font-extrabold whitespace-nowrap">+18</button>' +
-                    '<button type="button" onclick="WMS.setInboundZero(\'' + r + '\')" class="h-[28px] rounded-xl bg-slate-200/80 text-slate-600 font-mono text-[10.5px] font-extrabold whitespace-nowrap">0</button>' +
+                    '<button type="button" onclick="WMS.addInboundQuick(\'' + r + '\',6)" class="h-[40px] rounded-xl bg-slate-200/80 text-slate-800 font-mono text-[10.5px] font-extrabold whitespace-nowrap">+6</button>' +
+                    '<button type="button" onclick="WMS.addInboundQuick(\'' + r + '\',18)" class="h-[40px] rounded-xl bg-slate-200/80 text-slate-800 font-mono text-[10.5px] font-extrabold whitespace-nowrap">+18</button>' +
+                    '<button type="button" onclick="WMS.setInboundZero(\'' + r + '\')" class="h-[40px] rounded-xl bg-slate-200/80 text-slate-600 font-mono text-[10.5px] font-extrabold whitespace-nowrap">0</button>' +
                 '</div>' +
             '</div>';
         }).join(""));
@@ -1684,7 +1685,7 @@
         renderCoupangRouteMap(rows);
 
         if (rows.length === 0) {
-            setHTML("centers-cards-list", '<div class="rounded-2xl border border-white/80 bg-white/60 p-4 text-center text-xs text-slate-500">Belum ada rit jurusan pada ' + esc(state.date) + '.</div>');
+            setHTML("centers-cards-list", '<div class="rounded-2xl border border-white/80 bg-white/60 p-4 text-center text-xs text-slate-600">Belum ada rit jurusan pada ' + esc(state.date) + '.</div>');
         } else {
             setHTML("centers-cards-list", rows.map(function (rw) {
                 var t = rw.done + rw.pend;
@@ -1697,7 +1698,7 @@
                             '<span class="w-2 h-2 rounded-full shrink-0 ' + (hasPend ? "bg-amber-500" : "bg-emerald-500") + '"></span>' +
                             '<strong class="text-[13px] text-slate-900 break-words">' + esc(rw.center) + '</strong>' +
                         '</div>' +
-                        '<div class="text-[11px] text-slate-500 mt-0.5 truncate">' + esc(kmInfo.label) + '</div>' +
+                        '<div class="text-[11px] text-slate-600 mt-0.5 truncate">' + esc(kmInfo.label) + '</div>' +
                         '<div class="flex items-center gap-1.5 flex-wrap mt-1.5">' +
                             '<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800 whitespace-nowrap">' + t + ' Rit</span>' +
                             '<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/18 text-emerald-900 whitespace-nowrap">Selesai: ' + rw.done + '</span>' +
@@ -1706,7 +1707,7 @@
                     '</div>' +
                     '<div class="flex flex-col items-end gap-1.5 shrink-0">' +
                         '<span class="font-mono text-sm font-black text-sky-700 whitespace-nowrap">' + (t * PALLETS_PER_RIT) + ' P</span>' +
-                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(rw.center) + '\')" class="h-[30px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/30 hover:bg-amber-400/45 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' KakaoMap</button>' +
+                        '<button type="button" onclick="WMS.openKakaoMapWithCopy(\'' + esc(rw.center) + '\')" class="h-[40px] inline-flex items-center gap-1 px-2.5 rounded-xl bg-amber-400/30 hover:bg-amber-400/45 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">' + SVG_NAV + ' KakaoMap</button>' +
                     '</div>' +
                 '</div>';
             }).join(""));
@@ -1744,7 +1745,7 @@
         setText("archive-count-badge", state.archives.length + " Arsip");
 
         if (!state.archives || state.archives.length === 0) {
-            setHTML("archive-list", '<p class="text-xs text-slate-500">Belum ada arsip tersimpan. Tekan <strong>Tutup &amp; Arsipkan</strong> di atas.</p>');
+            setHTML("archive-list", '<p class="text-xs text-slate-600">Belum ada arsip tersimpan. Tekan <strong>Tutup &amp; Arsipkan</strong> di atas.</p>');
         } else {
             setHTML("archive-list", state.archives.map(function (ar) {
                 return '<div class="bg-white/70 rounded-2xl p-3 border border-white/85 border-l-4 border-l-emerald-500">' +
@@ -1775,7 +1776,7 @@
         setHTML("master-fleet-list", state.fleetMaster.map(function (fl) {
             var telHref = buildTelHref(fl.phone);
             return '<div class="py-1.5 px-1 flex items-center justify-between gap-2 text-xs">' +
-                '<div class="min-w-0"><strong class="font-mono text-slate-900">' + esc(fl.plate) + '</strong> · ' + esc(fl.driver) + (fl.phone ? ' <span class="font-mono text-slate-500">(' + esc(fl.phone) + ')</span>' : '') + '</div>' +
+                '<div class="min-w-0"><strong class="font-mono text-slate-900">' + esc(fl.plate) + '</strong> · ' + esc(fl.driver) + (fl.phone ? ' <span class="font-mono text-slate-600">(' + esc(fl.phone) + ')</span>' : '') + '</div>' +
                 '<div class="flex items-center gap-1 shrink-0">' +
                     (telHref ? '<a href="' + telHref + '" class="p-1.5 rounded-xl bg-emerald-500/18 text-emerald-800" title="Call">' + SVG_PHONE + '</a>' : '') +
                     '<button type="button" onclick="WMS.deleteMasterFleet(\'' + esc(fl.id) + '\')" class="px-2 py-1 rounded-xl bg-red-500/15 text-red-800 font-bold">&times;</button>' +
@@ -1788,7 +1789,7 @@
             var item = kmDict[k] || {};
             return '<div class="py-2 px-1 flex items-center justify-between gap-2 text-xs">' +
                 '<div class="min-w-0">' +
-                    '<div class="font-extrabold text-slate-900 truncate">' + esc(k) + ' <span class="font-normal text-slate-500">→ ' + esc(item.query || k) + '</span></div>' +
+                    '<div class="font-extrabold text-slate-900 truncate">' + esc(k) + ' <span class="font-normal text-slate-600">→ ' + esc(item.query || k) + '</span></div>' +
                     (item.url ? '<div class="font-mono text-[10px] text-sky-700 truncate">' + esc(item.url) + '</div>' : '<div class="text-[10px] text-slate-400">Rute otomatis dari 음성3공장</div>') +
                 '</div>' +
                 '<div class="flex items-center gap-1 shrink-0">' +
@@ -1927,7 +1928,7 @@
             (warns.length ? "<div class='text-red-700 font-bold mt-1'>" + warns.map(esc).join("<br>") + "</div>"
                           : "<div class='text-emerald-700 font-bold mt-1'>✓ Total konsisten.</div>") +
             (notes.length ? "<div class='text-amber-700 font-bold mt-1'>" + notes.map(esc).join("<br>") + "</div>" : "") +
-            "<div class='text-slate-500 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
+            "<div class='text-slate-600 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
         var btn = el("btn-photo-apply");
         if (btn) {
             btn.disabled = !dateValid || photoFuture;
@@ -2511,8 +2512,8 @@
                     return "<div class='truncate'>" + (i + 1) + ". <strong class='font-mono'>" + esc(it.schedTime) + "</strong> · " + esc(it.center) + " · <span class='font-mono'>" + esc(it.plate) + "</span> (" + esc(it.driver) + ")</div>";
                 }).join("");
                 var moreNote = res.items.length > 6
-                    ? "<div class='text-[10px] text-slate-500 mt-1 font-bold'>Total: " + res.items.length + " Rit (" + (res.items.length * PALLETS_PER_RIT) + " P) · Tanggal: " + esc(targetDate) + "</div>"
-                    : "<div class='text-[10px] text-slate-500 mt-1 font-bold'>Total: " + res.items.length + " Rit (" + (res.items.length * PALLETS_PER_RIT) + " P) · Tanggal: " + esc(targetDate) + "</div>";
+                    ? "<div class='text-[10px] text-slate-600 mt-1 font-bold'>Total: " + res.items.length + " Rit (" + (res.items.length * PALLETS_PER_RIT) + " P) · Tanggal: " + esc(targetDate) + "</div>"
+                    : "<div class='text-[10px] text-slate-600 mt-1 font-bold'>Total: " + res.items.length + " Rit (" + (res.items.length * PALLETS_PER_RIT) + " P) · Tanggal: " + esc(targetDate) + "</div>";
                 setHTML("kakao-precheck-box", headList + moreNote);
             }
         },
@@ -3677,5 +3678,6 @@
         }
     };
 
+    setText("app-version", "Cold WMS v" + APP_VERSION);
     renderAll();
 })();
