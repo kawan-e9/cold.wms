@@ -6192,5 +6192,59 @@ body{background:transparent!important}
 })();
 </script>
 
-</body>
+<style>
+#hero-weather{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+#hero-weather canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<script>
+(function(){
+  const heads=[...document.querySelectorAll("h1,h2")];
+  if(!heads.length)return;
+  let card=heads[0];
+  for(let i=0;i<6&&card.parentElement;i++){card=card.parentElement;if(card.getBoundingClientRect().height>220)break;}
+  if(getComputedStyle(card).position==="static")card.style.position="relative";
+  const box=document.createElement("div");box.id="hero-weather";
+  box.innerHTML='<canvas id="hero-cv"></canvas>';
+  card.prepend(box);
+  [...card.children].forEach(c=>{if(c!==box){c.style.position="relative";c.style.zIndex="1";}});
+  const cv=document.getElementById("hero-cv"),ctx=cv.getContext("2d");
+  let mode="clear",ps=[];
+  function size(){cv.width=card.clientWidth;cv.height=card.clientHeight;}size();addEventListener("resize",size);
+  function seed(){ps=[];const n=mode==="rain"?130:mode==="snow"?90:mode==="cloud"?18:55;
+    for(let i=0;i<n;i++)ps.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.2+.8,s:Math.random()*1.5+.5,o:Math.random()*.7+.3});}
+  function paint(){
+    const h=new Date().getHours(),night=h<6||h>=19,dusk=h>=16&&h<19;
+    const g=ctx.createLinearGradient(0,0,0,cv.height);
+    if(mode==="rain"){g.addColorStop(0,"#334155");g.addColorStop(1,"#64748b");}
+    else if(mode==="snow"){g.addColorStop(0,"#7c93ad");g.addColorStop(1,"#cbd5e1");}
+    else if(mode==="cloud"){g.addColorStop(0,night?"#1e293b":"#7d8fa8");g.addColorStop(1,night?"#334155":"#b6c4d6");}
+    else if(night){g.addColorStop(0,"#0b1226");g.addColorStop(1,"#27355c");}
+    else if(dusk){g.addColorStop(0,"#c2410c");g.addColorStop(1,"#f59e0b");}
+    else{g.addColorStop(0,"#2563eb");g.addColorStop(1,"#7dd3fc");}
+    ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+    const ox=cv.width*.82,oy=cv.height*.2;
+    const glow=ctx.createRadialGradient(ox,oy,4,ox,oy,90);
+    glow.addColorStop(0,night?"rgba(253,246,216,.95)":"rgba(255,236,170,.95)");
+    glow.addColorStop(1,"rgba(255,236,170,0)");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(ox,oy,90,0,7);ctx.fill();
+    ctx.fillStyle=night?"#fdf6d8":"#fde047";ctx.beginPath();ctx.arc(ox,oy,22,0,7);ctx.fill();
+    if(night){ctx.fillStyle="#1e2a4a";ctx.beginPath();ctx.arc(ox+10,oy-6,19,0,7);ctx.fill();}
+  }
+  function draw(){paint();
+    for(const p of ps){
+      if(mode==="rain"){ctx.strokeStyle="rgba(191,219,254,"+p.o+")";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+17);ctx.stroke();p.y+=10*p.s;}
+      else if(mode==="snow"){ctx.fillStyle="rgba(255,255,255,"+(p.o+.25)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r+1,0,7);ctx.fill();p.y+=p.s;p.x+=Math.sin(p.y/45)*.7;}
+      else if(mode==="cloud"){ctx.fillStyle="rgba(255,255,255,"+(p.o*.32)+")";ctx.beginPath();ctx.ellipse(p.x,p.y,64*p.r,19*p.r,0,0,7);ctx.fill();p.x+=p.s*.3;}
+      else{const night=new Date().getHours()<6||new Date().getHours()>=19;ctx.fillStyle=night?"rgba(255,246,200,"+p.o+")":"rgba(255,255,255,"+(p.o*.55)+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r*.8,0,7);ctx.fill();p.y-=p.s*.1;}
+      if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width;}
+      if(p.y<-20)p.y=cv.height+10;
+      if(p.x>cv.width+80)p.x=-80;
+    }requestAnimationFrame(draw);}
+  function apply(code){mode=[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?"rain":[2,3,45,48].includes(code)?"cloud":"clear";seed();}
+  apply(0);draw();
+  function cuaca(lat,lon){fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=weather_code").then(r=>r.json()).then(d=>apply((d.current&&d.current.weather_code)||0)).catch(()=>{});}
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>cuaca(pos.coords.latitude.toFixed(3),pos.coords.longitude.toFixed(3)),()=>cuaca(36.94,127.69),{timeout:6000,maximumAge:600000});
+  else cuaca(36.94,127.69);
+})();
+</script></body>
 </html>
