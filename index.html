@@ -6106,18 +6106,6 @@ body{background:transparent!important}
   setInterval(()=>apply(mode==="snow"?71:mode==="rain"?61:mode==="cloud"?3:0),600000);
 })();
 </script>
-<style>
-#fs-btn{position:fixed;right:14px;bottom:86px;z-index:9999;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
-#fs-btn svg{width:22px;height:22px}
-</style>
-<script>
-(function(){
-  const btn=document.createElement("button");btn.id="fs-btn";btn.type="button";btn.title="Layar penuh";
-  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-  document.body.appendChild(btn);
-  function fsOn(){const el=document.documentElement;const req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!document.fullscreenElement)req.call(el).catch(()=>{});}
-  btn.addEventListener("click",e=>{e.stopPropagation();if(document.fullscreenElement)document.exitFullscreen();else fsOn();});
-  })();
-</script>
+
 </body>
 </html>
