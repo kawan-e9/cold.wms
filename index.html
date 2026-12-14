@@ -37,10 +37,8 @@
                 radial-gradient(circle at 12% 6%, rgba(125, 211, 252, 0.34) 0%, transparent 42%),
                 radial-gradient(circle at 90% 24%, rgba(165, 180, 252, 0.28) 0%, transparent 45%),
                 radial-gradient(circle at 20% 62%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
-                linear-gradient(180deg, rgba(240, 249, 255, 0.86) 0%, rgba(238, 242, 255, 0.82) 52%, rgba(226, 232, 240, 0.90) 100%);
-            backdrop-filter: blur(26px) saturate(185%);
-            -webkit-backdrop-filter: blur(26px) saturate(185%);
-            position: relative;
+                linear-gradient(180deg, rgba(240, 249, 255, 0.30) 0%, rgba(238, 242, 255, 0.22) 52%, rgba(226, 232, 240, 0.34) 100%);
+            position: relative; z-index: 1;
             padding-bottom: 128px;
         }
         @media (min-width: 768px) {
@@ -6175,12 +6173,12 @@ body{background:transparent!important}
       if(p.x>cv.width+90)p.x=-90;
     }requestAnimationFrame(draw);}
   function apply(code){const h=new Date().getHours();
-    const phase=h>=5&&h<8?"dawn":h>=8&&h<16?"day":h>=16&&h<19?"dusk":"night";
+    const monP=new Date().getMonth()+1,setP=monP>=11||monP<=2?17.3:monP>=5&&monP<=8?19.8:18.2,riseP=monP>=11||monP<=2?7.6:monP>=5&&monP<=8?5.2:6.3,phase=h<riseP-1||h>=setP?"night":h<riseP+1?"dawn":h>=setP-1.2?"dusk":"day";
     document.body.dataset.sky=phase;
     mode=[71,73,75,77,85,86].includes(code)?"snow":[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)?"rain":[2,3,45,48].includes(code)?"cloud":"clear";
     const bg={dawn:"linear-gradient(180deg,#f6c9a8,#f9e8d8 55%,#fdf6ec)",day:"linear-gradient(180deg,#a8d4f0,#dff1fb 55%,#fdf8ee)",dusk:"linear-gradient(180deg,#e8907c,#f6c39a 55%,#fdf0e2)",night:"linear-gradient(180deg,#16233d,#2b3d5c 55%,#3d4a63)"};
     sky.style.background=mode==="rain"?"linear-gradient(180deg,#5d6f82,#93a5b5 60%,#c3ccd2)":mode==="snow"?"linear-gradient(180deg,#b9c9d9,#e6eef5 60%,#fbfcfe)":bg[phase];
-    const orb=document.getElementById("sky-orb"),t=Math.min(1,Math.max(0,(h-6)/12));
+    const orb=document.getElementById("sky-orb"),mon=new Date().getMonth()+1,rise=mon>=11||mon<=2?7.6:mon>=5&&mon<=8?5.2:6.3,set=mon>=11||mon<=2?17.3:mon>=5&&mon<=8?19.8:18.2,t=Math.min(1,Math.max(0,(h+new Date().getMinutes()/60-rise)/(set-rise)));
     orb.style.left=(8+t*76)+"%";orb.style.top=(phase==="night"?9:26-Math.sin(t*Math.PI)*16)+"%";
     orb.style.background=phase==="night"?"radial-gradient(circle at 38% 38%,#fdf6d8,#e8ddae)":"radial-gradient(circle at 40% 40%,#fff3b0,#f7b731)";
     orb.style.boxShadow=phase==="night"?"0 0 40px 10px rgba(250,240,190,.45)":"0 0 60px 22px rgba(247,183,49,.5)";
