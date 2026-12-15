@@ -14,7 +14,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Basis semua varian App Widget Cold WMS v4.17. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.18. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native tekstur kartu aplikasi dalam: putih
@@ -207,16 +207,20 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_refresh, refreshPending); }
         catch (Exception ignored) {}
 
-        setVisibility(views, R.id.widget_done, done ? View.VISIBLE : View.GONE);
+        // Keadaan selesai v4.18: satu pesan selesai saja di semua
+        // varian. Field jurusan/estimasi/antrean yang dulu mengulang
+        // pesan yang sama disembunyikan di bawah, bukan ditulis ulang.
+        setVisibility(views, R.id.widget_done, View.GONE);
         if (done) {
-            // 2x2: baris selesai menggantikan baris rit agar isi tidak
-            // bertambah tinggi dan kepotong; rit tetap terbaca di sini.
-            setText(views, R.id.widget_done, kind == ColdWmsWidgetScene.KIND_COMPACT
-                    ? "상차 완료 · " + selesai + "/" + total
-                    : "상차 완료 · Selesai " + selesai + "/" + total);
-            if (kind == ColdWmsWidgetScene.KIND_COMPACT) {
-                setVisibility(views, R.id.widget_progress_text, View.GONE);
+            String doneText;
+            if (kind == ColdWmsWidgetScene.KIND_STRIP) {
+                doneText = "상차 완료 · Selesai · Rit " + selesai + "/" + total;
+            } else if (kind == ColdWmsWidgetScene.KIND_MINI) {
+                doneText = "상차 완료 · " + selesai + "/" + total;
+            } else {
+                doneText = "상차 완료 · Selesai";
             }
+            setText(views, R.id.widget_done, doneText);
         }
 
         if (!hasData) {
@@ -243,8 +247,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
 
         setText(views, R.id.widget_stock, sisa + " P");
         setText(views, R.id.widget_remaining, antrean + " truk");
-        setText(views, R.id.widget_queue, emptyQueue
-                ? "Antrean selesai" : "Sisa " + antrean + " truk/rit");
+        setText(views, R.id.widget_queue, "Sisa " + antrean + " truk/rit");
         setText(views, R.id.widget_progress_text,
                 kind == ColdWmsWidgetScene.KIND_COMPACT
                         ? "Rit " + selesai + "/" + total + " · " + persen + "%"
@@ -252,13 +255,59 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setProgressBar(R.id.widget_progress, 100, persen, false); }
         catch (Exception ignored) {}
 
-        if (emptyQueue) {
-            setText(views, R.id.widget_next_center, "Tidak ada truk menunggu");
-            setText(views, R.id.widget_next_eta, kind == ColdWmsWidgetScene.KIND_COMPACT
-                    ? (done ? "Antrean selesai" : "Selesai hari ini")
-                    : (done ? "상차 완료 · antrean selesai"
-                            : "Antrean hari ini selesai"));
-            setText(views, R.id.widget_next_detail, "Rit " + selesai + "/" + total + " selesai");
+        // Reset visibilitas field inti sebelum keadaan khusus.
+        setVisibility(views, R.id.widget_next_center, View.VISIBLE);
+        setVisibility(views, R.id.widget_next_eta, View.VISIBLE);
+        setVisibility(views, R.id.widget_next_detail, View.VISIBLE);
+        // Baris antrean mengulang angka sisa truk: tetap disembunyikan.
+        setVisibility(views, R.id.widget_queue, View.GONE);
+        setVisibility(views, R.id.widget_progress_text, View.VISIBLE);
+
+        if (done) {
+            // Satu pesan selesai; angka rit hanya di baris progres
+            // (atau menyatu di baris tunggal strip/mini).
+            if (kind == ColdWmsWidgetScene.KIND_STRIP
+                    || kind == ColdWmsWidgetScene.KIND_MINI) {
+                setVisibility(views, R.id.widget_data, View.GONE);
+                setVisibility(views, R.id.widget_done, View.VISIBLE);
+            } else if (kind == ColdWmsWidgetScene.KIND_COMPACT) {
+                // Judul + 0 truk besar + Rit + satu pesan selesai.
+                setVisibility(views, R.id.widget_next_center, View.GONE);
+                setVisibility(views, R.id.widget_next_eta, View.GONE);
+                setVisibility(views, R.id.widget_done, View.VISIBLE);
+            } else if (kind == ColdWmsWidgetScene.KIND_WIDE) {
+                setText(views, R.id.widget_next_center, "상차 완료 · Selesai");
+                setVisibility(views, R.id.widget_next_eta, View.GONE);
+                setVisibility(views, R.id.widget_next_detail, View.GONE);
+                setVisibility(views, R.id.widget_queue, View.GONE);
+            } else if (kind == ColdWmsWidgetScene.KIND_LIST) {
+                setText(views, R.id.widget_next_eta, "상차 완료 · Selesai");
+                setVisibility(views, R.id.widget_queue, View.GONE);
+            } else {
+                setVisibility(views, R.id.widget_next_center, View.GONE);
+                setVisibility(views, R.id.widget_queue, View.GONE);
+                setVisibility(views, R.id.widget_next_eta, View.GONE);
+                setVisibility(views, R.id.widget_done, View.VISIBLE);
+            }
+        } else if (emptyQueue) {
+            // Antrean kosong tetapi belum tentu semua rit selesai:
+            // satu pesan saja, tanpa pengulangan di field lain.
+            if (kind == ColdWmsWidgetScene.KIND_COMPACT
+                    || kind == ColdWmsWidgetScene.KIND_WIDE
+                    || kind == ColdWmsWidgetScene.KIND_STRIP
+                    || kind == ColdWmsWidgetScene.KIND_MINI) {
+                setText(views, R.id.widget_next_center, "Tidak ada truk menunggu");
+                setVisibility(views, R.id.widget_next_eta, View.GONE);
+                setVisibility(views, R.id.widget_next_detail, View.GONE);
+                setVisibility(views, R.id.widget_queue, View.GONE);
+            } else if (kind == ColdWmsWidgetScene.KIND_LIST) {
+                setText(views, R.id.widget_next_eta, "Tidak ada truk menunggu");
+                setVisibility(views, R.id.widget_queue, View.GONE);
+            } else {
+                setVisibility(views, R.id.widget_next_center, View.GONE);
+                setVisibility(views, R.id.widget_queue, View.GONE);
+                setText(views, R.id.widget_next_eta, "Tidak ada truk menunggu");
+            }
         } else {
             setText(views, R.id.widget_next_center,
                     nextCenter == null || nextCenter.isEmpty() ? "Truk berikutnya" : nextCenter);
@@ -278,6 +327,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                 detail = sb.toString();
             }
             setText(views, R.id.widget_next_detail, detail);
+            setVisibility(views, R.id.widget_next_detail,
+                    detail.isEmpty() ? View.GONE : View.VISIBLE);
         }
 
         int[] rowIds = new int[]{R.id.widget_row_1, R.id.widget_row_2,
@@ -305,7 +356,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                     line = sb.toString();
                 }
             }
-            if (i == 0 && line.isEmpty() && emptyQueue) line = "Tidak ada truk menunggu";
+            // Baris antrean kosong tidak diisi pesan selesai/kosong:
+            // pesan itu sudah tampil satu kali di field utama.
             setText(views, rowIds[i], line);
             setVisibility(views, rowIds[i], line.isEmpty() ? View.GONE : View.VISIBLE);
         }

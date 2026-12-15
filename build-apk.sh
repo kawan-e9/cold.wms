@@ -36,8 +36,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 48 \
-  --version-name "4.17" \
+  --version-code 49 \
+  --version-name "4.18" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -82,7 +82,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Cold WMS, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Cold-WMS-v4.17.apk"
+FINAL="$OUT_DIR/Cold-WMS-v4.18.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \

@@ -54,7 +54,9 @@ Pemeriksaan:
  17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
      tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
      ellipsis dan geometri teks terpanjang muat di ukuran minimum.
- 18. Widget tekstur aplikasi dalam v4.17: background semua varian
+ 18. Keadaan selesai widget v4.18: satu pesan selesai saja di semua
+     varian, tanpa duplikat antrean selesai/tidak ada truk menunggu.
+ 19. Widget tekstur aplikasi dalam v4.17: background semua varian
      kartu iOS terang aplikasi Cold WMS (putih kebiruan datar,
      border slate lembut, teks slate gelap, aksen biru/teal,
      tombol pil putih). Efek cahaya dan adegan latar dinamis
@@ -376,11 +378,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.17 code 48", app_v == "4.17" and man_code == "48"),
+        ("versi 4.18 code 49", app_v == "4.18" and man_code == "49"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.17 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.18 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -503,7 +505,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("estimasi", "±15:00 · 12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
         ("estimasi lewat", "15:00 · +12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
         ("rit", "Rit 10/10 · 100%", ukuran_teks(compact_layout, "widget_progress_text")),
-        ("selesai", "상차 완료 · 10/10", ukuran_teks(compact_layout, "widget_done")),
+        ("selesai", "상차 완료 · Selesai", ukuran_teks(compact_layout, "widget_done")),
     ]
     compact_wajib = [
         ("2x2 target dan minimum anti-kepotong", all(x in compact_info for x in (
@@ -529,8 +531,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("2x2 estimasi ringkas provider", "compactEtaLabel" in widget_provider
             and '"Belum estimasi"' in widget_provider
             and 'out.replace("j ", "j")' in widget_provider),
-        ("2x2 selesai menggantikan rit", "widget_progress_text, View.GONE" in widget_provider
-            and '"상차 완료 · " + selesai' in widget_provider),
+        ("2x2 selesai satu pesan utuh", all(x in widget_provider for x in (
+            '"상차 완료 · Selesai"',
+            "R.id.widget_next_center, View.GONE",
+            "R.id.widget_next_eta, View.GONE",
+            "R.id.widget_done, View.VISIBLE"))),
         ("2x2 preview cermin isi", all(x in compact_preview for x in (
             "1 truk", "시흥1(쿠팡)", "±15:00 · 38m", "Rit 9/10 · 90%",
             "@drawable/ic_widget_refresh"))),
@@ -610,6 +615,41 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         "gelap, aksen biru/teal, tombol pil putih, tanpa efek cahaya "
         "dan tanpa adegan latar dinamis di renderer/penyimpanan/"
         "payload/drawable/layout/deskripsi.")
+    # Keadaan selesai v4.18: screenshot Wahyu strip dobel
+    # "상차 완료 · antrean selesai" + "상차 완료 · Selesai 10/10",
+    # 2x2 "0 truk" + "Tidak ada truk menunggu" + "Antrean selesai"
+    # kepotong. Satu pesan selesai saja di semua enam varian.
+    selesai_wajib = [
+        ("tanpa frasa selesai duplikat provider", all(x not in widget_provider for x in (
+            "antrean selesai", "Antrean selesai", "Selesai hari ini",
+            "Antrean hari ini selesai", "selesai + \"/\" + total + \" selesai\""))),
+        ("strip selesai satu baris utuh",
+            '"상차 완료 · Selesai · Rit " + selesai' in widget_provider
+            and "KIND_STRIP" in widget_provider),
+        ("mini selesai satu baris utuh",
+            '"상차 완료 · " + selesai' in widget_provider),
+        ("strip/mini selesai sembunyikan data dobel",
+            widget_provider.count("R.id.widget_data, View.GONE") >= 2),
+        ("lebar/daftar selesai satu pesan field utama", all(x in widget_provider for x in (
+            'setText(views, R.id.widget_next_center, "상차 완료 · Selesai")',
+            'setText(views, R.id.widget_next_eta, "상차 완료 · Selesai")'))),
+        ("antrean kosong satu pesan", widget_provider.count(
+            '"Tidak ada truk menunggu"') == 3
+            and "emptyQueue" in widget_provider),
+        ("baris antrean tidak mengulang sisa truk",
+            "Baris antrean mengulang angka sisa truk" in widget_provider),
+        ("strip selesai muat satu baris", lebar_kiraan(
+            "상차 완료 · Selesai · Rit 10/10", 13) <= 320 - 12 - 42),
+        ("mini selesai muat satu baris", lebar_kiraan(
+            "상차 완료 · 10/10", 13) <= 160 - 12 - 38),
+    ]
+    for nama, ok in selesai_wajib:
+        if not ok:
+            masalah.append(f"Keadaan selesai widget v4.18 hilang: {nama}")
+    catatan.append(
+        "Keadaan selesai widget v4.18 diperiksa: satu pesan selesai "
+        "di enam varian, strip/mini satu baris, 2x2 judul + 0 truk + "
+        "Rit + pesan selesai utuh, tanpa duplikat antrean selesai.")
     catatan.append(
         "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
         "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "

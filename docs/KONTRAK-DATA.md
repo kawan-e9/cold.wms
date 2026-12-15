@@ -781,3 +781,27 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   preview, fallback, dan deskripsi, serta mewajibkan palet kartu
   terang dan teks slate/aksen aplikasi.
 - Versi sinkron v4.17/versionCode 48, cache `cold-wms-v4.17-0`.
+
+### v4.18: keadaan selesai widget tanpa duplikat
+
+- Screenshot Wahyu saat semua truk selesai: strip dobel
+  "상차 완료 · antrean selesai" dan "상차 완료 · Selesai 10/10";
+  2×2 "0 truk", "Tidak ada truk menunggu", dan "Antrean selesai"
+  kepotong bawah. Akarnya pesan selesai ditulis ke field jurusan,
+  estimasi, antrean, dan baris selesai sekaligus.
+- Semua enam varian kini satu pesan selesai saja
+  "상차 완료 · Selesai": strip menyatu satu baris dengan rit,
+  mini satu baris ringkas, 2×2 judul + 0 truk besar +
+  Rit 10/10 · 100% + pesan selesai utuh, lebar/daftar pesan di
+  field utama, stok pesan di bawah progres. Field pengulang
+  disembunyikan, garis progres penuh tetap tampil.
+- Antrean kosong tetapi belum semua rit selesai juga satu pesan
+  "Tidak ada truk menunggu" saja. Keadaan belum selesai tetap
+  sisa truk/jurusan/estimasi/rit; baris antrean yang mengulang
+  angka sisa truk tetap disembunyikan.
+- Tekstur kartu aplikasi dalam v4.17 dipertahankan tanpa efek
+  cahaya/glass, layout RemoteViews sah, import KakaoTalk terang,
+  panel peta, ikon SVG, data/rumus dipertahankan.
+- `tools/cek.py` menolak frasa selesai duplikat kembali dan
+  memeriksa geometri strip/mini/2×2 keadaan selesai.
+- Versi sinkron v4.18/versionCode 49, cache `cold-wms-v4.18-0`.
