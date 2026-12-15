@@ -8,7 +8,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
-/** Adegan bitmap native untuk App Widget Cold WMS v4.6.
+/** Adegan bitmap native untuk App Widget Cold WMS v4.7.
  *
  *  RemoteViews tidak bisa menjalankan kanvas animasi bebas terus-menerus,
  *  jadi langit cuaca + forklift memuat palet ke truk digambar sebagai
@@ -89,11 +89,48 @@ public final class ColdWmsWidgetScene {
      *  (lalu mundur sedikit saat selesai, palet sudah di bak). */
     public static double forkliftXFraction(int selesai, int total, int kind) {
         double f = progressFraction(selesai, total);
-        double start = kind == KIND_STRIP || kind == KIND_MINI ? 0.60 : 0.17;
-        double end = kind == KIND_STRIP || kind == KIND_MINI ? 0.78 : 0.55;
+        double start = kind == KIND_STRIP || kind == KIND_MINI ? 0.565 : 0.17;
+        double end = kind == KIND_STRIP || kind == KIND_MINI ? 0.665 : 0.50;
         double x = start + (end - start) * f;
         if (isDone(selesai, total)) x -= 0.045; // mundur sesudah 상차 완료
         return x;
+    }
+
+    /** Fraksi lebar yang ditempati unit forklift (satuan u), dibatasi
+     *  lebar kanvas agar forklift+palet tidak keluar di rasio sempit. */
+    public static double forkliftUnitFraction(double aspect, int kind) {
+        boolean strip = kind == KIND_STRIP || kind == KIND_MINI;
+        double byHeight = (strip ? 0.30 : 0.21) / Math.max(0.5, aspect);
+        return Math.min(byHeight, strip ? 0.052 : 0.085);
+    }
+
+    /** Batas kanan palet forklift sebagai fraksi lebar (uji geometri):
+     *  harus selalu di kiri bak truk dan di dalam kanvas. */
+    public static double forkliftPalletRightFraction(int selesai, int total,
+                                                     int kind, double aspect) {
+        double cx = forkliftXFraction(selesai, total, kind);
+        double u = forkliftUnitFraction(aspect, kind);
+        double bodyW = u * 1.55;
+        double mastX = cx + bodyW * 0.42;
+        return mastX + u * 0.16 + u * 0.82;
+    }
+
+    /** Batas kiri forklift sebagai fraksi lebar (uji geometri). */
+    public static double forkliftLeftFraction(int selesai, int total,
+                                              int kind, double aspect) {
+        double cx = forkliftXFraction(selesai, total, kind);
+        double u = forkliftUnitFraction(aspect, kind);
+        return cx - u * 1.55 * 0.55 - u * 0.16;
+    }
+
+    /** Batas kanan kabin truk sebagai fraksi lebar: selalu < 1. */
+    public static double truckRightFraction(int kind) {
+        return 0.972;
+    }
+
+    /** Batas kiri bak truk sebagai fraksi lebar. */
+    public static double truckRearFraction(int kind) {
+        return kind == KIND_STRIP || kind == KIND_MINI ? 0.815 : 0.69;
     }
 
     /** Palet warna langit {atas, bawah, tanah} per mode+fase. */
@@ -290,7 +327,7 @@ public final class ColdWmsWidgetScene {
         boolean done = d.hasData && isDone(d.ritSelesai, d.ritTotal);
 
         // Jalur progres putus-putus forklift -> truk.
-        float truckRearX = W * (strip ? 0.845f : 0.705f);
+        float truckRearX = W * (float) truckRearFraction(d.kind);
         float forkCx = (float) (W * forkliftXFraction(d.ritSelesai, d.ritTotal, d.kind));
         Paint track = paint(0xAAFFFFFF);
         track.setStrokeWidth(Math.max(2f, H * 0.010f));
@@ -310,7 +347,7 @@ public final class ColdWmsWidgetScene {
 
         if (done) {
             // Penanda selesai: lingkaran centang + titik perayaan.
-            float cx = W * (strip ? 0.90f : 0.775f), cy = H * (strip ? 0.30f : 0.24f);
+            float cx = W * (strip ? 0.885f : 0.76f), cy = H * (strip ? 0.30f : 0.24f);
             float r = Math.max(13f, H * (strip ? 0.17f : 0.085f));
             c.drawCircle(cx, cy, r, paint(0xFF10B981));
             Paint check = paint(0xFFFFFFFF);
@@ -335,11 +372,11 @@ public final class ColdWmsWidgetScene {
         Paint scrim = new Paint();
         if (strip) {
             scrim.setShader(new LinearGradient(0, 0, W * 0.66f, 0,
-                    0xB30A1E33, 0x000A1E33, Shader.TileMode.CLAMP));
+                    0xCC0A1E33, 0x000A1E33, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, W * 0.66f, H, scrim);
         } else {
             scrim.setShader(new LinearGradient(0, 0, 0, H * 0.62f,
-                    0xA60A1E33, 0x000A1E33, Shader.TileMode.CLAMP));
+                    0xBF0A1E33, 0x000A1E33, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, W, H * 0.62f, scrim);
         }
         return bmp;
@@ -347,12 +384,12 @@ public final class ColdWmsWidgetScene {
 
     private static void drawTruck(Canvas c, float W, float H, float groundY,
                                   boolean strip, boolean done) {
-        float rearX = W * (strip ? 0.845f : 0.705f);
-        float cabX = W * 0.985f;
+        float rearX = W * (float) truckRearFraction(strip ? KIND_STRIP : KIND_WIDE);
+        float cabX = W * (float) truckRightFraction(strip ? KIND_STRIP : KIND_WIDE);
         float top = groundY - H * (strip ? 0.52f : 0.40f);
         float bedY = groundY - H * 0.10f;
         // Bak/box trailer, pintu belakang terbuka menghadap forklift.
-        c.drawRoundRect(new RectF(rearX, top, W * (strip ? 0.945f : 0.905f), bedY),
+        c.drawRoundRect(new RectF(rearX, top, W * (strip ? 0.915f : 0.885f), bedY),
                 7, 7, paint(0xFFF1F5F9));
         c.drawRect(rearX, top, rearX + W * 0.012f, bedY, paint(0xFF94A3B8));
         // Interior bak gelap di sisi belakang.
@@ -362,14 +399,14 @@ public final class ColdWmsWidgetScene {
         Paint panel = paint(0xFFCBD5E1);
         panel.setStrokeWidth(2f);
         for (int i = 1; i < 4; i++) {
-            float px = rearX + (W * (strip ? 0.945f : 0.905f) - rearX) * i / 4f;
+            float px = rearX + (W * (strip ? 0.915f : 0.885f) - rearX) * i / 4f;
             c.drawLine(px, top + 4, px, bedY - 4, panel);
         }
         c.drawCircle(rearX + W * 0.075f, top + H * 0.11f, Math.max(6f, H * 0.035f), paint(0xFF38BDF8));
         // Palet sudah masuk bak saat selesai.
         if (done) drawPallet(c, rearX + W * 0.016f, bedY, W * 0.055f, H * 0.16f);
         // Kabin.
-        float cabL = W * (strip ? 0.945f : 0.905f);
+        float cabL = W * (strip ? 0.915f : 0.885f);
         Path cab = new Path();
         cab.moveTo(cabL, bedY);
         cab.lineTo(cabL, top + H * 0.14f);
@@ -414,7 +451,8 @@ public final class ColdWmsWidgetScene {
 
     private static void drawForklift(Canvas c, float W, float H, float groundY,
                                      float cx, boolean strip, boolean done, long frame) {
-        float u = H * (strip ? 0.30f : 0.21f);       // satuan tinggi forklift
+        float u = (float) (W * forkliftUnitFraction(W / Math.max(1f, H),
+                strip ? KIND_STRIP : KIND_WIDE)); // satuan forklift, dibatasi lebar
         float bodyW = u * 1.55f;
         float wheelR = u * 0.30f;
         float baseY = groundY + wheelR * 0.45f;

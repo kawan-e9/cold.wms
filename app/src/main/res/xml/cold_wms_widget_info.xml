@@ -6,7 +6,7 @@
     android:maxResizeWidth="420dp" android:maxResizeHeight="260dp"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_cold_wms"
-    android:previewLayout="@layout/widget_cold_wms"
+    android:previewLayout="@layout/preview_widget_cold_wms"
     android:previewImage="@mipmap/ic_launcher"
     android:description="@string/widget_description"
     android:resizeMode="horizontal|vertical"

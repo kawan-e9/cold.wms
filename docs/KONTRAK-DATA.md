@@ -538,3 +538,24 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   antre/selesai, estimasi jam truk berikutnya dari `schedTime`,
   tombol Filter di Dispatch, dan tombol KakaoMap. Penanda truk pada
   kurva rute adalah estimasi jadwal, bukan GPS truk sebenarnya.
+
+### v4.7: widget bisa ditambahkan, adegan tidak kepotong
+
+- Akar "Tidak dapat menambahkan widget" v4.6: bitmap adegan varian
+  besar 800x600 (1,92 MB ARGB) dan 800x440 (1,41 MB) melewati batas
+  transaksi Binder RemoteViews launcher; varian strip/mini yang
+  bitmapnya lebih kecil berhasil terpasang. Semua bitmap kini
+  dibatasi `MAX_SCENE_PIXELS = 140000` (maks ~560 KB ARGB), ukuran
+  mengikuti options widget sebenarnya, dan digambar ulang saat
+  widget diubah ukurannya (`onAppWidgetOptionsChanged`).
+- Adegan memakai `fitXY`, bukan `centerCrop`, sehingga forklift dan
+  truk selalu utuh pada rasio apa pun; geometri forklift dibatasi
+  lebar kanvas dan palet selalu di kiri bak truk (0/10 jauh, 5/10
+  tengah, 10/10 상차 완료).
+- Pratinjau picker memakai layout pratinjau khusus sederhana
+  (vektor langit/forklift/truk + teks contoh), bukan layout widget
+  penuh, agar tidak kosong di launcher vivo.
+- Strip/mini hanya dua baris teks: cuaca sebaris jurusan/estimasi
+  dan tidak kepotong pada 40dp; scrim teks diperkuat untuk kontras
+  di langit cerah. Ikon tetap SVG/vektor tanpa emoticon.
+- Versi sinkron v4.7/versionCode 38, cache `cold-wms-v4.7-0`.

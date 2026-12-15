@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -15,7 +16,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.6. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.7. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background full adegan bitmap native: langit cuaca Eumseong +
@@ -28,10 +29,18 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, buildViews(context, getClass()));
+            manager.updateAppWidget(id,
+                    buildViews(context, getClass(), manager.getAppWidgetOptions(id)));
         }
         ColdWmsWidgetStore.maybeFetchWeather(context, false);
         ColdWmsWidgetStore.scheduleTick(context);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+                                          int appWidgetId, Bundle newOptions) {
+        manager.updateAppWidget(appWidgetId,
+                buildViews(context, getClass(), newOptions));
     }
 
     @Override
@@ -68,17 +77,49 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return R.layout.widget_cold_wms;
     }
 
-    private static int[] sceneSize(int kind) {
+    /** Batas piksel bitmap adegan. v4.6 mengirim 800x600 (1,92 MB
+     *  ARGB) dan 800x440 (1,41 MB) lewat RemoteViews; transaksi Binder
+     *  launcher vivo menolaknya sehingga varian besar "tidak dapat
+     *  menambahkan widget". Semua varian kini di bawah 140 ribu piksel
+     *  (maks ~560 KB ARGB, jauh di bawah batas Binder ~1 MB). */
+    static final int MAX_SCENE_PIXELS = 140000;
+
+    /** Ukuran bitmap mengikuti ukuran widget sebenarnya dari options
+     *  (dp), diskalakan hemat dan dibatasi MAX_SCENE_PIXELS. Rasio
+     *  bitmap sama dengan rasio widget sehingga fitXY tidak memotong
+     *  forklift/truk dan tidak mendistorsi berarti. */
+    static int[] sceneSize(int kind, Bundle options, float density) {
+        int wDp, hDp;
         switch (kind) {
-            case ColdWmsWidgetScene.KIND_STRIP: return new int[]{880, 220};
-            case ColdWmsWidgetScene.KIND_MINI: return new int[]{440, 220};
-            case ColdWmsWidgetScene.KIND_COMPACT: return new int[]{460, 460};
-            case ColdWmsWidgetScene.KIND_LIST: return new int[]{800, 600};
-            default: return new int[]{800, 440};
+            case ColdWmsWidgetScene.KIND_STRIP: wDp = 320; hDp = 56; break;
+            case ColdWmsWidgetScene.KIND_MINI: wDp = 160; hDp = 56; break;
+            case ColdWmsWidgetScene.KIND_COMPACT: wDp = 170; hDp = 170; break;
+            case ColdWmsWidgetScene.KIND_LIST: wDp = 320; hDp = 220; break;
+            default: wDp = 320; hDp = 150; break;
         }
+        if (options != null) {
+            int ow = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int oh = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            if (ow >= 70) wDp = ow;
+            if (oh >= 40) hDp = oh;
+        }
+        float scale = Math.max(1.0f, Math.min(2.0f, density));
+        int w = Math.max(160, Math.round(wDp * scale));
+        int h = Math.max(80, Math.round(hDp * scale));
+        double pixels = (double) w * h;
+        if (pixels > MAX_SCENE_PIXELS) {
+            double shrink = Math.sqrt(MAX_SCENE_PIXELS / pixels);
+            w = Math.max(160, (int) Math.floor(w * shrink));
+            h = Math.max(80, (int) Math.floor(h * shrink));
+        }
+        return new int[]{w, h};
     }
 
     static RemoteViews buildViews(Context context, Class<?> providerClass) {
+        return buildViews(context, providerClass, null);
+    }
+
+    static RemoteViews buildViews(Context context, Class<?> providerClass, Bundle options) {
         int kind = kindFor(providerClass);
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutFor(providerClass));
         SharedPreferences prefs = context.getSharedPreferences(
@@ -108,7 +149,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
             // antar pembaruan tanpa animasi terus-menerus.
             d.frame = System.currentTimeMillis() / 60000L
                     + prefs.getLong(ColdWmsWidgetStore.KEY_FRAME, 0L);
-            int[] size = sceneSize(kind);
+            int[] size = sceneSize(kind, options,
+                    context.getResources().getDisplayMetrics().density);
             views.setImageViewBitmap(R.id.widget_scene,
                     ColdWmsWidgetScene.render(size[0], size[1], d));
         } catch (Exception ignored) {}
