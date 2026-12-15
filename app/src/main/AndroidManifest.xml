@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.cold.wms"
-    android:versionCode="35"
-    android:versionName="4.4">
+    android:versionCode="36"
+    android:versionName="4.5">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -40,5 +40,53 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".ColdWmsWidgetCompactProvider"
+            android:exported="false"
+            android:label="@string/widget_compact_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cold_wms_widget_compact_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ColdWmsWidgetWideProvider"
+            android:exported="false"
+            android:label="@string/widget_wide_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cold_wms_widget_wide_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ColdWmsWidgetListProvider"
+            android:exported="false"
+            android:label="@string/widget_list_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cold_wms_widget_list_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ColdWmsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cold_wms_widget_info" />
+        </receiver>
     </application>
 </manifest>

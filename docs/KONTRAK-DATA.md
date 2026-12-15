@@ -455,3 +455,37 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   di html, langit memanjang melewati tepi bawah.
 - Versi sinkron v4.4/versionCode 35; `tools/cek.py` mewajibkan
   penanda anti-regresi gulir ini.
+
+### v4.5: header ikut gulir, tombol Home dibuang
+
+- Bug v4.4: halaman sudah bisa digulir, tetapi header/status atas
+  tetap diam di tempat dan menutupi isi karena header memakai class
+  Tailwind `sticky top-0`. Class itu dibuang dan `.lg-header`
+  ditegaskan `position:static`, sehingga header ikut bergulir hilang
+  ke atas bersama isi. Dock navigasi bawah tetap melayang fixed.
+- Tombol Home melayang dibuang seluruhnya karena dobel fungsi dengan
+  dock navigasi bawah; handler-nya ikut dibuang. Hanya tombol
+  kembali ke atas yang dipertahankan, muncul setelah halaman digulir.
+- Gulir sentuh, anti-putih overscroll, dan gulir modal dari v4.4
+  dipertahankan. Versi sinkron v4.5/versionCode 36; `tools/cek.py`
+  menolak header sticky/fixed dan kembalinya tombol Home melayang.
+
+- **App Widget native (v4.5)**: empat varian terdaftar terpisah —
+  "Cold WMS — Sisa Truk" (ringkas 2x2), "Cold WMS — Truk Berikutnya"
+  (lebar 4x2), "Cold WMS — Antrean Truk" (besar 4x3, daftar 4 truk
+  berikutnya), dan "Cold WMS — Stok & Progres" (4x2). Isi utama sisa
+  truk/rit belum selesai, jurusan/center truk berikutnya, plat/supir
+  (nomor HP tidak diteruskan), estimasi jam datang, Sisa Fisik,
+  progres rit, dan tanggal/jam pembaruan. Estimasi diturunkan dari
+  `schedTime` antrean hari operasional (jam 상차/jadwal tiba di
+  aplikasi), bukan GPS: label "Estimasi ±HH:MM · … lagi" untuk jadwal
+  mendatang, "Jadwal HH:MM · lewat …" untuk jadwal lampau, dan
+  "Estimasi belum ada" untuk Rutin/tanpa jam. Truk berikutnya dipilih
+  dari jadwal paling awal, Rutin paling belakang. Antrean kosong
+  menampilkan keadaan selesai. Aplikasi meneruskan payload JSON lewat
+  `AndroidBridge.updateWidgetData(json)` setiap dibuka/data berubah
+  dan tiap menit selama aplikasi terbuka; native menyimpannya ke
+  SharedPreferences `cold_wms_widget` lalu memperbarui semua varian.
+  Ketuk widget membuka aplikasi. Belum ada data: widget hanya
+  menampilkan petunjuk membuka aplikasi, tanpa angka palsu. Semua
+  varian bisa diubah ukurannya horizontal/vertikal.

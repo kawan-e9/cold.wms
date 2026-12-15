@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.4";
+    var APP_VERSION = "4.5";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -1114,6 +1114,85 @@
         setText("pending-pill", shownCount !== totalCount ? (shownCount + " / " + totalCount + " Rit") : (totalCount + " Rit"));
     }
 
+    /* Teruskan ringkasan hari operasional ke semua varian App Widget
+       native lewat AndroidBridge -> SharedPreferences. Isi utama sisa
+       truk/rit + truk berikutnya. Estimasi jam datang diturunkan dari
+       schedTime antrean (jam 상차/jadwal tiba di aplikasi), bukan GPS:
+       labelnya selalu "±" untuk jadwal mendatang, "lewat" untuk jadwal
+       lampau, dan "belum ada" untuk Rutin/tanpa jam. Nomor HP supir
+       tidak diteruskan ke widget layar utama. Selalu hari operasional,
+       bukan tanggal arsip. Di web tanpa bridge, diam saja. */
+    var lastWidgetSignature = "";
+    function widgetEtaLabel(item, now) {
+        if (!item) return "Antrean hari ini selesai";
+        var mins = parseClockMinutes(item.schedTime);
+        if (mins === null) return "Estimasi belum ada · jadwal " + (item.schedTime || "Rutin");
+        var nowMins = now.getHours() * 60 + now.getMinutes();
+        var diff = mins - nowMins;
+        var hhmm = String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+        function dur(abs) {
+            if (abs < 60) return abs + "m";
+            return Math.floor(abs / 60) + "j" + (abs % 60 ? " " + (abs % 60) + "m" : "");
+        }
+        if (diff > 0) return "Estimasi ±" + hhmm + " · " + dur(diff) + " lagi";
+        if (diff === 0) return "Estimasi ±" + hhmm + " · sekarang";
+        return "Jadwal " + hhmm + " · lewat " + dur(-diff);
+    }
+    function publishWidgetData() {
+        try {
+            if (!window.AndroidBridge || typeof window.AndroidBridge.updateWidgetData !== "function") return;
+            var today = getOperationalToday();
+            var dObj = getDay(today);
+            var sum = calcSummary(dObj);
+            var done = (dObj.completed || []).length;
+            var pending = (dObj.pending || []).map(function (it, idx) {
+                return { it: it, idx: idx, mins: parseClockMinutes(it.schedTime) };
+            }).sort(function (a, b) {
+                if (a.mins === null && b.mins === null) return a.idx - b.idx;
+                if (a.mins === null) return 1;
+                if (b.mins === null) return -1;
+                return (a.mins - b.mins) || (a.idx - b.idx);
+            }).map(function (x) { return x.it; });
+            var pend = pending.length;
+            var now = new Date();
+            var pad = function (n) { return String(n).padStart(2, "0"); };
+            var tanggal = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear();
+            var jam = pad(now.getHours()) + ":" + pad(now.getMinutes());
+            var next = pending[0] || null;
+            var queue = pending.slice(0, 4).map(function (it) {
+                var mins = parseClockMinutes(it.schedTime);
+                return {
+                    timeLabel: mins === null ? (it.schedTime || "Rutin")
+                        : String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0"),
+                    center: it.center || "",
+                    plate: it.plate || "",
+                    driver: it.driver || "",
+                    pallets: getTotalItemPallets(it)
+                };
+            });
+            var payload = {
+                sisaFisik: Math.round(Number(sum.totalClosing) || 0),
+                sisaTruk: pend,
+                ritSelesai: done,
+                ritTotal: done + pend,
+                tanggal: tanggal,
+                diperbarui: jam,
+                nextCenter: next ? (next.center || "") : "",
+                nextPlate: next ? (next.plate || "") : "",
+                nextDriver: next ? (next.driver || "") : "",
+                nextEtaLabel: widgetEtaLabel(next, now),
+                nextDetail: next ? [next.plate || "", next.driver || "",
+                    getTotalItemPallets(next) + "P", formatItemRoomSummary(next)]
+                    .filter(Boolean).join(" · ") : "",
+                queue: queue
+            };
+            var signature = JSON.stringify(payload);
+            if (signature === lastWidgetSignature) return;
+            lastWidgetSignature = signature;
+            window.AndroidBridge.updateWidgetData(signature);
+        } catch (e) { /* widget gagal tidak boleh mengganggu aplikasi */ }
+    }
+
     function renderHeaderAndWidgets() {
         var dObj = getDay(state.date);
         var sum = calcSummary(dObj);
@@ -1215,6 +1294,7 @@
                 stPill.className = "font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/18 border border-white/70 text-red-800 whitespace-nowrap shrink-0";
             }
         }
+        publishWidgetData();
     }
 
     function renderAdvisor() {
@@ -1952,6 +2032,7 @@
 
     function renderAll() {
         renderHeaderAndWidgets();
+        publishWidgetData();
         renderAdvisor();
         renderQuickConsole();
         renderDispatchLists();
@@ -2085,15 +2166,8 @@
         }
     }
 
-    /* Tombol melayang Home + Atas (v4.3, gulir diperbaiki v4.4). Home hanya menutup modal/panel
-       dan berpindah tab/tanggal; isi input draft di modal tidak dihapus. */
-    function closeAllModalsFloat() {
-        document.querySelectorAll(".ios-modal-backdrop:not(.hidden)").forEach(function (m) {
-            if (m.id && window.WMS && window.WMS.closeModal) window.WMS.closeModal(m.id);
-            else m.classList.add("hidden");
-        });
-        document.querySelectorAll("details[open]").forEach(function (d) { d.removeAttribute("open"); });
-    }
+    /* Tombol melayang kembali ke atas saja (v4.5). Tombol Home dibuang
+       karena dobel fungsi dengan dock navigasi bawah. */
     function scrollTopFloat() {
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
@@ -2118,12 +2192,6 @@
             if (wasDifferentDate) {
                 toast("Kembali ke Dispatch · Hari Ini (" + TODAY_OPERATIONAL + ")");
             }
-        },
-        goHomeFloat: function () {
-            closeAllModalsFloat();
-            if (state.date !== getOperationalToday()) changeDate(getOperationalToday());
-            switchTab("dispatch");
-            scrollTopFloat();
         },
         scrollTopFloat: scrollTopFloat,
         toast: toast,
@@ -3867,6 +3935,7 @@
         }
     };
 
+    setInterval(publishWidgetData, 60000);
     window.addEventListener("scroll", updateFloatTop, { passive: true });
     updateFloatTop();
     setText("app-version", "Cold WMS v" + APP_VERSION);

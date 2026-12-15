@@ -452,6 +452,22 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Payload JSON semua varian App Widget native: disimpan ke
+         *  SharedPreferences lalu semua widget diperbarui. */
+        @JavascriptInterface
+        public void updateWidgetData(String json) {
+            ColdWmsWidgetStore.saveJsonAndUpdate(MainActivity.this, json);
+        }
+
+        /** Kompatibilitas payload lama. */
+        @JavascriptInterface
+        public void updateWidgetData(int sisaFisik, int antreanRit,
+                                     int ritSelesai, int ritTotal,
+                                     String tanggal, String diperbarui) {
+            ColdWmsWidgetStore.saveAndUpdate(MainActivity.this, sisaFisik,
+                    antreanRit, ritSelesai, ritTotal, tanggal, diperbarui);
+        }
+
         @JavascriptInterface
         public void setDarkMode(final boolean dark) {
             runOnUiThread(new Runnable() {

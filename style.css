@@ -419,7 +419,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 
 
-/* --- v4.3 anti-putih overscroll + Home/Atas; v4.4 perbaikan gulir ---
+/* --- v4.3 anti-putih overscroll + Atas; v4.4 perbaikan gulir; v4.5 header ikut gulir, Home dibuang ---
    Akar bug v4.3 (terbukti uji sentuh headless): aturan lama
    html,body{overflow-x:hidden} membuat overflow-y terhitung auto,
    body menjadi kontainer gulir setinggi seluruh isi, lalu
@@ -436,6 +436,9 @@ body { background: #020a12 !important; overscroll-behavior: auto; overflow-x: cl
     top: -96px; left: 0; right: 0; bottom: auto;
     height: calc(100lvh + 288px);
 }
+/* Header/status atas ikut bergulir bersama isi, tidak sticky/fixed.
+   Dock bawah tetap fixed sebagai navigasi utama. */
+.lg-header { position: static !important; top: auto !important; }
 .ios-shell { padding-bottom: calc(184px + env(safe-area-inset-bottom, 0px)); }
 #float-nav {
     position: fixed; z-index: 10055;

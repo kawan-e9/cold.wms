@@ -20,9 +20,12 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3/v4.4
-     (cuaca fetch ulang, anti-overscroll, Home/Atas, anti-regresi
-     gulir sentuh) tidak hilang.
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.5
+     (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
+     header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
+ 10. App Widget native terdaftar: receiver + provider info + layout
+     RemoteViews + jembatan AndroidBridge.updateWidgetData ke
+     SharedPreferences, dan build script mengompilasi semua Java.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -201,7 +204,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             masalah.append(f"Salinan assets APK hilang: {nama}")
         elif salinan.read_bytes() != (ROOT / nama).read_bytes():
             masalah.append(f"Salinan assets APK drift dari root: {nama} (salin ulang sebelum push)")
-    # Penanda perbaikan v4.3/v4.4 tidak boleh hilang diam-diam.
+    # Penanda perbaikan v4.3-v4.5 tidak boleh hilang diam-diam.
     # Anti-regresi gulir v4.4: overflow-x:hidden di html/body +
     # overscroll-behavior:none di body mengunci gulir sentuh
     # (mentok di header). Kombinasi itu dilarang kembali.
@@ -218,15 +221,84 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("style tanpa kunci gulir body", not re.search(
             r"body\s*\{[^}]*overscroll-behavior:\s*none", style)),
         ("style langit lewat tepi bawah", "100lvh + 288px" in style),
-        ("index tombol Home", 'id="btn-float-home"' in idx),
+        ("index tanpa tombol Home melayang", 'id="btn-float-home"' not in idx and "goHomeFloat" not in idx),
+        ("app tanpa handler Home melayang", "goHomeFloat" not in app),
         ("index tombol Atas", 'id="btn-float-top"' in idx),
-        ("app handler Home", "goHomeFloat" in app),
         ("app handler Atas", "scrollTopFloat" in app),
+        ("header tidak sticky/fixed di index", not re.search(
+            r'<header[^>]*class="[^"]*\b(?:sticky|fixed)\b', idx)),
+        ("header statis ikut gulir", ".lg-header { position: static !important; top: auto !important; }" in style),
+        ("dock bawah tetap fixed", bool(re.search(
+            r"\.bottom-nav\s*\{[^}]*position:\s*fixed", style, re.S))),
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3/v4.4 hilang: {nama}")
-    catatan.append("Penanda v4.3/v4.4 diperiksa: cuaca live, anti-overscroll, Home/Atas, anti-regresi gulir.")
+            masalah.append(f"Penanda v4.3-v4.5 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.5 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.5: harus terdeteksi di daftar widget Android.
+    widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
+    widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
+    widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
+    widget_store = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetStore.java")
+    main_activity = baca("app/src/main/java/id/cold/wms/MainActivity.java")
+    strings = baca("app/src/main/res/values/strings.xml")
+    widget_wajib = [
+        ("manifest receiver widget", ".ColdWmsWidgetProvider" in manifest),
+        ("manifest action APPWIDGET_UPDATE", "android.appwidget.action.APPWIDGET_UPDATE" in manifest),
+        ("manifest meta-data provider", "android.appwidget.provider" in manifest and "@xml/cold_wms_widget_info" in manifest),
+        ("label widget jelas", "widget_name" in strings and "Cold WMS" in strings),
+        ("provider info layout", 'android:initialLayout="@layout/widget_cold_wms"' in widget_info),
+        ("provider info preview", "android:previewLayout" in widget_info or "android:previewImage" in widget_info),
+        ("provider info resize", 'android:resizeMode="horizontal|vertical"' in widget_info),
+        ("provider info kategori home", 'android:widgetCategory="home_screen"' in widget_info),
+        ("layout id stok/antrean/progres/update", all(x in widget_layout for x in (
+            "@+id/widget_stock", "@+id/widget_queue", "@+id/widget_progress",
+            "@+id/widget_progress_text", "@+id/widget_updated", "@+id/widget_empty"))),
+        ("layout petunjuk tanpa data", "Buka aplikasi Cold WMS" in widget_layout),
+        ("provider RemoteViews + klik buka aplikasi", "RemoteViews" in widget_provider and "MainActivity.class" in widget_provider and "setOnClickPendingIntent" in widget_provider),
+        ("store SharedPreferences + update semua", "getSharedPreferences" in widget_store and "updateAppWidget" in widget_store),
+        ("jembatan native updateWidgetData", "public void updateWidgetData" in main_activity and "ColdWmsWidgetStore.saveAndUpdate" in main_activity),
+        ("JS publishWidgetData", "function publishWidgetData" in app and "AndroidBridge.updateWidgetData" in app),
+        ("build kompilasi semua Java", "find \"$BUILD/gen\" \"$APP/java\" -name '*.java'" in build),
+    ]
+    for nama, ok in widget_wajib:
+        if not ok:
+            masalah.append(f"App Widget v4.5 hilang: {nama}")
+    # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
+    varian = [
+        ("Compact", "widget_compact_name", "cold_wms_widget_compact_info", "widget_cold_wms_compact"),
+        ("Wide", "widget_wide_name", "cold_wms_widget_wide_info", "widget_cold_wms_wide"),
+        ("List", "widget_list_name", "cold_wms_widget_list_info", "widget_cold_wms_list"),
+    ]
+    for nama, label, info, layout in varian:
+        info_teks = baca(f"app/src/main/res/xml/{info}.xml")
+        layout_teks = baca(f"app/src/main/res/layout/{layout}.xml")
+        provider_teks = baca(f"app/src/main/java/id/cold/wms/ColdWmsWidget{nama}Provider.java")
+        cek_varian = [
+            (f"manifest receiver {nama}", f".ColdWmsWidget{nama}Provider" in manifest and f"@xml/{info}" in manifest and f"@string/{label}" in manifest),
+            (f"label {nama}", label in strings),
+            (f"provider info {nama}", f'android:initialLayout="@layout/{layout}"' in info_teks and "android:previewLayout" in info_teks and 'android:resizeMode="horizontal|vertical"' in info_teks),
+            (f"layout {nama} sisa truk/estimasi", "@+id/widget_remaining" in layout_teks and "@+id/widget_next_eta" in layout_teks),
+            (f"provider class {nama}", f"class ColdWmsWidget{nama}Provider extends ColdWmsWidgetProvider" in provider_teks),
+        ]
+        for nama_cek, ok in cek_varian:
+            if not ok:
+                masalah.append(f"Varian App Widget hilang: {nama_cek}")
+    payload_wajib = [
+        ("JS payload sisaTruk", "sisaTruk: pend" in app),
+        ("JS estimasi dari schedTime", "function widgetEtaLabel" in app and "parseClockMinutes(item.schedTime)" in app),
+        ("JS label estimasi jujur", "Estimasi ±" in app and "Estimasi belum ada" in app and "lewat" in app),
+        ("JS antrean kosong rapi", "Antrean hari ini selesai" in app),
+        ("JS queue payload", "queue: queue" in app and "nextCenter" in app),
+        ("JS tanpa nomor HP ke widget", "phone" not in app[app.find("function publishWidgetData"):app.find("function renderHeaderAndWidgets")]),
+        ("native payload JSON", "saveJsonAndUpdate" in widget_store and "KEY_NEXT_ETA" in widget_store and "KEY_QUEUE_JSON" in widget_store),
+        ("native update semua varian", all(x in widget_store for x in ("ColdWmsWidgetCompactProvider.class", "ColdWmsWidgetWideProvider.class", "ColdWmsWidgetListProvider.class"))),
+        ("layout daftar 4 baris", all(x in baca("app/src/main/res/layout/widget_cold_wms_list.xml") for x in ("widget_row_1", "widget_row_4"))),
+    ]
+    for nama, ok in payload_wajib:
+        if not ok:
+            masalah.append(f"Payload App Widget hilang: {nama}")
+    catatan.append("App Widget native diperiksa: 4 varian, receiver, provider info, layout, payload sisa truk/estimasi.")
 
 def main():
     idx = baca("index.html")
