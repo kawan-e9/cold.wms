@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.5";
+    var APP_VERSION = "4.6";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -47,6 +47,8 @@
     var SVG_CLOCK = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
     var SVG_CANCEL = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
     var SVG_UNDO = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
+    var SVG_ALERT = '<svg class="w-4 h-4 shrink-0 inline-block align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    var SVG_BLOCK = '<svg class="w-4 h-4 shrink-0 inline-block align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>';
     var SVG_NAV = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>';
     var ORIGIN_FACTORY_KR = "(주)아이스푸드앤바인 음성3공장";
 
@@ -397,7 +399,7 @@
     var state = loadState();
     if (window.__wmsCorruptWarn) {
         setTimeout(function () {
-            toast("⚠ Data lokal rusak, dimulai dari baseline. Salinan mentah disimpan di penyimpanan cadangan browser.");
+            toast("Peringatan: data lokal rusak, dimulai dari baseline. Salinan mentah disimpan di penyimpanan cadangan browser.");
         }, 800);
     }
     var quickRoom = "3";
@@ -551,7 +553,7 @@
             var now = Date.now();
             if (now - lastSaveWarnAt > 60000) {
                 lastSaveWarnAt = now;
-                try { toast("⚠ Penyimpanan penuh: data TIDAK tersimpan. Ekspor backup lalu hapus arsip lama."); } catch (e2) {}
+                try { toast("Peringatan: penyimpanan penuh: data TIDAK tersimpan. Ekspor backup lalu hapus arsip lama."); } catch (e2) {}
             }
             return false;
         }
@@ -1170,6 +1172,25 @@
                     pallets: getTotalItemPallets(it)
                 };
             });
+            /* Cuaca Eumseong dari sky.js untuk background adegan
+               widget (langit + forklift-truk). live hanya bila fetch
+               terakhir berhasil baru-baru ini; selain itu cache. */
+            var wxState = (window.ColdWmsWeather && window.ColdWmsWeather.getState)
+                ? window.ColdWmsWeather.getState() : null;
+            var wx = wxState && wxState.weather ? wxState.weather : null;
+            function wxMinutes(iso, fallback) {
+                var m = iso ? /T(\d{2}):(\d{2})/.exec(iso) : null;
+                return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
+            }
+            var weatherPayload = wx ? {
+                code: wx.code, isDay: wx.isDay, cloud: wx.cloud,
+                precip: wx.precip, wind: wx.wind,
+                sunriseMin: wxMinutes(wx.sunrise, 456),
+                sunsetMin: wxMinutes(wx.sunset, 1038),
+                at: wx.at,
+                live: Boolean(wxState.lastFetchAt && wx.at === wxState.lastFetchAt
+                    && (Date.now() - wx.at) < 15 * 60 * 1000)
+            } : null;
             var payload = {
                 sisaFisik: Math.round(Number(sum.totalClosing) || 0),
                 sisaTruk: pend,
@@ -1184,7 +1205,8 @@
                 nextDetail: next ? [next.plate || "", next.driver || "",
                     getTotalItemPallets(next) + "P", formatItemRoomSummary(next)]
                     .filter(Boolean).join(" · ") : "",
-                queue: queue
+                queue: queue,
+                weather: weatherPayload
             };
             var signature = JSON.stringify(payload);
             if (signature === lastWidgetSignature) return;
@@ -1239,7 +1261,7 @@
         var closingNumEl = el("w-closing");
         if (closingNumEl) closingNumEl.className = "font-mono kpi-main-val font-extrabold " + (closingNeg ? "text-red-400" : "text-white");
         setHTML("w-closing-sub", '<div class="whitespace-nowrap">K3: ' + sum.roomStats["3"].closeP + 'P · K4: ' + sum.roomStats["4"].closeP + 'P</div><div class="whitespace-nowrap">K1·K2·K5·K6: ' + otherCloseSum + 'P</div>' +
-            (closingNeg ? '<div class="whitespace-nowrap font-extrabold text-red-300">⚠ STOK MINUS' + (negRoomsEarly.length ? " di " + negRoomsEarly.map(function (r) { return "K" + r; }).join(", ") : "") + ' — periksa Koreksi Stok!</div>' : ''));
+            (closingNeg ? '<div class="whitespace-nowrap font-extrabold text-red-300">' + SVG_ALERT + ' STOK MINUS' + (negRoomsEarly.length ? " di " + negRoomsEarly.map(function (r) { return "K" + r; }).join(", ") : "") + ' — periksa Koreksi Stok!</div>' : ''));
 
         var thr = Number(state.facilityConfig && state.facilityConfig.lowStockThreshold) || 50;
         var negRooms = ROOM_IDS.filter(function (r) { return sum.roomStats[r].closeP < 0; });
@@ -1780,121 +1802,516 @@
         }
     }
 
+    /* Peta rute interaktif v4.6.
+       Teknologi: SVG vektor offline dengan proyeksi lon/lat sederhana
+       (equirectangular) untuk wilayah ibu kota-Chungcheong. Tanpa tile
+       luar, jadi tetap jalan di APK/offline dan tidak gagal karena
+       jaringan. Koordinat simpul adalah titik wilayah/center perkiraan
+       (bukan alamat gerbang gudang persis); KakaoMap tetap rujukan
+       rute jalan sebenarnya. Penanda truk adalah estimasi dari jadwal
+       상차 di aplikasi, bukan GPS truk. */
+    var ROUTE_MAP_ORIGIN = { name: "음성3공장", lat: 36.9685, lon: 127.5417 };
+    var ROUTE_MAP_BOUNDS = { lonMin: 126.32, lonMax: 127.78, latMin: 36.12, latMax: 37.78 };
+    var routeMapView = { scale: 1, tx: 0, ty: 0 };
+    var routeMapSelectedCenter = "";
+    var routeMapLastRows = [];
+    var routeMapSuppressClickUntil = 0;
+    var routeMapGesturesBound = false;
+
+    function routeMapProject(lat, lon) {
+        var b = ROUTE_MAP_BOUNDS;
+        return {
+            x: 24 + ((lon - b.lonMin) / (b.lonMax - b.lonMin)) * 412,
+            y: 18 + ((b.latMax - lat) / (b.latMax - b.latMin)) * 304
+        };
+    }
+
     function getWarehouseGeoCoord(name, fallbackIndex) {
         var n = String(name || "");
-        if (/인천|부천|김포|시흥/.test(n)) {
-            if (/15/.test(n)) return { x: 54, y: 54 };
-            if (/11/.test(n)) return { x: 58, y: 94 };
-            if (/시흥/.test(n)) return { x: 86, y: 176 };
-            return { x: 60, y: 74 };
+        var known = [
+            [/인천\s*15|인천15/, 37.545, 126.675, "Incheon Seo-gu"],
+            [/인천\s*11|인천11/, 37.448, 126.655, "Incheon"],
+            [/시흥/, 37.380, 126.803, "Siheung"],
+            [/부천/, 37.503, 126.766, "Bucheon"],
+            [/김포/, 37.615, 126.716, "Gimpo"],
+            [/인천/, 37.456, 126.705, "Incheon"],
+            [/성남/, 37.420, 127.126, "Seongnam"],
+            [/송파/, 37.514, 127.106, "Songpa, Seoul"],
+            [/하남/, 37.539, 127.215, "Hanam"],
+            [/서울/, 37.567, 126.978, "Seoul"],
+            [/곤지암|광주/, 37.360, 127.318, "Gonjiam, Gwangju"],
+            [/양지/, 37.201, 127.281, "Yangji, Yongin"],
+            [/용인/, 37.241, 127.178, "Yongin"],
+            [/수원/, 37.264, 127.029, "Suwon"],
+            [/화성/, 37.199, 126.832, "Hwaseong"],
+            [/오산/, 37.150, 127.077, "Osan"],
+            [/평택/, 36.992, 127.053, "Pyeongtaek"],
+            [/안성/, 37.008, 127.280, "Anseong"],
+            [/천안/, 36.815, 127.114, "Cheonan"],
+            [/아산/, 36.790, 126.988, "Asan"],
+            [/세종/, 36.480, 127.289, "Sejong"],
+            [/대전/, 36.350, 127.385, "Daejeon"],
+            [/청주/, 36.642, 127.489, "Cheongju"],
+            [/충주/, 36.991, 127.926, "Chungju"],
+            [/음성/, 36.940, 127.690, "Eumseong"],
+            [/진천/, 36.855, 127.435, "Jincheon"],
+            [/이천/, 37.272, 127.435, "Icheon"],
+            [/여주/, 37.298, 127.637, "Yeoju"],
+            [/안양/, 37.394, 126.957, "Anyang"],
+            [/군포|의왕/, 37.356, 126.936, "Gunpo/Uiwang"],
+            [/안산/, 37.322, 126.821, "Ansan"]
+        ];
+        for (var i = 0; i < known.length; i++) {
+            if (known[i][0].test(n)) {
+                var p = routeMapProject(known[i][1], known[i][2]);
+                return { x: p.x, y: p.y, lat: known[i][1], lon: known[i][2], area: known[i][3], exactArea: true };
+            }
         }
-        if (/성남|송파|서울|하남/.test(n)) return { x: 176, y: 50 };
-        if (/곤지암|광주/.test(n)) return { x: 268, y: 64 };
-        if (/용인|양지/.test(n)) {
-            if (/양지/.test(n)) return { x: 244, y: 104 };
-            return { x: 164, y: 96 };
-        }
-        if (/평택|안성|오산|화성/.test(n)) return { x: 152, y: 172 };
-        if (/천안|아산|세종|대전/.test(n)) return { x: 184, y: 210 };
-        var ring = [{ x: 118, y: 52 }, { x: 224, y: 50 }, { x: 346, y: 76 }, { x: 154, y: 204 }];
-        return ring[fallbackIndex % ring.length];
+        /* Tujuan tak dikenal: titik deterministik di koridor tengah agar
+           tetap bisa diketuk; detailnya jujur menyebut perkiraan wilayah
+           dan mengarahkan ke pencarian KakaoMap untuk alamat persis. */
+        var hash = 0;
+        for (var j = 0; j < n.length; j++) hash = ((hash * 31) + n.charCodeAt(j)) >>> 0;
+        var lat = 36.55 + ((hash % 100) / 100) * 0.95;
+        var lon = 126.75 + (((hash >> 7) % 100) / 100) * 0.75;
+        var fp = routeMapProject(lat, lon);
+        return { x: fp.x, y: fp.y, lat: lat, lon: lon, area: "Wilayah perkiraan", exactArea: false };
     }
 
     function formatMapNodeLabel(name) {
         var s = String(name || "").trim();
-        return s.length <= 10 ? s : s.slice(0, 9) + "…";
+        return s.length <= 11 ? s : s.slice(0, 10) + "…";
     }
 
     function isCoupangCenter(name) {
         return /쿠팡|인천|양지|시흥|평택|곤지암|용인|성남/.test(String(name || ""));
     }
 
+    function routeMapNextItem(row) {
+        if (!row || !row.pendingItems || !row.pendingItems.length) return null;
+        return row.pendingItems.slice().sort(function (a, b) {
+            var am = parseClockMinutes(a.schedTime), bm = parseClockMinutes(b.schedTime);
+            if (am === null && bm === null) return 0;
+            if (am === null) return 1;
+            if (bm === null) return -1;
+            return am - bm;
+        })[0];
+    }
+
+    function routeMapOverallNext(rows) {
+        var best = null;
+        rows.forEach(function (rw) {
+            var item = routeMapNextItem(rw);
+            if (!item) return;
+            var mins = parseClockMinutes(item.schedTime);
+            var rank = mins === null ? 99999 : mins;
+            if (!best || rank < best.rank) best = { row: rw, item: item, rank: rank };
+        });
+        return best;
+    }
+
+    function applyRouteMapTransform() {
+        var world = el("route-map-world");
+        if (world) {
+            world.setAttribute("transform",
+                "translate(" + routeMapView.tx.toFixed(1) + " " + routeMapView.ty.toFixed(1) + ") scale(" + routeMapView.scale.toFixed(3) + ")");
+        }
+        setText("route-map-zoom-label", Math.round(routeMapView.scale * 100) + "%");
+        var wrap = el("route-map-wrap"), bar = el("route-map-scale-bar");
+        if (wrap && bar) {
+            /* 10 km pada lintang 37 derajat kira-kira 0,112 derajat bujur,
+               setara 31,6 satuan viewBox sebelum zoom. */
+            var pxPerUnit = (wrap.clientWidth || 460) / 460;
+            bar.style.width = Math.max(14, 31.6 * routeMapView.scale * pxPerUnit) + "px";
+        }
+    }
+
+    function clampRouteMapView() {
+        routeMapView.scale = Math.max(1, Math.min(4, routeMapView.scale));
+        var maxTx = 40, minTx = 460 - 460 * routeMapView.scale - 40;
+        var maxTy = 30, minTy = 340 - 340 * routeMapView.scale - 30;
+        routeMapView.tx = Math.max(minTx, Math.min(maxTx, routeMapView.tx));
+        routeMapView.ty = Math.max(minTy, Math.min(maxTy, routeMapView.ty));
+        if (routeMapView.scale === 1) { routeMapView.tx = 0; routeMapView.ty = 0; }
+    }
+
+    function zoomRouteMapAt(factor, centerX, centerY) {
+        var wrap = el("route-map-wrap");
+        var rect = wrap ? wrap.getBoundingClientRect() : { width: 460, height: 340, left: 0, top: 0 };
+        var cx = centerX == null ? 230 : ((centerX - rect.left) / Math.max(1, rect.width)) * 460;
+        var cy = centerY == null ? 170 : ((centerY - rect.top) / Math.max(1, rect.height)) * 340;
+        var oldScale = routeMapView.scale;
+        var nextScale = Math.max(1, Math.min(4, oldScale * factor));
+        if (nextScale === oldScale) return;
+        var worldX = (cx - routeMapView.tx) / oldScale;
+        var worldY = (cy - routeMapView.ty) / oldScale;
+        routeMapView.scale = nextScale;
+        routeMapView.tx = cx - worldX * nextScale;
+        routeMapView.ty = cy - worldY * nextScale;
+        clampRouteMapView();
+        applyRouteMapTransform();
+    }
+
+    function initRouteMapGestures() {
+        if (routeMapGesturesBound) return;
+        var wrap = el("route-map-wrap");
+        if (!wrap) return;
+        routeMapGesturesBound = true;
+        var pointers = {};
+        var start = null;
+        var pinch = null;
+
+        function pointerList() {
+            return Object.keys(pointers).map(function (k) { return pointers[k]; });
+        }
+        wrap.addEventListener("pointerdown", function (ev) {
+            if (ev.target.closest && ev.target.closest(".route-map-controls")) return;
+            pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY, type: ev.pointerType };
+            try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
+            var list = pointerList();
+            if (list.length === 2) {
+                pinch = {
+                    dist: Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y),
+                    midX: (list[0].x + list[1].x) / 2,
+                    midY: (list[0].y + list[1].y) / 2,
+                    scale: routeMapView.scale, tx: routeMapView.tx, ty: routeMapView.ty
+                };
+                start = null;
+            } else if (list.length === 1) {
+                start = { x: ev.clientX, y: ev.clientY, lastX: ev.clientX, lastY: ev.clientY,
+                          tx: routeMapView.tx, ty: routeMapView.ty, mode: ev.pointerType === "mouse" ? "pan" : "undecided", moved: 0 };
+            }
+        });
+        wrap.addEventListener("pointermove", function (ev) {
+            if (!pointers[ev.pointerId]) return;
+            pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY, type: ev.pointerType };
+            var list = pointerList();
+            var rect = wrap.getBoundingClientRect();
+            var unitX = 460 / Math.max(1, rect.width);
+            var unitY = 340 / Math.max(1, rect.height);
+            if (list.length >= 2 && pinch) {
+                var dist = Math.hypot(list[0].x - list[1].x, list[0].y - list[1].y);
+                var midX = (list[0].x + list[1].x) / 2, midY = (list[0].y + list[1].y) / 2;
+                var factor = pinch.dist > 0 ? dist / pinch.dist : 1;
+                var nextScale = Math.max(1, Math.min(4, pinch.scale * factor));
+                var startCx = ((pinch.midX - rect.left) / Math.max(1, rect.width)) * 460;
+                var startCy = ((pinch.midY - rect.top) / Math.max(1, rect.height)) * 340;
+                var worldX = (startCx - pinch.tx) / pinch.scale;
+                var worldY = (startCy - pinch.ty) / pinch.scale;
+                var cx = ((midX - rect.left) / Math.max(1, rect.width)) * 460;
+                var cy = ((midY - rect.top) / Math.max(1, rect.height)) * 340;
+                routeMapView.scale = nextScale;
+                routeMapView.tx = cx - worldX * nextScale;
+                routeMapView.ty = cy - worldY * nextScale;
+                clampRouteMapView();
+                applyRouteMapTransform();
+                routeMapSuppressClickUntil = Date.now() + 350;
+                ev.preventDefault();
+                return;
+            }
+            if (!start) return;
+            var dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+            start.moved = Math.max(start.moved, Math.hypot(dx, dy));
+            if (start.mode === "undecided" && start.moved > 8) {
+                /* Geser tegak satu jari menggulir halaman; geser mendatar
+                   menggeser peta. Jadi peta tidak mengunci scroll. */
+                start.mode = Math.abs(dy) > Math.abs(dx) * 1.15 ? "page-scroll" : "pan";
+            }
+            if (start.mode === "page-scroll") {
+                window.scrollBy(0, -(ev.clientY - start.lastY));
+                routeMapSuppressClickUntil = Date.now() + 250;
+            } else if (start.mode === "pan") {
+                routeMapView.tx = start.tx + dx * unitX;
+                routeMapView.ty = start.ty + dy * unitY;
+                clampRouteMapView();
+                applyRouteMapTransform();
+                if (start.moved > 6) routeMapSuppressClickUntil = Date.now() + 250;
+                ev.preventDefault();
+            }
+            start.lastX = ev.clientX;
+            start.lastY = ev.clientY;
+        });
+        function endPointer(ev) {
+            delete pointers[ev.pointerId];
+            if (pointerList().length < 2) pinch = null;
+            if (pointerList().length === 0) start = null;
+        }
+        wrap.addEventListener("pointerup", endPointer);
+        wrap.addEventListener("pointercancel", endPointer);
+        wrap.addEventListener("wheel", function (ev) {
+            if (!ev.ctrlKey && !ev.metaKey) return; /* roda biasa tetap scroll halaman */
+            ev.preventDefault();
+            zoomRouteMapAt(ev.deltaY < 0 ? 1.15 : 0.87, ev.clientX, ev.clientY);
+        }, { passive: false });
+        wrap.addEventListener("dblclick", function (ev) {
+            if (ev.target.closest && ev.target.closest(".route-map-controls")) return;
+            zoomRouteMapAt(1.45, ev.clientX, ev.clientY);
+        });
+    }
+
+    function renderRouteMapDetail(row, isNextOverall) {
+        var box = el("map-node-detail");
+        if (!box) return;
+        if (!row) {
+            box.innerHTML = '<div class="text-[12px] font-bold text-slate-200">Belum ada tujuan pada filter ini.</div>' +
+                '<div class="text-[11px] text-slate-400 mt-1">Ganti filter atau tambah rit di Dispatch.</div>';
+            return;
+        }
+        var tot = row.done + row.pend;
+        var next = routeMapNextItem(row);
+        var status = row.pend > 0
+            ? (row.done > 0 ? "Sebagian selesai, masih antrean" : "Masih antrean")
+            : "Selesai kirim";
+        var eta = next ? widgetEtaLabel(next, new Date()) : "Tidak ada truk menunggu";
+        var coord = getWarehouseGeoCoord(row.center, 0);
+        box.innerHTML =
+            '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0"><div class="text-[10px] font-extrabold tracking-wide text-sky-300">' +
+                    (isNextOverall ? "TRUK BERIKUTNYA · " : "") + esc(coord.area.toUpperCase()) + '</div>' +
+                '<div class="text-[16px] font-extrabold text-white break-words">' + esc(row.center) + '</div></div>' +
+                '<span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ' +
+                    (row.pend > 0 ? "bg-amber-400/20 text-amber-200" : "bg-emerald-400/20 text-emerald-200") + '">' + esc(status) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2 mt-3 text-center">' +
+                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + tot + ' Rit</div><div class="text-[10px] text-slate-400">Total</div></div>' +
+                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + row.totalP + ' P</div><div class="text-[10px] text-slate-400">Palet</div></div>' +
+                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + row.pend + ' / ' + row.done + '</div><div class="text-[10px] text-slate-400">Antre / Selesai</div></div>' +
+            '</div>' +
+            '<div class="mt-3 text-[12px] leading-relaxed text-slate-200"><span class="font-bold text-sky-200">' + esc(eta) + '</span>' +
+                (next ? ' · ' + esc(next.plate || "plat belum ada") + (next.driver ? ' · ' + esc(next.driver) : '') + ' · ' + getTotalItemPallets(next) + ' P' : '') +
+            '</div>' +
+            '<div class="text-[10.5px] text-slate-400 mt-1">Estimasi dari jadwal 상차 di aplikasi, bukan GPS truk. Titik peta ' +
+                (coord.exactArea ? "wilayah center perkiraan" : "perkiraan untuk tujuan tak dikenal") +
+                ' (' + coord.lat.toFixed(3) + ', ' + coord.lon.toFixed(3) + '); rute jalan persis di KakaoMap.</div>' +
+            '<div class="route-map-detail-actions">' +
+                '<button type="button" data-map-action="filter" class="bg-sky-400 text-slate-950">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>Filter di Dispatch</button>' +
+                '<button type="button" data-map-action="kakao" class="bg-amber-400/25 text-amber-100">' + SVG_NAV + 'KakaoMap</button>' +
+            '</div>';
+        box.querySelectorAll("[data-map-action]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                if (btn.dataset.mapAction === "filter") window.WMS.filterDispatchByCenter(row.center);
+                else window.WMS.openKakaoMapWithCopy(row.center);
+            });
+        });
+    }
+
+    function selectRouteMapCenter(centerName) {
+        if (Date.now() < routeMapSuppressClickUntil) return;
+        routeMapSelectedCenter = centerName || "";
+        renderCoupangRouteMap(routeMapLastRows);
+    }
+
     function renderCoupangRouteMap(rows) {
+        routeMapLastRows = rows || [];
         document.querySelectorAll("#map-filter-bar .map-fbtn").forEach(function (btn) {
             var active = btn.dataset.mfilter === mapRouteFilter;
             btn.className = "map-fbtn " + (active ? "bg-sky-400 text-slate-950 shadow-xs" : "text-slate-200");
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
         });
 
-        var filteredRows = rows.filter(function (rw) {
+        var filteredRows = routeMapLastRows.filter(function (rw) {
             if (mapRouteFilter === "coupang") return isCoupangCenter(rw.center);
             if (mapRouteFilter === "pending") return rw.pend > 0;
             return true;
         });
-
         setText("map-route-badge", filteredRows.length + " Rute Aktif");
-        var originX = 324, originY = 194;
-        var svgParts = [
-            '<rect x="0" y="0" width="420" height="245" rx="14" fill="#060d1f"/>',
-            '<g stroke="#1e293b" stroke-width="0.8" stroke-dasharray="3 4"><line x1="0" y1="68" x2="420" y2="68"/><line x1="0" y1="128" x2="420" y2="128"/><line x1="0" y1="188" x2="420" y2="188"/><line x1="105" y1="22" x2="105" y2="245"/><line x1="210" y1="22" x2="210" y2="245"/><line x1="315" y1="22" x2="315" y2="245"/></g>',
-            '<text x="210" y="15" text-anchor="middle" fill="#94a3b8" font-size="8.2" font-family="monospace" font-weight="700">GYEONGGI · CAPITAL LOGISTICS CORRIDOR</text>'
-        ];
 
-        var placed = [];
-        var totalFiltered = filteredRows.length;
+        var overallNext = routeMapOverallNext(filteredRows);
+        if (!filteredRows.some(function (rw) { return rw.center === routeMapSelectedCenter; })) {
+            routeMapSelectedCenter = overallNext ? overallNext.row.center
+                : (filteredRows[0] ? filteredRows[0].center : "");
+        }
+
+        var origin = routeMapProject(ROUTE_MAP_ORIGIN.lat, ROUTE_MAP_ORIGIN.lon);
         var nodes = filteredRows.map(function (rw, idx) {
-            var base = getWarehouseGeoCoord(rw.center, idx);
-            var x = base.x, y = Math.max(46, base.y);
-            if (totalFiltered > 8) {
-                var cols = 4;
-                var cIdx = idx % cols;
-                var rIdx = Math.floor(idx / cols);
-                x = 58 + cIdx * 96;
-                y = 54 + rIdx * 42;
-            }
-            for (var attempt = 0; attempt < 10; attempt++) {
-                var clash = placed.some(function (prev) { return Math.abs(x - prev.x) < 78 && Math.abs(y - prev.y) < 30; });
-                if (!clash) break;
-                y += 30;
-                if (y > 206) { y = 48 + ((attempt * 17) % 72); x = x > 210 ? Math.max(46, x - 64) : Math.min(362, x + 64); }
-            }
-            placed.push({ x: x, y: y });
-            return { row: rw, x: x, y: y };
+            var geo = getWarehouseGeoCoord(rw.center, idx);
+            return { row: rw, x: geo.x, y: geo.y, geo: geo };
         });
+
+        /* Label anti-tumpuk: coba delapan arah, pilih yang paling sedikit
+           menabrak label lain, titik simpul, dan tepi peta. */
+        var placedLabels = [{ x: origin.x - 52, y: origin.y + 12, w: 104, h: 22 }];
+        var labelOrder = nodes.slice().sort(function (a, b) {
+            function rank(nd) {
+                if (nd.row.center === routeMapSelectedCenter) return 0;
+                if (nd.row.pend > 0) return 1;
+                return 2;
+            }
+            return rank(a) - rank(b);
+        });
+        labelOrder.forEach(function (nd) {
+            var text = formatMapNodeLabel(nd.row.center) + " · " + (nd.row.done + nd.row.pend) + "R";
+            var w = Math.max(66, Math.min(118, text.length * 7.1 + 18));
+            var h = 21;
+            var candidates = [
+                { x: nd.x - w / 2, y: nd.y - h - 10 }, { x: nd.x - w / 2, y: nd.y + 10 },
+                { x: nd.x + 10, y: nd.y - h / 2 }, { x: nd.x - w - 10, y: nd.y - h / 2 },
+                { x: nd.x + 8, y: nd.y - h - 8 }, { x: nd.x - w - 8, y: nd.y - h - 8 },
+                { x: nd.x + 8, y: nd.y + 8 }, { x: nd.x - w - 8, y: nd.y + 8 },
+                { x: nd.x - w / 2, y: nd.y - h - 34 }, { x: nd.x - w / 2, y: nd.y + 34 },
+                { x: nd.x + 18, y: nd.y - h - 18 }, { x: nd.x - w - 18, y: nd.y + 18 }
+            ];
+            var best = null;
+            candidates.forEach(function (c, ci) {
+                var box = {
+                    x: Math.max(4, Math.min(456 - w, c.x)),
+                    y: Math.max(4, Math.min(336 - h, c.y)), w: w, h: h
+                };
+                var score = ci * 2;
+                placedLabels.forEach(function (p) {
+                    var overlapX = Math.max(0, Math.min(box.x + box.w, p.x + p.w) - Math.max(box.x, p.x));
+                    var overlapY = Math.max(0, Math.min(box.y + box.h, p.y + p.h) - Math.max(box.y, p.y));
+                    score += overlapX * overlapY * 6;
+                });
+                nodes.forEach(function (other) {
+                    if (other === nd) return;
+                    if (other.x > box.x - 5 && other.x < box.x + box.w + 5 &&
+                        other.y > box.y - 5 && other.y < box.y + box.h + 5) score += 180;
+                });
+                if (!best || score < best.score) best = { box: box, score: score };
+            });
+            nd.label = best.box;
+            nd.labelText = text;
+            placedLabels.push(best.box);
+        });
+
+        function landPath() {
+            var pts = [[126.38,37.72],[126.72,37.78],[127.02,37.68],[127.38,37.58],[127.68,37.38],
+                       [127.76,36.95],[127.62,36.48],[127.40,36.16],[126.92,36.18],[126.58,36.48],
+                       [126.34,36.88],[126.42,37.30]];
+            return pts.map(function (pt, i) {
+                var p = routeMapProject(pt[1], pt[0]);
+                return (i === 0 ? "M" : "L") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+            }).join(" ") + " Z";
+        }
+        var grid = [];
+        [126.5, 126.75, 127.0, 127.25, 127.5].forEach(function (lon) {
+            var p = routeMapProject(37, lon);
+            grid.push('<line x1="' + p.x + '" y1="0" x2="' + p.x + '" y2="340"/><text x="' + (p.x + 3) + '" y="334" fill="#64748b" font-size="8" font-family="monospace">' + lon.toFixed(2) + '°E</text>');
+        });
+        [36.5, 37.0, 37.5].forEach(function (lat) {
+            var p = routeMapProject(lat, 127);
+            grid.push('<line x1="0" y1="' + p.y + '" x2="460" y2="' + p.y + '"/><text x="5" y="' + (p.y - 4) + '" fill="#64748b" font-size="8" font-family="monospace">' + lat.toFixed(1) + '°N</text>');
+        });
+        var refs = [["서울",37.567,126.978],["인천",37.456,126.705],["대전",36.350,127.385],["청주",36.642,127.489]].map(function (r) {
+            var p = routeMapProject(r[1], r[2]);
+            return '<g opacity="0.55"><circle cx="' + p.x + '" cy="' + p.y + '" r="2.2" fill="#94a3b8"/><text x="' + (p.x + 5) + '" y="' + (p.y + 3) + '" fill="#94a3b8" font-size="8.5" font-weight="700">' + r[0] + '</text></g>';
+        }).join("");
+
+        var svgParts = [
+            '<defs><linearGradient id="route-map-sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2138"/><stop offset="1" stop-color="#050d1d"/></linearGradient></defs>',
+            '<rect x="0" y="0" width="460" height="340" fill="url(#route-map-sea)"/>',
+            '<g id="route-map-world">',
+            '<path d="' + landPath() + '" fill="#102a42" stroke="#2b587d" stroke-width="1.4"/>',
+            '<g stroke="#1e3a56" stroke-width="0.8" stroke-dasharray="3 5">' + grid.join("") + '</g>',
+            refs
+        ];
 
         nodes.forEach(function (nd) {
             var hasPend = nd.row.pend > 0;
-            var strokeCol = hasPend ? "#f59e0b" : "#10b981";
-            var cx = (originX + nd.x) / 2, cy = Math.max(30, Math.min(originY, nd.y) - 16);
-            svgParts.push('<path d="M ' + originX + ' ' + originY + ' Q ' + cx + ' ' + cy + ' ' + nd.x + ' ' + nd.y + '" fill="none" stroke="' + strokeCol + '" stroke-width="' + (hasPend ? "2.1" : "1.5") + '"' + (hasPend ? ' stroke-dasharray="5 3"' : '') + '/>');
+            var selected = nd.row.center === routeMapSelectedCenter;
+            var cx = (origin.x + nd.x) / 2;
+            var cy = Math.min(origin.y, nd.y) - Math.max(18, Math.abs(origin.x - nd.x) * 0.13);
+            nd.ctrl = { x: cx, y: cy };
+            svgParts.push('<path class="route-map-route' + (hasPend ? " is-pending" : "") + (selected ? " is-selected" : "") +
+                '" d="M ' + origin.x + ' ' + origin.y + ' Q ' + cx + ' ' + cy + ' ' + nd.x + ' ' + nd.y +
+                '" stroke="' + (selected ? "#38bdf8" : (hasPend ? "#f59e0b" : "#10b981")) +
+                '" stroke-width="' + (selected ? "3.4" : (hasPend ? "2.4" : "1.8")) + '" opacity="' + (selected ? "1" : "0.82") + '"/>');
         });
 
+        /* Penanda truk berikutnya: posisi pada kurva diturunkan dari
+           selisih jadwal, diberi pulse, bukan GPS. */
+        if (overallNext) {
+            var nextNode = nodes.filter(function (nd) { return nd.row.center === overallNext.row.center; })[0];
+            if (nextNode) {
+                var mins = parseClockMinutes(overallNext.item.schedTime);
+                var now = new Date();
+                var diff = mins === null ? 90 : mins - (now.getHours() * 60 + now.getMinutes());
+                var t = diff > 120 ? 0.10 : (diff > 0 ? 0.10 + (1 - diff / 120) * 0.42 : Math.min(0.88, 0.55 + (-diff) / 240));
+                var mt = 1 - t;
+                var px = mt * mt * origin.x + 2 * mt * t * nextNode.ctrl.x + t * t * nextNode.x;
+                var py = mt * mt * origin.y + 2 * mt * t * nextNode.ctrl.y + t * t * nextNode.y;
+                var dx = 2 * mt * (nextNode.ctrl.x - origin.x) + 2 * t * (nextNode.x - nextNode.ctrl.x);
+                var dy = 2 * mt * (nextNode.ctrl.y - origin.y) + 2 * t * (nextNode.y - nextNode.ctrl.y);
+                var angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                svgParts.push(
+                    '<g class="route-map-next-marker" aria-label="Penanda estimasi truk berikutnya">' +
+                    '<circle cx="' + px + '" cy="' + py + '" r="10" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.8">' +
+                        '<animate attributeName="r" values="8;15;8" dur="2.2s" repeatCount="indefinite"/>' +
+                        '<animate attributeName="opacity" values="0.85;0.15;0.85" dur="2.2s" repeatCount="indefinite"/></circle>' +
+                    '<g transform="translate(' + px + ' ' + py + ') rotate(' + angle.toFixed(1) + ')">' +
+                        '<rect x="-10" y="-6" width="13" height="11" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>' +
+                        '<path d="M3 -3h4l3 4v4H3z" fill="#38bdf8" stroke="#075985" stroke-width="1.2"/>' +
+                        '<circle cx="-5" cy="7" r="2.4" fill="#0f172a" stroke="#e0f2fe"/><circle cx="6" cy="7" r="2.4" fill="#0f172a" stroke="#e0f2fe"/>' +
+                    '</g></g>'
+                );
+            }
+        }
+
         svgParts.push(
-            '<circle cx="' + originX + '" cy="' + originY + '" r="7.5" fill="#0ea5e9" stroke="#ffffff" stroke-width="2"/>',
-            '<rect x="' + (originX - 44) + '" y="' + (originY + 10) + '" width="88" height="20" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>',
-            '<text x="' + originX + '" y="' + (originY + 23) + '" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="800">음성3공장 (출발)</text>'
+            '<g class="route-map-origin"><circle cx="' + origin.x + '" cy="' + origin.y + '" r="8" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.2"/>' +
+            '<rect x="' + (origin.x - 52) + '" y="' + (origin.y + 12) + '" width="104" height="22" rx="7" fill="#082f49" stroke="#38bdf8"/>' +
+            '<text x="' + origin.x + '" y="' + (origin.y + 27) + '" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="800">음성3공장 (출발)</text></g>'
         );
 
         nodes.forEach(function (nd) {
             var rw = nd.row;
-            var tot = rw.done + rw.pend;
             var hasPend = rw.pend > 0;
+            var selected = rw.center === routeMapSelectedCenter;
             var fillCol = hasPend ? "#f59e0b" : "#10b981";
-            var badgeBg = hasPend ? "#451a03" : "#064e3b";
-            var badgeStroke = hasPend ? "#fbbf24" : "#34d399";
-            var pillText = formatMapNodeLabel(rw.center) + " · " + tot + "R";
-            var labelW = Math.max(64, Math.min(104, pillText.length * 6.8 + 18));
-            var lx = Math.max(6, Math.min(414 - labelW, nd.x - labelW / 2));
-            var ly = nd.y - 24 < 22 ? nd.y + 9 : nd.y - 24;
-
+            var badgeBg = selected ? "#075985" : (hasPend ? "#451a03" : "#064e3b");
+            var badgeStroke = selected ? "#7dd3fc" : (hasPend ? "#fbbf24" : "#34d399");
+            var lx = nd.label.x, ly = nd.label.y, labelW = nd.label.w;
             svgParts.push(
-                '<g style="cursor:pointer;" onclick="WMS.filterDispatchByCenter(\'' + esc(rw.center) + '\')">',
-                    '<circle cx="' + nd.x + '" cy="' + nd.y + '" r="5.5" fill="' + fillCol + '" stroke="#ffffff" stroke-width="1.5"/>',
-                    '<rect x="' + lx + '" y="' + ly + '" width="' + labelW + '" height="17" rx="5" fill="' + badgeBg + '" stroke="' + badgeStroke + '" stroke-width="0.9"/>',
-                    '<text x="' + (lx + labelW / 2) + '" y="' + (ly + 11.5) + '" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="700">' + esc(pillText) + '</text>',
+                '<g class="route-map-node" data-map-center="' + esc(rw.center) + '" tabindex="0" role="button" aria-label="Detail tujuan ' + esc(rw.center) + '">' +
+                    '<line x1="' + nd.x + '" y1="' + nd.y + '" x2="' + (lx + labelW / 2) + '" y2="' + (ly + 10.5) + '" stroke="' + badgeStroke + '" stroke-width="0.8" opacity="0.55"/>' +
+                    '<circle class="route-map-hit" cx="' + nd.x + '" cy="' + nd.y + '" r="19"/>' +
+                    '<circle class="route-map-dot" cx="' + nd.x + '" cy="' + nd.y + '" r="' + (selected ? "8" : "6.5") + '" fill="' + fillCol + '" stroke="#ffffff" stroke-width="2"/>' +
+                    '<rect x="' + lx + '" y="' + ly + '" width="' + labelW + '" height="21" rx="7" fill="' + badgeBg + '" stroke="' + badgeStroke + '" stroke-width="' + (selected ? "1.8" : "1") + '"/>' +
+                    '<text x="' + (lx + labelW / 2) + '" y="' + (ly + 14.5) + '" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">' + esc(nd.labelText) + '</text>' +
                 '</g>'
             );
         });
-
+        if (!nodes.length) {
+            svgParts.push('<text x="230" y="170" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="800">Belum ada rute pada filter ini</text>');
+        }
+        svgParts.push('</g>');
         setHTML("coupang-route-svg", svgParts.join(""));
+        initRouteMapGestures();
+        clampRouteMapView();
+        applyRouteMapTransform();
+
+        document.querySelectorAll("#coupang-route-svg .route-map-node").forEach(function (node) {
+            node.addEventListener("click", function () { selectRouteMapCenter(node.dataset.mapCenter); });
+            node.addEventListener("keydown", function (ev) {
+                if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    routeMapSuppressClickUntil = 0;
+                    selectRouteMapCenter(node.dataset.mapCenter);
+                }
+            });
+        });
+
+        var selectedRow = filteredRows.filter(function (rw) { return rw.center === routeMapSelectedCenter; })[0] || null;
+        renderRouteMapDetail(selectedRow, Boolean(overallNext && selectedRow && overallNext.row.center === selectedRow.center));
+
         setHTML("map-node-pills", filteredRows.map(function (rw) {
-            var tot = rw.done + rw.pend;
             var hasPend = rw.pend > 0;
-            return '<button type="button" onclick="WMS.filterDispatchByCenter(\'' + esc(rw.center) + '\')" class="map-chip-btn border font-bold ' +
-                (hasPend ? "bg-amber-400/18 border-amber-300/40 text-amber-200" : "bg-emerald-400/18 border-emerald-300/40 text-emerald-200") + '">' +
+            var selected = rw.center === routeMapSelectedCenter;
+            return '<button type="button" data-map-pill="' + esc(rw.center) + '" aria-pressed="' + selected + '" class="map-chip-btn border font-bold ' +
+                (selected ? "bg-sky-400 text-slate-950 border-sky-200" :
+                    (hasPend ? "bg-amber-400/18 border-amber-300/40 text-amber-200" : "bg-emerald-400/18 border-emerald-300/40 text-emerald-200")) + '">' +
                 '<span class="inline-flex items-center gap-1.5 min-w-0"><span class="w-1.5 h-1.5 rounded-full shrink-0 ' + (hasPend ? "bg-amber-400" : "bg-emerald-400") + '"></span><span>' + esc(rw.center) + '</span></span>' +
-                '<span class="font-mono text-[10px] opacity-90 shrink-0">(' + tot + 'R · ' + (tot * PALLETS_PER_RIT) + ' P)</span>' +
+                '<span class="font-mono text-[10px] opacity-90 shrink-0">(' + (rw.done + rw.pend) + 'R · ' + rw.totalP + ' P)</span>' +
             '</button>';
         }).join(""));
+        document.querySelectorAll("[data-map-pill]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                routeMapSuppressClickUntil = 0;
+                selectRouteMapCenter(btn.dataset.mapPill);
+            });
+        });
     }
 
     function renderCentersTab() {
@@ -1902,11 +2319,15 @@
         var map = {};
         function ensure(c) {
             var k = c || "Lainnya";
-            if (!map[k]) map[k] = { center: k, done: 0, pend: 0 };
+            if (!map[k]) map[k] = { center: k, done: 0, pend: 0, doneP: 0, pendP: 0, totalP: 0, pendingItems: [] };
             return map[k];
         }
-        dObj.completed.forEach(function (c) { ensure(c.center).done += 1; });
-        dObj.pending.forEach(function (p) { ensure(p.center).pend += 1; });
+        dObj.completed.forEach(function (c) {
+            var r = ensure(c.center); r.done += 1; r.doneP += getTotalItemPallets(c); r.totalP += getTotalItemPallets(c);
+        });
+        dObj.pending.forEach(function (p) {
+            var r = ensure(p.center); r.pend += 1; r.pendP += getTotalItemPallets(p); r.totalP += getTotalItemPallets(p); r.pendingItems.push(p);
+        });
 
         var rows = Object.keys(map).map(function (k) { return map[k]; });
         var totRit = 0, doneRit = 0, pendRit = 0;
@@ -2106,15 +2527,15 @@
     function renderPhotoPreview(parsed) {
         var warns = [];
         var photoFixed = sanitizePhotoNumbers(parsed);
-        if (photoFixed) warns.push("⚠ Ada angka desimal/negatif dari pembacaan foto, sudah dibulatkan dan dibatasi minimal 0. Periksa kembali angkanya.");
+        if (photoFixed) warns.push("Peringatan: Ada angka desimal/negatif dari pembacaan foto, sudah dibulatkan dan dibatasi minimal 0. Periksa kembali angkanya.");
         var sumRooms = function (m) { return ROOM_IDS.reduce(function (a, r) { return a + (Number(m && m[r]) || 0); }, 0); };
         var outSum = sumRooms(parsed.outbound), inSum = sumRooms(parsed.inbound);
         var outTot = Number(parsed.outboundTotal) || 0, inTot = Number(parsed.inboundTotal) || 0;
         var prodTot = (Number(parsed.nightProd && parsed.nightProd.blue) || 0) + (Number(parsed.nightProd && parsed.nightProd.white) || 0) +
                       (Number(parsed.dayProd && parsed.dayProd.blue) || 0) + (Number(parsed.dayProd && parsed.dayProd.white) || 0);
-        if (!outTot && outSum > 0) warns.push("⚠ 합계 출고 terbaca 0 padahal 출고 per kamar " + outSum + "P. Total mungkin gagal terbaca, periksa foto.");
-        if (!inTot && inSum > 0) warns.push("⚠ 합계 입고 terbaca 0 padahal 입고 per kamar " + inSum + "P. Total mungkin gagal terbaca, periksa foto.");
-        if (!outTot && !inTot && !outSum && !inSum) warns.push("⚠ Semua 합계 dan per kamar terbaca 0. Foto mungkin gagal dibaca, periksa kembali.");
+        if (!outTot && outSum > 0) warns.push("Peringatan: 합계 출고 terbaca 0 padahal 출고 per kamar " + outSum + "P. Total mungkin gagal terbaca, periksa foto.");
+        if (!inTot && inSum > 0) warns.push("Peringatan: 합계 입고 terbaca 0 padahal 입고 per kamar " + inSum + "P. Total mungkin gagal terbaca, periksa foto.");
+        if (!outTot && !inTot && !outSum && !inSum) warns.push("Peringatan: Semua 합계 dan per kamar terbaca 0. Foto mungkin gagal dibaca, periksa kembali.");
         if (outTot && outSum !== outTot) warns.push("출고 per kamar " + outSum + "P ≠ 합계 " + outTot + "P");
         if (inTot && inSum !== inTot) warns.push("입고 per kamar " + inSum + "P ≠ 합계 " + inTot + "P");
         if (inTot && prodTot && inTot !== prodTot) warns.push("입고 " + inTot + "P ≠ produksi 야간+주간 " + prodTot + "P");
@@ -2123,10 +2544,10 @@
         if (dateValid) {
             var limit = new Date(); limit.setDate(limit.getDate() + 1);
             photoFuture = parsed.date > getLocalTodayISO(limit);
-            if (photoFuture) warns.push("⛔ Tanggal terbaca " + parsed.date + " lebih dari 1 hari di masa depan. Impor diblokir; periksa tanggal laporan.");
+            if (photoFuture) warns.push("Diblokir: Tanggal terbaca " + parsed.date + " lebih dari 1 hari di masa depan. Impor diblokir; periksa tanggal laporan.");
         }
         var notes = [];
-        if (!dateValid) warns.push("⛔ Tanggal terbaca tidak valid (" + (parsed.date || "kosong") + "). Impor diblokir; foto ulang laporan agar tanggal terbaca benar.");
+        if (!dateValid) warns.push("Diblokir: Tanggal terbaca tidak valid (" + (parsed.date || "kosong") + "). Impor diblokir; foto ulang laporan agar tanggal terbaca benar.");
         var existing = (dateValid && state.days[parsed.date] && state.days[parsed.date].photoReport) || null;
         if (existing) {
             var diffOutRooms = ROOM_IDS.filter(function (r) {
@@ -2141,7 +2562,7 @@
                 if (diffInRooms.length) diffParts.push("입고 kamar " + diffInRooms.map(function (r) { return "K" + r; }).join(","));
                 if (diffOutRooms.length) diffParts.push("출고 kamar " + diffOutRooms.map(function (r) { return "K" + r; }).join(","));
                 if (existing.inboundTotal !== inTot) diffParts.push("total 입고 " + (Number(existing.inboundTotal) || 0) + "P → " + inTot + "P");
-                warns.push("⚠ Tanggal ini sudah punya impor foto sebelumnya dengan angka berbeda (" + diffParts.join("; ") + "). Periksa versi mana yang benar.");
+                warns.push("Peringatan: Tanggal ini sudah punya impor foto sebelumnya dengan angka berbeda (" + diffParts.join("; ") + "). Periksa versi mana yang benar.");
             } else if (!hasStoredInbound) {
                 notes.push("Impor sebelumnya dari versi lama belum menyimpan 입고 per kamar, jadi distribusi kamar tidak bisa dibandingkan otomatis. Cek 입고 per kamar manual sebelum menerapkan.");
             }
@@ -2155,8 +2576,8 @@
             "<div>" + esc(roomLine("출고 keluar", parsed.outbound)) + " = <b>" + outSum + "P</b></div>" +
             "<div>야간 생산 청 " + (Number(parsed.nightProd && parsed.nightProd.blue) || 0) + "P · 백 " + (Number(parsed.nightProd && parsed.nightProd.white) || 0) + "P</div>" +
             "<div>주간 생산 청 " + (Number(parsed.dayProd && parsed.dayProd.blue) || 0) + "P · 백 " + (Number(parsed.dayProd && parsed.dayProd.white) || 0) + "P</div>" +
-            (warns.length ? "<div class='text-red-700 font-bold mt-1'>" + warns.map(esc).join("<br>") + "</div>"
-                          : "<div class='text-emerald-700 font-bold mt-1'>✓ Total konsisten.</div>") +
+            (warns.length ? "<div class='text-red-700 font-bold mt-1'>" + warns.map(function (w) { return (w.indexOf("Diblokir:") === 0 ? SVG_BLOCK : SVG_ALERT) + " " + esc(w); }).join("<br>") + "</div>"
+                          : "<div class='text-emerald-700 font-bold mt-1'>" + SVG_CHECK + " Total konsisten.</div>") +
             (notes.length ? "<div class='text-amber-700 font-bold mt-1'>" + notes.map(esc).join("<br>") + "</div>" : "") +
             "<div class='text-slate-600 mt-1'>Diterapkan: 입고 per kamar + produksi ke tanggal tersebut. 출고 disimpan sebagai catatan pembanding, tidak mengurangi stok dua kali.</div>");
         var btn = el("btn-photo-apply");
@@ -2386,6 +2807,9 @@
         },
         clearPendingCenterFilter: function () { pendingCenterFilter = ""; renderDispatchLists(); },
         setMapFilter: function (mode) { mapRouteFilter = mode || "all"; renderCentersTab(); },
+        zoomRouteMap: function (factor) { zoomRouteMapAt(Number(factor) || 1); },
+        resetRouteMap: function () { routeMapView = { scale: 1, tx: 0, ty: 0 }; applyRouteMapTransform(); },
+        selectRouteMapCenter: function (centerName) { routeMapSuppressClickUntil = 0; selectRouteMapCenter(centerName); },
         filterDispatchByCenter: function (centerName) {
             pendingCenterFilter = centerName || ""; pendingSortBy = "time"; pendingSortDir = "asc";
             switchTab("dispatch"); renderDispatchLists();
@@ -2580,7 +3004,7 @@
             var file = inputEl.files && inputEl.files[0];
             if (!file) return;
             if (!state.aiDriveConfig.geminiApiKey) {
-                setHTML("photo-preview-box", "⚠ Gemini API Key belum diisi. Isi kolom key di atas lalu ketuk Simpan Key.");
+                setHTML("photo-preview-box", SVG_ALERT + " Gemini API Key belum diisi. Isi kolom key di atas lalu ketuk Simpan Key.");
                 return;
             }
             setHTML("photo-preview-box", "Membaca foto dengan Gemini…");
@@ -2610,7 +3034,7 @@
                     photoPreview = parsed;
                     renderPhotoPreview(parsed);
                 }).catch(function () {
-                    setHTML("photo-preview-box", "⚠ Gagal membaca foto. Periksa API key, koneksi, dan kejelasan foto, lalu coba lagi.");
+                    setHTML("photo-preview-box", SVG_ALERT + " Gagal membaca foto. Periksa API key, koneksi, dan kejelasan foto, lalu coba lagi.");
                 });
             };
             reader.readAsDataURL(file);
@@ -3935,6 +4359,7 @@
         }
     };
 
+    window.__coldWmsPublishWidget = publishWidgetData;
     setInterval(publishWidgetData, 60000);
     window.addEventListener("scroll", updateFloatTop, { passive: true });
     updateFloatTop();

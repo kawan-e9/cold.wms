@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private String pendingFileName;
     private String pendingMime;
     private byte[] pendingBytes;
+    private String pendingOpenTab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,7 +77,14 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
+        if (getIntent() != null) pendingOpenTab = getIntent().getStringExtra("openTab");
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                applyPendingOpenTab();
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl());
@@ -140,6 +148,25 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl("file:///android_asset/index.html");
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null) pendingOpenTab = intent.getStringExtra("openTab");
+        applyPendingOpenTab();
+    }
+
+    /** Ketuk widget membuka aplikasi langsung ke tab Dispatch. */
+    private void applyPendingOpenTab() {
+        if (webView == null || pendingOpenTab == null) return;
+        String tab = pendingOpenTab.replaceAll("[^a-z]", "");
+        pendingOpenTab = null;
+        if (!tab.isEmpty()) {
+            webView.evaluateJavascript(
+                    "window.WMS && WMS.switchTab && WMS.switchTab('" + tab + "')", null);
         }
     }
 

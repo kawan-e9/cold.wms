@@ -489,3 +489,52 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   Ketuk widget membuka aplikasi. Belum ada data: widget hanya
   menampilkan petunjuk membuka aplikasi, tanpa angka palsu. Semua
   varian bisa diubah ukurannya horizontal/vertikal.
+
+### v4.6: widget strip kecil + adegan cuaca forklift-truk
+
+- Enam varian App Widget: strip memanjang 4x1, mini 2x1, ringkas
+  2x2, lebar 4x2, besar 4x3, stok/progres 4x2. Ukuran awal dan
+  minResize varian kecil benar-benar kecil (strip minHeight 40dp,
+  mini 110x40dp); varian lama diperkecil minWidth/minResize-nya.
+- Background semua varian adegan bitmap native
+  (`ColdWmsWidgetScene`): langit mengikuti cuaca dan jam aktual
+  Eumseong (cerah, berawan, hujan, salju, kabut, petir, fajar, senja,
+  malam; matahari/bulan mengikuti terbit/terbenam), tanah dock, dan
+  forklift memuat palet ke truk. Posisi forklift mengikuti progres
+  rit hari ini: 0/10 jauh, 5/10 tengah, 10/10 berdekatan dengan
+  palet masuk bak + penanda 상차 완료 / Selesai. RemoteViews tidak
+  bisa animasi kanvas terus-menerus: bitmap digambar ulang saat data/
+  cuaca berubah, tombol refresh diketuk, dan tik hemat 15 menit
+  tidak eksak; gerakan kecil antar pembaruan dari parameter frame
+  (awan, hujan/salju, garpu, roda, beacon). Bukan animasi 60fps.
+- Cuaca widget: payload aplikasi (`sky.js` Open-Meteo) diteruskan
+  lewat `weather` di JSON `updateWidgetData`; native juga mengambil
+  Open-Meteo sendiri secara hemat bila basi >10 menit. Label jujur
+  live/cache + jam ambil, atau "belum terambil".
+- Interaksi: ketuk widget/adegan membuka aplikasi ke Dispatch,
+  tombol refresh vector drawable menggambar ulang adegan + cuaca.
+  Ikon selalu SVG/vektor, tanpa emoticon/emoji (aturan Wahyu);
+  `tools/cek.py` memindai web + Java + res dan menolak emoji ikon.
+- Isi utama tetap sisa truk dan estimasi jam truk datang, jurusan
+  berikutnya, progres rit; nomor HP supir tidak ditampilkan.
+  Versi sinkron v4.6/versionCode 37, cache `cold-wms-v4.6-1`.
+
+### v4.6: peta rute Jurusan interaktif
+
+- Tab Jurusan memakai SVG vektor offline dengan proyeksi lon/lat
+  equirectangular wilayah ibu kota-Chungcheong, tanpa tile luar.
+  Origin 음성3공장 di sekitar Daeso, Eumseong (36,9685, 127,5417);
+  simpul tujuan memakai titik wilayah/center perkiraan dari kamus
+  koordinat di `app.js`, bukan alamat gerbang gudang persis.
+  Tujuan tak dikenal diberi titik deterministik koridor tengah dan
+  detailnya menyebut perkiraan wilayah; KakaoMap tetap rujukan
+  pencarian/rute jalan sebenarnya.
+- Interaksi: geser mendatar menggeser peta, cubit dan tombol
+  +/-/reset zoom, ketuk dua kali zoom, roda Ctrl zoom. Geser tegak
+  satu jari diteruskan ke gulir halaman. Filter Semua Tujuan,
+  Coupang, dan Masih Antrean tetap bekerja; label ditempatkan
+  anti-tumpuk dengan garis penunjuk.
+- Ketuk simpul/pil membuka panel detail rit, palet aktual, status
+  antre/selesai, estimasi jam truk berikutnya dari `schedTime`,
+  tombol Filter di Dispatch, dan tombol KakaoMap. Penanda truk pada
+  kurva rute adalah estimasi jadwal, bukan GPS truk sebenarnya.

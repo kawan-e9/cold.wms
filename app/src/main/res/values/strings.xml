@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cold WMS</string>
-    <string name="widget_name">Cold WMS — Stok &amp; Progres</string>
-    <string name="widget_description">Sisa Fisik, sisa truk, dan progres rit hari ini</string>
-    <string name="widget_compact_name">Cold WMS — Sisa Truk</string>
-    <string name="widget_compact_description">Ringkas: sisa truk/rit dan estimasi truk berikutnya</string>
-    <string name="widget_wide_name">Cold WMS — Truk Berikutnya</string>
-    <string name="widget_wide_description">Lebar: sisa truk, jurusan, plat/supir, estimasi jam datang</string>
-    <string name="widget_list_name">Cold WMS — Antrean Truk</string>
-    <string name="widget_list_description">Besar: daftar antrean truk berikutnya dan estimasi jam datang</string>
+    <string name="widget_strip_name">Cold WMS — Strip Sisa Truk 4×1</string>
+    <string name="widget_strip_description">Strip memanjang 4×1: sisa truk, estimasi jam datang, progres rit, adegan forklift-truk cuaca</string>
+    <string name="widget_mini_name">Cold WMS — Mini Sisa Truk 2×1</string>
+    <string name="widget_mini_description">Mini 2×1: sisa truk, estimasi jam datang, progres rit</string>
+    <string name="widget_compact_name">Cold WMS — Sisa Truk 2×2</string>
+    <string name="widget_compact_description">Ringkas 2×2: sisa truk/rit, jurusan dan estimasi truk berikutnya, adegan forklift cuaca</string>
+    <string name="widget_wide_name">Cold WMS — Truk Berikutnya 4×2</string>
+    <string name="widget_wide_description">Lebar 4×2: sisa truk, jurusan, plat/supir, estimasi jam datang, adegan forklift cuaca</string>
+    <string name="widget_list_name">Cold WMS — Antrean Truk 4×3</string>
+    <string name="widget_list_description">Besar 4×3: daftar antrean truk berikutnya dan estimasi jam datang</string>
+    <string name="widget_name">Cold WMS — Stok &amp; Progres 4×2</string>
+    <string name="widget_description">Sisa Fisik, sisa truk, progres rit hari ini, adegan forklift cuaca</string>
 </resources>

@@ -325,6 +325,69 @@
             min-width: 0; max-width: 100%; font-size: 10.5px; line-height: 1.25; padding: 7px 9px; word-break: keep-all;
             display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; border-radius: 12px;
         }
+
+        /* Peta rute interaktif v4.6: SVG vektor offline, pan/zoom sentuh.
+           touch-action none hanya di wadah peta; JS meneruskan geser
+           tegak satu jari ke gulir halaman agar halaman tidak terkunci. */
+        .route-map-wrap {
+            position: relative; height: 340px; overflow: hidden; border-radius: 16px;
+            background: #071426; border: 1px solid rgba(255,255,255,.16);
+            touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+        }
+        .route-map-wrap:active { cursor: grabbing; }
+        .route-map-svg { width: 100%; height: 100%; display: block; }
+        .route-map-controls {
+            position: absolute; top: 10px; right: 10px; z-index: 3;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .route-map-btn {
+            width: 44px; height: 44px; border-radius: 13px; border: 1px solid rgba(255,255,255,.28);
+            background: rgba(8, 25, 47, .88); color: #e0f2fe; display: grid; place-items: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,.28); cursor: pointer;
+        }
+        .route-map-btn svg { width: 21px; height: 21px; }
+        .route-map-btn:focus-visible, .route-map-node:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        .route-map-north {
+            position: absolute; left: 10px; top: 10px; z-index: 3; width: 38px; height: 46px;
+            border-radius: 12px; background: rgba(8,25,47,.78); color: #bae6fd;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; pointer-events: none;
+        }
+        .route-map-north svg { width: 19px; height: 19px; }
+        .route-map-scale {
+            position: absolute; left: 12px; bottom: 10px; z-index: 3; color: #cbd5e1;
+            font-size: 10px; font-weight: 700; pointer-events: none; text-shadow: 0 1px 3px #000;
+        }
+        .route-map-scale span {
+            display: block; width: 28px; height: 5px; border-left: 2px solid #e2e8f0;
+            border-right: 2px solid #e2e8f0; border-bottom: 2px solid #e2e8f0; margin-bottom: 2px;
+        }
+        .route-map-zoom-label {
+            position: absolute; right: 12px; bottom: 10px; z-index: 3; padding: 3px 8px;
+            border-radius: 999px; background: rgba(8,25,47,.82); color: #bae6fd;
+            font: 700 10px ui-monospace, monospace; pointer-events: none;
+        }
+        .route-map-route { fill: none; stroke-linecap: round; }
+        .route-map-route.is-pending { stroke-dasharray: 7 6; animation: route-map-dash 1.4s linear infinite; }
+        .route-map-route.is-selected { filter: drop-shadow(0 0 4px rgba(56,189,248,.85)); }
+        @keyframes route-map-dash { to { stroke-dashoffset: -13; } }
+        .route-map-node { cursor: pointer; }
+        .route-map-node .route-map-hit { fill: transparent; }
+        .route-map-node:hover .route-map-dot, .route-map-node:focus .route-map-dot { stroke-width: 3; }
+        .route-map-detail {
+            margin-top: 10px; border: 1px solid rgba(125,211,252,.28); border-radius: 16px;
+            background: rgba(8, 25, 47, .72); padding: 12px; color: #e2e8f0;
+        }
+        .route-map-detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .route-map-detail-actions button {
+            min-height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22);
+            font-size: 12px; font-weight: 800; display: inline-flex; align-items: center;
+            justify-content: center; gap: 6px; cursor: pointer; padding: 8px;
+        }
+        .route-map-detail-actions svg { width: 16px; height: 16px; flex: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .route-map-route.is-pending { animation: none; }
+        }
     
         input[type="date"].lg-pill-btn {
             border-radius: 9999px !important;

@@ -595,7 +595,7 @@
                     <span id="map-route-badge" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35 whitespace-nowrap shrink-0">0 Rute Aktif</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mb-2.5">
-                    Visualisasi distribusi dari <strong class="text-sky-200">음성3공장 (Eumseong-gun)</strong> ke seluruh tujuan dispatch hari ini. Ketuk simpul gudang untuk memfilter truk di tab Dispatch.
+                    Peta vektor offline dari <strong class="text-sky-200">음성3공장 (Eumseong-gun)</strong> ke tujuan dispatch hari ini. Geser mendatar untuk menggeser peta, cubit atau tombol untuk zoom, ketuk simpul untuk detail. Geser tegak tetap menggulir halaman.
                 </p>
 
                 <div id="map-filter-bar" class="map-seg-bar">
@@ -604,14 +604,24 @@
                     <button type="button" data-mfilter="pending" onclick="WMS.setMapFilter('pending')" class="map-fbtn text-slate-200">Masih Antrean</button>
                 </div>
 
-                <div class="rounded-2xl bg-slate-950/85 border border-white/15 p-2 overflow-hidden">
-                    <svg id="coupang-route-svg" viewBox="0 0 420 245" class="w-full h-auto block"></svg>
+                <div id="route-map-wrap" class="route-map-wrap" aria-label="Peta interaktif rute gudang">
+                    <svg id="coupang-route-svg" viewBox="0 0 460 340" class="route-map-svg" role="application" aria-label="Peta rute dari Eumseong ke center tujuan. Gunakan tombol zoom atau cubit untuk memperbesar."></svg>
+                    <div class="route-map-controls" aria-label="Kontrol peta">
+                        <button type="button" class="route-map-btn" onclick="WMS.zoomRouteMap(1.25)" aria-label="Perbesar peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <button type="button" class="route-map-btn" onclick="WMS.zoomRouteMap(0.8)" aria-label="Perkecil peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                        <button type="button" class="route-map-btn" onclick="WMS.resetRouteMap()" aria-label="Atur ulang peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+                    </div>
+                    <div class="route-map-north" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l4 14-4-3-4 3z"/><path d="M12 3v11"/></svg><span>U</span></div>
+                    <div class="route-map-scale" aria-hidden="true"><span id="route-map-scale-bar"></span><small>10 km</small></div>
+                    <div id="route-map-zoom-label" class="route-map-zoom-label">100%</div>
                 </div>
+                <div id="map-node-detail" class="route-map-detail" aria-live="polite"></div>
 
                 <div class="flex items-center justify-between text-[10px] text-slate-300 mt-2 px-1">
                     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Antrean Aktif</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Selesai Kirim</span>
                     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Origin: 음성3공장</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-300 ring-2 ring-sky-300/40"></span>Estimasi jadwal, bukan GPS truk</span>
                 </div>
                 <div id="map-node-pills" class="flex flex-wrap gap-1.5 mt-2.5"></div>
             </div>
@@ -804,6 +814,7 @@
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-[13.5px] font-extrabold text-slate-900">Kamus Alamat &amp; Link KakaoMap</span>
                     <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-white/70 text-amber-900 whitespace-nowrap shrink-0">Origin: 음성3공장</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-300 ring-2 ring-sky-300/40"></span>Estimasi jadwal, bukan GPS truk</span>
                 </div>
                 <p class="text-[11px] text-slate-600 mb-2">
                     Petakan singkatan jurusan KakaoTalk (misal <strong>용인5</strong>, <strong>인천15센터</strong>) ke nama resmi gudang Coupang atau tempel link KakaoMap langsung.

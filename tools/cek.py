@@ -20,12 +20,22 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.5
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.6
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
- 10. App Widget native terdaftar: receiver + provider info + layout
-     RemoteViews + jembatan AndroidBridge.updateWidgetData ke
-     SharedPreferences, dan build script mengompilasi semua Java.
+ 10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
+     sebagai ikon/dekorasi di web maupun widget; adegan widget gambar
+     vektor/bitmap native, tombol refresh vector drawable.
+ 11. Peta rute Jurusan interaktif: SVG vektor offline proyeksi lon/lat,
+     pan/zoom cubit+tombol, filter, detail simpul, penanda estimasi
+     jadwal (bukan GPS), gestur tegak tetap menggulir halaman.
+ 12. App Widget native v4.6 terdaftar: 6 varian (strip 4x1, mini 2x1,
+     ringkas 2x2, lebar 4x2, besar 4x3, stok 4x2) dengan ukuran awal/
+     minResize kecil, receiver + provider info + layout RemoteViews
+     beradegan bitmap cuaca + forklift-truk mengikuti progres rit,
+     tombol refresh, jembatan AndroidBridge.updateWidgetData ke
+     SharedPreferences, payload cuaca, dan build script mengompilasi
+     semua Java.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -187,7 +197,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     build_name = satu(r'--version-name "([^"]+)"', build, "build-apk.sh --version-name")
     build_code = satu(r"--version-code (\d+)", build, "build-apk.sh --version-code")
     final = satu(r'FINAL="\$OUT_DIR/Cold-WMS-v([^"]+)\.apk"', build, "nama APK hasil build-apk.sh")
-    cache = satu(r"CACHE_NAME = 'cold-wms-v([^']+)-0'", sw, "cache sw.js")
+    cache = satu(r"CACHE_NAME = 'cold-wms-v([0-9.]+)-[0-9]+'", sw, "cache sw.js")
     nama_versi = {"APP_VERSION": app_v, "AndroidManifest": man_name,
                   "build-apk.sh": build_name, "nama APK": final, "cache sw.js": cache}
     if len({v for v in nama_versi.values() if v}) > 1:
@@ -233,9 +243,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.5 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.5 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.5: harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.6 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.6 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.6: harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -263,9 +273,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.5 hilang: {nama}")
+            masalah.append(f"App Widget v4.6 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
+        ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
+        ("Mini", "widget_mini_name", "cold_wms_widget_mini_info", "widget_cold_wms_mini"),
         ("Compact", "widget_compact_name", "cold_wms_widget_compact_info", "widget_cold_wms_compact"),
         ("Wide", "widget_wide_name", "cold_wms_widget_wide_info", "widget_cold_wms_wide"),
         ("List", "widget_list_name", "cold_wms_widget_list_info", "widget_cold_wms_list"),
@@ -294,11 +306,108 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("native payload JSON", "saveJsonAndUpdate" in widget_store and "KEY_NEXT_ETA" in widget_store and "KEY_QUEUE_JSON" in widget_store),
         ("native update semua varian", all(x in widget_store for x in ("ColdWmsWidgetCompactProvider.class", "ColdWmsWidgetWideProvider.class", "ColdWmsWidgetListProvider.class"))),
         ("layout daftar 4 baris", all(x in baca("app/src/main/res/layout/widget_cold_wms_list.xml") for x in ("widget_row_1", "widget_row_4"))),
+        ("JS payload cuaca widget", "weather: weatherPayload" in app and "ColdWmsWeather" in app and "sunriseMin" in app),
+        ("sky terbitkan ulang widget", "__coldWmsPublishWidget" in sky and "__coldWmsPublishWidget" in app),
+        ("native simpan cuaca", "KEY_WX_CODE" in widget_store and "maybeFetchWeather" in widget_store and "api.open-meteo.com" in widget_store),
+        ("native update semua 6 varian", all(x in widget_store for x in ("ColdWmsWidgetStripProvider.class", "ColdWmsWidgetMiniProvider.class"))),
     ]
     for nama, ok in payload_wajib:
         if not ok:
             masalah.append(f"Payload App Widget hilang: {nama}")
-    catatan.append("App Widget native diperiksa: 4 varian, receiver, provider info, layout, payload sisa truk/estimasi.")
+    # Adegan bitmap v4.6: langit cuaca + forklift-truk progres rit.
+    scene = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetScene.java")
+    strip_info = baca("app/src/main/res/xml/cold_wms_widget_strip_info.xml")
+    mini_info = baca("app/src/main/res/xml/cold_wms_widget_mini_info.xml")
+    strip_layout = baca("app/src/main/res/layout/widget_cold_wms_strip.xml")
+    adegan_wajib = [
+        ("strip 4x1 target cell", 'android:targetCellWidth="4"' in strip_info and 'android:targetCellHeight="1"' in strip_info),
+        ("strip minHeight kecil 40dp", 'android:minHeight="40dp"' in strip_info and 'android:minResizeHeight="40dp"' in strip_info),
+        ("mini 2x1 target cell", 'android:targetCellWidth="2"' in mini_info and 'android:targetCellHeight="1"' in mini_info),
+        ("mini min kecil", 'android:minWidth="110dp"' in mini_info and 'android:minHeight="40dp"' in mini_info),
+        ("strip layout sisa/estimasi/progres/adegan", all(x in strip_layout for x in (
+            "@+id/widget_remaining", "@+id/widget_next_eta", "@+id/widget_progress_text",
+            "@+id/widget_scene", "@+id/widget_refresh"))),
+        ("semua layout beradegan + refresh", all(
+            "@+id/widget_scene" in baca(f"app/src/main/res/layout/{n}.xml")
+            and "@+id/widget_refresh" in baca(f"app/src/main/res/layout/{n}.xml")
+            for n in ("widget_cold_wms_strip", "widget_cold_wms_mini", "widget_cold_wms_compact",
+                      "widget_cold_wms_wide", "widget_cold_wms_list", "widget_cold_wms"))),
+        ("scene posisi forklift progres", "forkliftXFraction" in scene and "progressFraction" in scene),
+        ("scene selesai 상차 완료", "isDone" in scene and "상차 완료" in scene),
+        ("scene cuaca mode/fase/palet", all(x in scene for x in ("modeOf", "phaseOf", "paletteFor", "conditionLabel"))),
+        ("scene hujan salju kabut petir", all(x in scene for x in ('"rain"', '"snow"', '"fog"', '"thunder"'))),
+        ("scene bitmap RemoteViews", "setImageViewBitmap" in widget_provider and "ColdWmsWidgetScene.render" in widget_provider),
+        ("provider refresh + label cuaca jujur", "ACTION_REFRESH" in widget_provider and "weatherLabel" in widget_provider
+            and "cache " in widget_provider and "live " in widget_provider),
+        ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
+        ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
+        ("versi 4.6 code 37", app_v == "4.6" and man_code == "37"),
+    ]
+    for nama, ok in adegan_wajib:
+        if not ok:
+            masalah.append(f"Adegan App Widget v4.6 hilang: {nama}")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, adegan cuaca forklift-truk, refresh, payload sisa truk/estimasi/cuaca.")
+    # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
+    peta_wajib = [
+        ("index wadah + kontrol peta", all(x in idx for x in (
+            'id="route-map-wrap"', 'id="coupang-route-svg"', 'id="map-node-detail"',
+            "WMS.zoomRouteMap", "WMS.resetRouteMap"))),
+        ("index filter peta", all(x in idx for x in (
+            'data-mfilter="all"', 'data-mfilter="coupang"', 'data-mfilter="pending"'))),
+        ("app proyeksi lon/lat + origin", all(x in app for x in (
+            "function routeMapProject", "ROUTE_MAP_ORIGIN", "36.9685", "127.5417"))),
+        ("app pan zoom cubit", all(x in app for x in (
+            "function initRouteMapGestures", "pointerdown", "pointermove", "pinch",
+            "function zoomRouteMapAt", "route-map-world"))),
+        ("gestur tegak scroll halaman", "page-scroll" in app and "window.scrollBy" in app),
+        ("app detail simpul + KakaoMap", all(x in app for x in (
+            "function renderRouteMapDetail", "Filter di Dispatch", "openKakaoMapWithCopy",
+            "bukan GPS truk"))),
+        ("app penanda estimasi truk", "route-map-next-marker" in app and "widgetEtaLabel(next" in app),
+        ("app label anti-tumpuk", "placedLabels" in app and "candidates" in app),
+        ("style peta sentuh + kontrol 44px", all(x in style for x in (
+            ".route-map-wrap", "touch-action: none", ".route-map-btn", "width: 44px", "height: 44px"))),
+        ("tanpa tile luar peta", "tile.openstreetmap" not in app and "maps.googleapis" not in app),
+    ]
+    for nama, ok in peta_wajib:
+        if not ok:
+            masalah.append(f"Peta rute interaktif hilang: {nama}")
+    catatan.append("Peta rute interaktif diperiksa: SVG offline lon/lat, pan/zoom, filter, detail, estimasi bukan GPS.")
+
+def cek_tanpa_emoji(idx, app, sky):
+    """Aturan Wahyu: ikon pakai SVG/vektor, jangan emoticon/emoji.
+    Pindai web + Java + res widget; huruf Korea dan tanda baca biasa
+    (·, ±, —) bukan emoji dan tetap boleh."""
+    pola = re.compile(
+        "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF"
+        "\u21BB\u2713\u2714\uFE0F]")
+    sumber = [("index.html", idx), ("app.js", app), ("sky.js", sky),
+              ("style.css", baca("style.css"))]
+    for folder in ("app/src/main/java", "app/src/main/res"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.suffix in (".java", ".xml"):
+                sumber.append((str(path.relative_to(ROOT)),
+                               path.read_text(encoding="utf-8", errors="ignore")))
+    for nama, teks in sumber:
+        for i, baris in enumerate(teks.splitlines(), 1):
+            cocok = pola.findall(baris)
+            if cocok:
+                masalah.append(
+                    f"Emoji/emotikon sebagai ikon di {nama}:{i}: "
+                    f"{''.join(cocok)} — ganti ikon SVG/vektor")
+    # Tombol refresh widget harus ImageView vector drawable.
+    for nama in ("widget_cold_wms_strip", "widget_cold_wms_mini",
+                 "widget_cold_wms_compact", "widget_cold_wms_wide",
+                 "widget_cold_wms_list", "widget_cold_wms"):
+        layout = baca(f"app/src/main/res/layout/{nama}.xml")
+        if "@drawable/ic_widget_refresh" not in layout or "<ImageView" not in layout:
+            masalah.append(f"Tombol refresh {nama} bukan ImageView vector drawable")
+    if not (ROOT / "app/src/main/res/drawable/ic_widget_refresh.xml").is_file():
+        masalah.append("Vector drawable ic_widget_refresh.xml hilang")
+    if "SVG_ALERT" not in app or "SVG_BLOCK" not in app:
+        masalah.append("Ikon SVG peringatan/blokir hilang di app.js")
+    catatan.append("Ikon SVG/vektor diperiksa: tanpa emoticon/emoji di web dan widget.")
+
 
 def main():
     idx = baca("index.html")
@@ -313,6 +422,7 @@ def main():
     cek_id(idx, app, sky)
     cek_aset_sw(sw)
     cek_versi_dan_penanda(idx, app, sky, sw)
+    cek_tanpa_emoji(idx, app, sky)
 
     print(f"=== Gerbang pra-push Cold WMS ({ROOT}) ===")
     for c in catatan:

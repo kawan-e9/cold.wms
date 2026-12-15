@@ -12,37 +12,130 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Basis semua varian App Widget Cold WMS. Varian terdaftar terpisah:
- *  ringkas sisa truk, lebar truk berikutnya + estimasi, besar daftar
- *  antrean, dan stok/progres. Ketuk widget membuka aplikasi. Tanpa
- *  data tersimpan hanya petunjuk membuka aplikasi, tanpa angka palsu. */
+import java.util.Calendar;
+import java.util.TimeZone;
+
+/** Basis semua varian App Widget Cold WMS v4.6. Varian terdaftar
+ *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
+ *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
+ *  Background full adegan bitmap native: langit cuaca Eumseong +
+ *  forklift memuat palet ke truk, posisi forklift mengikuti progres
+ *  rit (0/10 jauh, 5/10 tengah, 10/10 berdekatan + 상차 완료).
+ *  Ketuk widget/adegan membuka aplikasi ke Dispatch; tombol refresh
+ *  menggambar ulang adegan + mengambil cuaca bila basi. Tanpa data
+ *  tersimpan hanya petunjuk membuka aplikasi, tanpa angka palsu. */
 public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
             manager.updateAppWidget(id, buildViews(context, getClass()));
         }
+        ColdWmsWidgetStore.maybeFetchWeather(context, false);
+        ColdWmsWidgetStore.scheduleTick(context);
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (intent != null && ColdWmsWidgetStore.ACTION_REFRESH.equals(intent.getAction())) {
+            // Refresh/tik: majukan frame adegan (awan, hujan, garpu,
+            // beacon bergerak antar pembaruan), ambil cuaca bila basi,
+            // gambar ulang semua varian.
+            SharedPreferences prefs = context.getSharedPreferences(
+                    ColdWmsWidgetStore.PREFS, Context.MODE_PRIVATE);
+            prefs.edit().putLong(ColdWmsWidgetStore.KEY_FRAME,
+                    prefs.getLong(ColdWmsWidgetStore.KEY_FRAME, 0L) + 1L).apply();
+            ColdWmsWidgetStore.updateAll(context);
+            ColdWmsWidgetStore.maybeFetchWeather(context, true);
+        }
+    }
+
+    static int kindFor(Class<?> providerClass) {
+        if (providerClass == ColdWmsWidgetStripProvider.class) return ColdWmsWidgetScene.KIND_STRIP;
+        if (providerClass == ColdWmsWidgetMiniProvider.class) return ColdWmsWidgetScene.KIND_MINI;
+        if (providerClass == ColdWmsWidgetCompactProvider.class) return ColdWmsWidgetScene.KIND_COMPACT;
+        if (providerClass == ColdWmsWidgetWideProvider.class) return ColdWmsWidgetScene.KIND_WIDE;
+        if (providerClass == ColdWmsWidgetListProvider.class) return ColdWmsWidgetScene.KIND_LIST;
+        return ColdWmsWidgetScene.KIND_STOCK;
     }
 
     static int layoutFor(Class<?> providerClass) {
+        if (providerClass == ColdWmsWidgetStripProvider.class) return R.layout.widget_cold_wms_strip;
+        if (providerClass == ColdWmsWidgetMiniProvider.class) return R.layout.widget_cold_wms_mini;
         if (providerClass == ColdWmsWidgetCompactProvider.class) return R.layout.widget_cold_wms_compact;
         if (providerClass == ColdWmsWidgetWideProvider.class) return R.layout.widget_cold_wms_wide;
         if (providerClass == ColdWmsWidgetListProvider.class) return R.layout.widget_cold_wms_list;
         return R.layout.widget_cold_wms;
     }
 
+    private static int[] sceneSize(int kind) {
+        switch (kind) {
+            case ColdWmsWidgetScene.KIND_STRIP: return new int[]{880, 220};
+            case ColdWmsWidgetScene.KIND_MINI: return new int[]{440, 220};
+            case ColdWmsWidgetScene.KIND_COMPACT: return new int[]{460, 460};
+            case ColdWmsWidgetScene.KIND_LIST: return new int[]{800, 600};
+            default: return new int[]{800, 440};
+        }
+    }
+
     static RemoteViews buildViews(Context context, Class<?> providerClass) {
+        int kind = kindFor(providerClass);
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutFor(providerClass));
         SharedPreferences prefs = context.getSharedPreferences(
                 ColdWmsWidgetStore.PREFS, Context.MODE_PRIVATE);
         boolean hasData = prefs.getBoolean(ColdWmsWidgetStore.KEY_HAS_DATA, false);
+        int selesai = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_SELESAI, 0);
+        int total = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_TOTAL, 0);
+        boolean done = hasData && ColdWmsWidgetScene.isDone(selesai, total);
 
+        // Adegan cuaca + forklift-truk sebagai background full.
+        try {
+            ColdWmsWidgetScene.Data d = new ColdWmsWidgetScene.Data();
+            d.hasData = hasData;
+            d.ritSelesai = selesai;
+            d.ritTotal = total;
+            d.kind = kind;
+            d.weatherCode = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CODE, -1);
+            d.isDay = prefs.getInt(ColdWmsWidgetStore.KEY_WX_IS_DAY, -1);
+            d.cloudCover = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CLOUD, 0);
+            d.precip = prefs.getFloat(ColdWmsWidgetStore.KEY_WX_PRECIP, 0f);
+            d.wind = prefs.getFloat(ColdWmsWidgetStore.KEY_WX_WIND, 0f);
+            d.sunriseMin = prefs.getInt(ColdWmsWidgetStore.KEY_WX_SUNRISE, 456);
+            d.sunsetMin = prefs.getInt(ColdWmsWidgetStore.KEY_WX_SUNSET, 1038);
+            Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
+            d.nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            // Frame dari menit berjalan + ketukan refresh: gerakan kecil
+            // antar pembaruan tanpa animasi terus-menerus.
+            d.frame = System.currentTimeMillis() / 60000L
+                    + prefs.getLong(ColdWmsWidgetStore.KEY_FRAME, 0L);
+            int[] size = sceneSize(kind);
+            views.setImageViewBitmap(R.id.widget_scene,
+                    ColdWmsWidgetScene.render(size[0], size[1], d));
+        } catch (Exception ignored) {}
+
+        // Ketuk widget/adegan membuka aplikasi ke Dispatch.
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        open.putExtra("openTab", "dispatch");
         PendingIntent pending = PendingIntent.getActivity(
                 context, providerClass.hashCode(), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_root, pending);
+        try { views.setOnClickPendingIntent(R.id.widget_scene, pending); }
+        catch (Exception ignored) {}
+
+        // Tombol refresh: gambar ulang adegan + cuaca bila basi.
+        Intent refresh = new Intent(context, providerClass);
+        refresh.setAction(ColdWmsWidgetStore.ACTION_REFRESH);
+        PendingIntent refreshPending = PendingIntent.getBroadcast(
+                context, providerClass.hashCode() + 77, refresh,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        try { views.setOnClickPendingIntent(R.id.widget_refresh, refreshPending); }
+        catch (Exception ignored) {}
+
+        setText(views, R.id.widget_weather, weatherLabel(prefs));
+        setVisibility(views, R.id.widget_done, done ? View.VISIBLE : View.GONE);
+        if (done) setText(views, R.id.widget_done, "상차 완료 · Selesai " + selesai + "/" + total);
 
         if (!hasData) {
             setVisibility(views, R.id.widget_data, View.GONE);
@@ -53,8 +146,6 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
 
         int sisa = prefs.getInt(ColdWmsWidgetStore.KEY_SISA_FISIK, 0);
         int antrean = prefs.getInt(ColdWmsWidgetStore.KEY_ANTREAN, 0);
-        int selesai = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_SELESAI, 0);
-        int total = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_TOTAL, 0);
         String tanggal = prefs.getString(ColdWmsWidgetStore.KEY_TANGGAL, "");
         String diperbarui = prefs.getString(ColdWmsWidgetStore.KEY_DIPERBARUI, "");
         String nextCenter = prefs.getString(ColdWmsWidgetStore.KEY_NEXT_CENTER, "");
@@ -79,7 +170,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
 
         if (emptyQueue) {
             setText(views, R.id.widget_next_center, "Tidak ada truk menunggu");
-            setText(views, R.id.widget_next_eta, "Antrean hari ini selesai");
+            setText(views, R.id.widget_next_eta, done
+                    ? "상차 완료 · antrean selesai" : "Antrean hari ini selesai");
             setText(views, R.id.widget_next_detail, "Rit " + selesai + "/" + total + " selesai");
         } else {
             setText(views, R.id.widget_next_center,
@@ -99,7 +191,6 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
             setText(views, R.id.widget_next_detail, detail);
         }
 
-        // Daftar antrean besar: maksimal 4 baris tetap RemoteViews.
         int[] rowIds = new int[]{R.id.widget_row_1, R.id.widget_row_2,
                 R.id.widget_row_3, R.id.widget_row_4};
         JSONArray queue = null;
@@ -137,6 +228,21 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         setText(views, R.id.widget_updated,
                 stamp.isEmpty() ? "Diperbarui dari aplikasi" : "Diperbarui " + stamp);
         return views;
+    }
+
+    /** Label cuaca jujur: live/cache + jam ambil, atau belum terambil. */
+    static String weatherLabel(SharedPreferences prefs) {
+        int code = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CODE, -1);
+        long at = prefs.getLong(ColdWmsWidgetStore.KEY_WX_AT, 0L);
+        if (code < 0 || at <= 0) return "Cuaca Eumseong · belum terambil · ketuk tombol refresh";
+        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
+        cal.setTimeInMillis(at);
+        String hhmm = String.format("%02d:%02d",
+                cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE));
+        boolean live = prefs.getBoolean(ColdWmsWidgetStore.KEY_WX_LIVE, false)
+                && System.currentTimeMillis() - at < 15 * 60 * 1000L;
+        return "Eumseong · " + ColdWmsWidgetScene.conditionLabel(code)
+                + (live ? " · live " : " · cache ") + hhmm;
     }
 
     private static void setText(RemoteViews views, int id, String text) {
