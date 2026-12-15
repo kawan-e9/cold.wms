@@ -18,6 +18,10 @@ Pemeriksaan:
      id hasil generate dengan awalan itu).
   6. Semua aset yang didaftarkan sw.js benar-benar ada di repo.
   7. Tidak ada id statis ganda di index.html.
+  8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
+     versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
+  9. Salinan assets APK identik berkas root; penanda v4.3 (cuaca
+     fetch ulang, anti-overscroll, Home/Atas) tidak hilang.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -160,6 +164,59 @@ def cek_aset_sw(sw):
     catatan.append(f"Aset sw.js: {len(aset)} terdaftar, semua diperiksa keberadaannya.")
 
 
+
+def cek_versi_dan_penanda(idx, app, sky, sw):
+    """Versi rilis satu sumber kebenaran; drift = gagal (cacat v4.2:
+    manifest basi 14/2.3 menang atas build script 33/4.2)."""
+    def satu(pola, teks, nama):
+        m = re.search(pola, teks)
+        if not m:
+            masalah.append(f"Versi tidak ditemukan: {nama}")
+            return None
+        return m.group(1)
+    manifest = baca("app/src/main/AndroidManifest.xml")
+    build = baca("build-apk.sh")
+    style = baca("style.css")
+    app_v = satu(r'APP_VERSION = "([^"]+)"', app, "APP_VERSION app.js")
+    man_name = satu(r'android:versionName="([^"]+)"', manifest, "versionName AndroidManifest")
+    man_code = satu(r'android:versionCode="(\d+)"', manifest, "versionCode AndroidManifest")
+    build_name = satu(r'--version-name "([^"]+)"', build, "build-apk.sh --version-name")
+    build_code = satu(r"--version-code (\d+)", build, "build-apk.sh --version-code")
+    final = satu(r'FINAL="\$OUT_DIR/Cold-WMS-v([^"]+)\.apk"', build, "nama APK hasil build-apk.sh")
+    cache = satu(r"CACHE_NAME = 'cold-wms-v([^']+)-0'", sw, "cache sw.js")
+    nama_versi = {"APP_VERSION": app_v, "AndroidManifest": man_name,
+                  "build-apk.sh": build_name, "nama APK": final, "cache sw.js": cache}
+    if len({v for v in nama_versi.values() if v}) > 1:
+        masalah.append("Versi tidak sinkron: " +
+                       ", ".join(f"{k}={v}" for k, v in nama_versi.items()))
+    if man_code and build_code and man_code != build_code:
+        masalah.append(f"versionCode tidak sinkron: AndroidManifest={man_code} vs build-apk.sh={build_code}")
+    if app_v and man_code and man_code == build_code and len({v for v in nama_versi.values() if v}) == 1 and all(nama_versi.values()):
+        catatan.append(f"Versi sinkron: v{app_v} versionCode {man_code} di app/manifest/build/cache.")
+    # Salinan assets APK tidak boleh drift dari berkas root.
+    for nama in ("index.html", "style.css", "app.js", "sky.js", "sw.js"):
+        salinan = ROOT / "app/src/main/assets" / nama
+        if not salinan.is_file():
+            masalah.append(f"Salinan assets APK hilang: {nama}")
+        elif salinan.read_bytes() != (ROOT / nama).read_bytes():
+            masalah.append(f"Salinan assets APK drift dari root: {nama} (salin ulang sebelum push)")
+    # Penanda perbaikan v4.3 tidak boleh hilang diam-diam.
+    wajib = [
+        ("sky.js fetch ulang berkala", "setInterval(fetchWeather, REFRESH_MS)" in sky),
+        ("sky.js fetch saat online", 'addEventListener("online", fetchWeather)' in sky),
+        ("sky.js label cache jujur", "belum live" in sky),
+        ("style anti-overscroll", "overscroll-behavior: none" in style),
+        ("style langit lewat tepi bawah", "100lvh + 288px" in style),
+        ("index tombol Home", 'id="btn-float-home"' in idx),
+        ("index tombol Atas", 'id="btn-float-top"' in idx),
+        ("app handler Home", "goHomeFloat" in app),
+        ("app handler Atas", "scrollTopFloat" in app),
+    ]
+    for nama, ok in wajib:
+        if not ok:
+            masalah.append(f"Penanda v4.3 hilang: {nama}")
+    catatan.append("Penanda v4.3 diperiksa: cuaca live, anti-overscroll, Home/Atas.")
+
 def main():
     idx = baca("index.html")
     app = baca("app.js")
@@ -172,6 +229,7 @@ def main():
     cek_handler_wms(idx, app, sky)
     cek_id(idx, app, sky)
     cek_aset_sw(sw)
+    cek_versi_dan_penanda(idx, app, sky, sw)
 
     print(f"=== Gerbang pra-push Cold WMS ({ROOT}) ===")
     for c in catatan:

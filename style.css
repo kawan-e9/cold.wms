@@ -418,3 +418,37 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     }
 }
 
+
+/* --- v4.3: anti-putih overscroll + tombol melayang Home/Atas --- */
+html { background: #020a12; color-scheme: dark; overscroll-behavior: none; }
+body { background: #020a12 !important; overscroll-behavior: none; }
+#sky {
+    top: -96px; left: 0; right: 0; bottom: auto;
+    height: calc(100lvh + 288px);
+}
+.ios-shell { padding-bottom: calc(184px + env(safe-area-inset-bottom, 0px)); }
+#float-nav {
+    position: fixed; z-index: 10055;
+    right: max(12px, calc(50% - 228px));
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 8px;
+}
+#float-nav button {
+    width: 56px; height: 56px; min-width: 56px; min-height: 56px;
+    border-radius: 20px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: linear-gradient(160deg, rgba(15,23,42,.92), rgba(30,41,59,.88));
+    color: #f8fafc; font-size: 10px; font-weight: 800; line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.30), 0 14px 32px rgba(15,23,42,.42);
+    transition: opacity .22s ease, transform .22s ease;
+}
+#float-nav button svg { width: 22px; height: 22px; }
+#float-nav button.float-hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+@media (min-width: 768px) {
+    .ios-shell { padding-bottom: 128px; }
+    #float-nav { right: 24px; bottom: 96px; }
+}
+#sky::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 45%, rgba(2,10,18,.55) 72%, rgba(2,10,18,.82) 84%, rgba(2,10,18,.90) 100%);
+}

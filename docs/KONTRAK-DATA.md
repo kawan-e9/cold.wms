@@ -416,3 +416,24 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   Android langsung ke Play Store). Alur akhir shift: pindai kertas di
   CamScanner, kirim ke KakaoTalk dari sana, lalu hasil pindaiannya
   dipilih lewat **Foto Laporan** seperti semula.
+
+### v4.3: paket kecil hasil audit
+
+- **Versi APK diselaraskan**: APP_VERSION, `AndroidManifest`
+  versionCode 34/versionName 4.3, `build-apk.sh`, nama APK hasil, dan
+  cache `sw.js` (`cold-wms-v4.3-0`) satu versi. Cacat lama: manifest
+  basi 14/2.3 menang atas flag build script, sehingga APK v3.7–v4.2
+  terpasang sebagai 14/2.3. `tools/cek.py` kini gagal bila versi atau
+  salinan assets APK drift.
+- **Cuaca fetch ulang sungguhan** dari Open-Meteo sekitar tiap 10
+  menit, saat kembali terlihat bila basi, saat online kembali, dan
+  saat label cuaca di kaki halaman diketuk. Cache lama berlabel
+  "cache …, belum live". Background tetap samar, tanpa pohon/bukit/
+  karakter.
+- **Anti-putih overscroll** dan tombol melayang **Home**/**Atas**.
+  Home menutup modal/panel tanpa menghapus draft input, kembali ke
+  Dispatch hari ini, lalu gulir ke atas.
+- Data pengguna, rumus stok, Foto Laporan, tombol Buka CamScanner,
+  IndexedDB/undo/audit tidak berubah. Pemindai bawaan tetap dicabut.
+- **Pekerjaan berikutnya, belum dikerjakan**: melepas ketergantungan
+  Tailwind CDN agar layout offline pertama kali tidak bergantung CDN.

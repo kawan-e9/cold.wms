@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.2";
+    var APP_VERSION = "4.3";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -2085,6 +2085,25 @@
         }
     }
 
+    /* Tombol melayang Home + Atas (v4.3). Home hanya menutup modal/panel
+       dan berpindah tab/tanggal; isi input draft di modal tidak dihapus. */
+    function closeAllModalsFloat() {
+        document.querySelectorAll(".ios-modal-backdrop:not(.hidden)").forEach(function (m) {
+            if (m.id && window.WMS && window.WMS.closeModal) window.WMS.closeModal(m.id);
+            else m.classList.add("hidden");
+        });
+        document.querySelectorAll("details[open]").forEach(function (d) { d.removeAttribute("open"); });
+    }
+    function scrollTopFloat() {
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
+        catch (e) { window.scrollTo(0, 0); }
+    }
+    function updateFloatTop() {
+        var b = el("btn-float-top");
+        if (b) b.classList.toggle("float-hidden", (window.scrollY || document.documentElement.scrollTop || 0) < 650);
+    }
+
     window.WMS = {
         switchTab: switchTab,
         changeDate: changeDate,
@@ -2100,6 +2119,13 @@
                 toast("Kembali ke Dispatch · Hari Ini (" + TODAY_OPERATIONAL + ")");
             }
         },
+        goHomeFloat: function () {
+            closeAllModalsFloat();
+            if (state.date !== getOperationalToday()) changeDate(getOperationalToday());
+            switchTab("dispatch");
+            scrollTopFloat();
+        },
+        scrollTopFloat: scrollTopFloat,
         toast: toast,
         hideToast: function () { showEl("ios-toast", false); },
         renderAll: renderAll,
@@ -3841,6 +3867,8 @@
         }
     };
 
+    window.addEventListener("scroll", updateFloatTop, { passive: true });
+    updateFloatTop();
     setText("app-version", "Cold WMS v" + APP_VERSION);
     renderAll();
     initIndexedDb();
