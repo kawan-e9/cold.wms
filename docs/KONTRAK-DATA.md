@@ -618,3 +618,24 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   Home dipertahankan. `tools/cek.py` menolak teks cuaca widget
   kembali.
 - Versi sinkron v4.10/versionCode 41, cache `cold-wms-v4.10-0`.
+
+### v4.11: widget tidak blank putih
+
+- Bug screenshot Wahyu: beberapa widget terpasang sebagai kotak putih
+  kosong berikon lingkaran samar. Itu placeholder launcher vivo:
+  RemoteViews tidak pernah sampai. Akarnya keenam receiver widget
+  `android:exported="false"`, sehingga broadcast
+  `APPWIDGET_UPDATE` dari sistem/launcher tertahan; widget lama yang
+  sempat diperbarui dari dalam aplikasi tampil, widget baru berhenti
+  di placeholder putih. InitialLayout sendiri sudah gelap berteks.
+- Perbaikan: keenam receiver `android:exported="true"`, `onEnabled`
+  langsung menggambar isi saat widget pertama dipasang, update/resize
+  per widget dibungkus fallback, dan `buildViews` yang gagal render
+  mengembalikan layout fallback gelap Sailfish berteks "Ketuk untuk
+  membuka aplikasi dan memuat sisa truk" — tidak pernah blank putih.
+  Bila data belum ada, petunjuk gelap yang sudah ada tetap tampil.
+- Background Sailfish gelap simpel tanpa teks cuaca/suhu/lokasi/live,
+  isi sisa truk/estimasi/jurusan/progres/garis progres tipis, panel
+  peta rapi, ikon SVG, header ikut gulir, tanpa Home dipertahankan.
+  `tools/cek.py` menolak receiver exported=false dan fallback hilang.
+- Versi sinkron v4.11/versionCode 42, cache `cold-wms-v4.11-0`.

@@ -8,7 +8,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
-/** Background bitmap native App Widget Cold WMS v4.10.
+/** Background bitmap native App Widget Cold WMS v4.11.
  *
  *  Desain Sailfish sederhana: ambience cuaca gelap dan samar agar teks
  *  putih selalu kontras. Matahari/bulan, awan, hujan, salju, kabut, dan

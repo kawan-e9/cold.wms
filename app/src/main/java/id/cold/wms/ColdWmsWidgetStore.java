@@ -18,7 +18,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.10.
+/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.11.
  *  Isi utama: sisa truk/rit, truk berikutnya + estimasi jam datang dari
  *  jadwal antrean, daftar antrean, stok, progres rit, dan data cuaca
  *  untuk background ambience Sailfish visual saja (tanpa teks cuaca). Cuaca datang dari
@@ -138,8 +138,15 @@ public final class ColdWmsWidgetStore {
             ComponentName provider = new ComponentName(context, providerClass);
             int[] ids = manager.getAppWidgetIds(provider);
             for (int id : ids) {
-                manager.updateAppWidget(id, ColdWmsWidgetProvider.buildViews(
-                        context, providerClass, manager.getAppWidgetOptions(id)));
+                try {
+                    manager.updateAppWidget(id, ColdWmsWidgetProvider.buildViews(
+                            context, providerClass, manager.getAppWidgetOptions(id)));
+                } catch (Exception e) {
+                    try {
+                        manager.updateAppWidget(id,
+                                ColdWmsWidgetProvider.fallbackViews(context));
+                    } catch (Exception ignored) {}
+                }
             }
         }
         scheduleTick(context);
@@ -177,7 +184,7 @@ public final class ColdWmsWidgetStore {
                     conn = (HttpURLConnection) new URL(WX_URL).openConnection();
                     conn.setConnectTimeout(6000);
                     conn.setReadTimeout(8000);
-                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.10");
+                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.11");
                     if (conn.getResponseCode() != 200) return;
                     StringBuilder sb = new StringBuilder();
                     BufferedReader br = new BufferedReader(new InputStreamReader(

@@ -16,7 +16,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.10. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.11. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native ala Sailfish: ambience gelap dan samar
@@ -28,10 +28,24 @@ import java.util.TimeZone;
  *  tersimpan hanya petunjuk membuka aplikasi, tanpa angka palsu. */
 public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
+    public void onEnabled(Context context) {
+        // Widget pertama dipasang: langsung gambar isi. Receiver wajib
+        // exported=true agar broadcast APPWIDGET_UPDATE dari sistem/
+        // launcher vivo sampai; exported=false membuat widget baru
+        // berhenti di placeholder putih kosong (bug v4.10).
+        ColdWmsWidgetStore.updateAll(context);
+    }
+
+    @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id,
-                    buildViews(context, getClass(), manager.getAppWidgetOptions(id)));
+            try {
+                manager.updateAppWidget(id,
+                        buildViews(context, getClass(), manager.getAppWidgetOptions(id)));
+            } catch (Exception e) {
+                try { manager.updateAppWidget(id, fallbackViews(context)); }
+                catch (Exception ignored) {}
+            }
         }
         ColdWmsWidgetStore.maybeFetchWeather(context, false);
         ColdWmsWidgetStore.scheduleTick(context);
@@ -40,8 +54,13 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
                                           int appWidgetId, Bundle newOptions) {
-        manager.updateAppWidget(appWidgetId,
-                buildViews(context, getClass(), newOptions));
+        try {
+            manager.updateAppWidget(appWidgetId,
+                    buildViews(context, getClass(), newOptions));
+        } catch (Exception e) {
+            try { manager.updateAppWidget(appWidgetId, fallbackViews(context)); }
+            catch (Exception ignored) {}
+        }
     }
 
     @Override
@@ -120,7 +139,35 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return buildViews(context, providerClass, null);
     }
 
+    /** Fallback gelap terbaca bila layout/bitmap/data widget gagal:
+     *  tidak pernah mengembalikan blank putih ke launcher. */
+    static RemoteViews fallbackViews(Context context) {
+        RemoteViews views = new RemoteViews(context.getPackageName(),
+                R.layout.widget_cold_wms_fallback);
+        try {
+            Intent open = new Intent(context, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            open.putExtra("openTab", "dispatch");
+            PendingIntent pending = PendingIntent.getActivity(
+                    context, 4111, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            views.setOnClickPendingIntent(R.id.widget_fallback_root, pending);
+            views.setTextViewText(R.id.widget_fallback_title, "Cold WMS");
+            views.setTextViewText(R.id.widget_fallback_body,
+                    "Ketuk untuk membuka aplikasi dan memuat sisa truk.");
+        } catch (Exception ignored) {}
+        return views;
+    }
+
     static RemoteViews buildViews(Context context, Class<?> providerClass, Bundle options) {
+        try {
+            return buildViewsInternal(context, providerClass, options);
+        } catch (Exception e) {
+            return fallbackViews(context);
+        }
+    }
+
+    private static RemoteViews buildViewsInternal(Context context, Class<?> providerClass, Bundle options) {
         int kind = kindFor(providerClass);
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutFor(providerClass));
         SharedPreferences prefs = context.getSharedPreferences(

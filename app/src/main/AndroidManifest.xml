@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.cold.wms"
-    android:versionCode="41"
-    android:versionName="4.10">
+    android:versionCode="42"
+    android:versionName="4.11">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -43,7 +43,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetStripProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_strip_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -56,7 +56,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetMiniProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_mini_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -69,7 +69,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetCompactProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_compact_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -82,7 +82,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetWideProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_wide_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -95,7 +95,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetListProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_list_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -108,7 +108,7 @@
 
         <receiver
             android:name=".ColdWmsWidgetProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

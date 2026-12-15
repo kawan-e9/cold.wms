@@ -20,7 +20,7 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.10
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.11
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
@@ -39,8 +39,11 @@ Pemeriksaan:
      (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
  13. Tipografi Jurusan v4.9: panel detail tidak patah per suku kata,
      legenda grid, pil tujuan tidak tertutup tombol Atas/dock.
- 14. Widget v4.10 simpel: tanpa teks cuaca/suhu/lokasi/live/cache di
+ 14. Widget v4.11 simpel: tanpa teks cuaca/suhu/lokasi/live/cache di
      semua varian dan pratinjau; cuaca hanya ambience Sailfish visual.
+ 15. Widget tidak blank putih: receiver exported=true agar broadcast
+     launcher sampai, onEnabled menggambar isi, fallback gelap bila
+     render gagal, initialLayout semua varian gelap berteks.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -248,9 +251,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.10 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.10 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.8 (dipertahankan di v4.10): harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.11 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.11 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.8 (dipertahankan di v4.11): harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -278,7 +281,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.8-v4.10 hilang: {nama}")
+            masalah.append(f"App Widget v4.8-v4.11 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -350,11 +353,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.10 code 41", app_v == "4.10" and man_code == "41"),
+        ("versi 4.11 code 42", app_v == "4.11" and man_code == "42"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8-v4.10 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8-v4.11 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -406,6 +409,21 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and ("@+id/widget_next_center" in baca(f"app/src/main/res/layout/{n}.xml")
                  or "@+id/widget_row_1" in baca(f"app/src/main/res/layout/{n}.xml"))
             for n in semua_layout)),
+        ("receiver widget exported true semua", manifest.count('android:exported="true"') >= 7
+            and 'android:exported="false"' not in manifest),
+        ("provider onEnabled + fallback gelap", "onEnabled" in widget_provider
+            and "fallbackViews" in widget_provider
+            and "widget_cold_wms_fallback" in widget_provider
+            and "buildViewsInternal" in widget_provider),
+        ("fallback layout gelap berteks", all(x in baca(
+            "app/src/main/res/layout/widget_cold_wms_fallback.xml") for x in (
+            "@drawable/widget_background", "@drawable/widget_preview_scene",
+            "widget_fallback_root", "Ketuk untuk membuka aplikasi"))),
+        ("initialLayout semua varian gelap", all(
+            "@drawable/widget_background" in baca(f"app/src/main/res/layout/{n}.xml")
+            and "@drawable/widget_preview_scene" in baca(f"app/src/main/res/layout/{n}.xml")
+            for n in semua_layout)),
+        ("store update fallback per widget", "fallbackViews(context)" in widget_store),
         ("teks widget satu baris ellipsize", all(
             baca(f"app/src/main/res/layout/{n}.xml").count('android:maxLines="1"') >= 3
             and 'android:ellipsize="end"' in baca(f"app/src/main/res/layout/{n}.xml")
