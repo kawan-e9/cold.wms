@@ -14,12 +14,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Basis semua varian App Widget Cold WMS v4.16. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.17. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
- *  Background bitmap native glass OriginOS kaca buram murni statis:
- *  gradasi translusen lembut, frost, sheen halus, highlight tepi,
- *  sudut membulat, tanpa adegan latar dinamis dan tanpa gambar
+ *  Background bitmap native tekstur kartu aplikasi dalam: putih
+ *  kebiruan datar, border slate lembut, sudut membulat, tanpa
+ *  efek cahaya, tanpa adegan latar dinamis dan tanpa gambar
  *  kendaraan, dengan garis progres tipis mengikuti rit (0/10 kosong,
  *  5/10 separuh, 10/10 penuh + 상차 완료 · Selesai). Ketuk widget
  *  membuka aplikasi ke Dispatch; tombol refresh menggambar ulang
@@ -136,8 +136,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return buildViews(context, providerClass, null);
     }
 
-    /** Fallback gelap terbaca bila layout/bitmap/data widget gagal:
-     *  tidak pernah mengembalikan blank putih ke launcher. */
+    /** Fallback kartu terang terbaca bila layout/bitmap/data
+     *  widget gagal: tidak pernah blank kosong ke launcher. */
     static RemoteViews fallbackViews(Context context) {
         RemoteViews views = new RemoteViews(context.getPackageName(),
                 R.layout.widget_cold_wms_fallback);
@@ -174,7 +174,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         int total = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_TOTAL, 0);
         boolean done = hasData && ColdWmsWidgetScene.isDone(selesai, total);
 
-        // Glass OriginOS kaca buram statis + garis progres sebagai background full.
+        // Kartu aplikasi dalam + garis progres sebagai background full.
         try {
             ColdWmsWidgetScene.Data d = new ColdWmsWidgetScene.Data();
             d.hasData = hasData;
@@ -198,7 +198,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_scene, pending); }
         catch (Exception ignored) {}
 
-        // Tombol refresh kaca: gambar ulang data tersimpan.
+        // Tombol refresh pil putih: gambar ulang data tersimpan.
         Intent refresh = new Intent(context, providerClass);
         refresh.setAction(ColdWmsWidgetStore.ACTION_REFRESH);
         PendingIntent refreshPending = PendingIntent.getBroadcast(

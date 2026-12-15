@@ -754,3 +754,30 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
 - `tools/cek.py` menolak adegan latar dinamis kembali di renderer,
   provider/store, payload, drawable, strings, dan layout.
 - Versi sinkron v4.16/versionCode 47, cache `cold-wms-v4.16-0`.
+
+### v4.17: widget tekstur aplikasi dalam
+
+- Wahyu tidak suka tampilan efek cahaya glass pada widget, terlihat
+  aneh, dan meminta tekstur widget disamakan seperti aplikasi
+  dalamnya. Efek cahaya dibuang: sheen diagonal, specular,
+  highlight tepi mencolok, dan frost glass OriginOS tidak ada lagi
+  di renderer, drawable, layout, preview, fallback, dan deskripsi.
+- Semua enam varian memakai palet kartu aplikasi Cold WMS sendiri
+  (`.lg-card-tint`): permukaan putih ke biru sangat muda yang datar
+  bersih, border slate lembut `#D9E5EF`, sudut membulat 24dp, teks
+  slate gelap `#0F172A`, teks sekunder `#475569`/`#5A6B80`, aksen
+  biru aplikasi `#0284C7`/`#0369A1`, estimasi/selesai emerald
+  `#047857`, tombol refresh pil putih `.lg-pill-btn` berikon biru.
+  Bayangan teks juga dibuang; garis progres tipis aksen biru
+  (emerald saat selesai) di atas rel slate muda, tanpa glow.
+- Isi 2×2 tetap besar utuh tanpa ellipsis/Diperbarui: sisa truk,
+  jurusan, estimasi ringkas, rit, garis progres tipis. Semua
+  varian tetap bisa ditambahkan dengan preview/deskripsi tekstur
+  kartu aplikasi, layout hanya view RemoteViews sah tanpa
+  `<Space>`, bitmap dibatasi 140.000 piksel, import KakaoTalk
+  terang, panel peta, ikon SVG, data/rumus dipertahankan.
+- `tools/cek.py` menolak efek cahaya dan adegan latar dinamis
+  kembali di renderer, provider/store, payload, drawable, layout,
+  preview, fallback, dan deskripsi, serta mewajibkan palet kartu
+  terang dan teks slate/aksen aplikasi.
+- Versi sinkron v4.17/versionCode 48, cache `cold-wms-v4.17-0`.

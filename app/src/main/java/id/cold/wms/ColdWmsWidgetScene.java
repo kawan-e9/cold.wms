@@ -8,14 +8,15 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
-/** Background bitmap native App Widget Cold WMS v4.16.
+/** Background bitmap native App Widget Cold WMS v4.17.
  *
- *  Glass OriginOS kaca buram murni statis, khusus widget:
- *  gradasi biru-abu translusen lembut, lapisan frost, sheen diagonal
- *  sangat halus, highlight tepi, sudut membulat besar, dan bayangan
- *  dalam tipis. Tidak ada adegan latar dinamis dan tidak ada gambar
- *  kendaraan. Satu-satunya unsur yang berubah adalah garis progres
- *  rit tipis di tepi bawah: 0/10 kosong, 5/10 separuh, 10/10 penuh.
+ *  Tekstur widget disamakan dengan aplikasi dalamnya (kartu iOS
+ *  .lg-card-tint): permukaan putih ke biru sangat muda, datar
+ *  bersih, border slate lembut, sudut membulat 24dp, teks slate
+ *  gelap dan aksen biru/teal aplikasi. Tanpa efek cahaya, tanpa
+ *  adegan latar dinamis, dan tanpa gambar kendaraan. Satu-satunya
+ *  unsur yang berubah adalah garis progres rit tipis di tepi
+ *  bawah: 0/10 kosong, 5/10 separuh, 10/10 penuh.
  *  Teks 상차 완료 · Selesai ditampilkan layout widget. */
 public final class ColdWmsWidgetScene {
 
@@ -26,10 +27,15 @@ public final class ColdWmsWidgetScene {
     public static final int KIND_LIST = 4;     // 4x3 antrean
     public static final int KIND_STOCK = 5;    // 4x2 stok & progres
 
-    /** Palet kaca buram statis yang selalu gelap agar teks kontras. */
-    public static final int GLASS_TOP = 0xFF142638;
-    public static final int GLASS_MID = 0xFF23445C;
-    public static final int GLASS_BOTTOM = 0xFF10202F;
+    /** Palet kartu aplikasi dalam: putih kebiruan terang, border
+     *  slate lembut, aksen biru aplikasi, selesai emerald. */
+    public static final int CARD_TOP = 0xFFFFFFFF;
+    public static final int CARD_MID = 0xFFF4F8FC;
+    public static final int CARD_BOTTOM = 0xFFEAF3FA;
+    public static final int CARD_BORDER = 0xFFD9E5EF;
+    public static final int CARD_ACCENT = 0xFF0284C7;
+    public static final int CARD_DONE = 0xFF059669;
+    public static final int CARD_TRACK = 0xFFDCE7F0;
 
     /** Data background; hanya progres rit dan jenis varian. */
     public static final class Data {
@@ -77,7 +83,7 @@ public final class ColdWmsWidgetScene {
         return kind == KIND_STRIP || kind == KIND_MINI ? 0.935 : 0.955;
     }
 
-    /** Luminansi relatif kasar 0..1 untuk uji kontras palet gelap. */
+    /** Luminansi relatif kasar 0..1 untuk uji kontras palet kartu. */
     public static double luminance(int argb) {
         double r = ((argb >> 16) & 0xFF) / 255.0;
         double g = ((argb >> 8) & 0xFF) / 255.0;
@@ -85,9 +91,9 @@ public final class ColdWmsWidgetScene {
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     }
 
-    /** Radius sudut kaca OriginOS: membulat besar, proporsional. */
-    public static double glassRadiusFraction() {
-        return 0.16;
+    /** Radius sudut kartu aplikasi (24dp), proporsional bitmap. */
+    public static double cardRadiusFraction() {
+        return 0.13;
     }
 
     // ---------- gambar bitmap statis ----------
@@ -105,88 +111,38 @@ public final class ColdWmsWidgetScene {
         float W = width, H = height;
 
         Path clip = new Path();
-        float radius = (float) Math.min(H * glassRadiusFraction() * 1.6,
-                W * glassRadiusFraction());
-        radius = Math.max(radius, Math.min(H, W) * 0.14f);
+        float radius = (float) Math.min(H * cardRadiusFraction() * 1.6,
+                W * cardRadiusFraction());
+        radius = Math.max(radius, Math.min(H, W) * 0.12f);
         clip.addRoundRect(new RectF(0, 0, W, H), radius, radius, Path.Direction.CW);
         c.clipPath(clip);
 
-        // Isi kaca buram statis: satu gradasi diagonal lembut.
-        Paint bg = new Paint();
-        bg.setShader(new LinearGradient(0, 0, W * 0.35f, H,
-                new int[]{GLASS_TOP, GLASS_MID, GLASS_BOTTOM},
-                new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, W, H, bg);
-
-        drawFrostedGlass(c, W, H);
+        drawCardSurface(c, W, H, radius);
         drawProgressLine(c, W, H, d);
-        drawEdgeHighlight(c, W, H, radius);
         return bmp;
     }
 
-    /** Lapisan kaca buram OriginOS: frost translusen dari atas, sheen
-     *  diagonal bertepi lembut, bayangan dalam bawah, scrim kontras
-     *  tipis di sisi teks. Semua statis dan sangat samar. */
-    private static void drawFrostedGlass(Canvas c, float W, float H) {
-        Paint frost = new Paint();
-        frost.setShader(new LinearGradient(0, 0, 0, H,
-                new int[]{0x33FFFFFF, 0x12FFFFFF, 0x08FFFFFF, 0x1AFFFFFF},
-                new float[]{0f, 0.34f, 0.72f, 1f}, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, W, H, frost);
+    /** Permukaan kartu aplikasi dalam: gradasi putih ke biru sangat
+     *  muda yang datar dan bersih, border slate lembut satu warna.
+     *  Tanpa lapisan cahaya apa pun. */
+    private static void drawCardSurface(Canvas c, float W, float H, float radius) {
+        Paint bg = new Paint();
+        bg.setShader(new LinearGradient(0, 0, W, H,
+                new int[]{CARD_TOP, CARD_MID, CARD_BOTTOM},
+                new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, W, H, bg);
 
-        float sheenW = W * 0.34f;
-        for (int i = 0; i < 5; i++) {
-            float inset = i * sheenW * 0.10f;
-            int alpha = 0x0A + i * 0x05;
-            Path sheen = new Path();
-            sheen.moveTo(W * 0.34f + inset, 0);
-            sheen.lineTo(W * 0.34f + sheenW - inset, 0);
-            sheen.lineTo(W * 0.10f + sheenW - inset, H);
-            sheen.lineTo(W * 0.10f + inset, H);
-            sheen.close();
-            c.drawPath(sheen, paint((alpha << 24) | 0xFFFFFF));
-        }
-
-        Paint innerBottom = new Paint();
-        innerBottom.setShader(new LinearGradient(0, H * 0.72f, 0, H,
-                0x00000000, 0x30040B14, Shader.TileMode.CLAMP));
-        c.drawRect(0, H * 0.72f, W, H, innerBottom);
-        Paint innerTop = new Paint();
-        innerTop.setShader(new LinearGradient(0, 0, 0, H * 0.20f,
-                0x2EFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, W, H * 0.20f, innerTop);
-
-        Paint scrim = new Paint();
-        scrim.setShader(new LinearGradient(0, 0, W * 0.82f, H,
-                0x47040B14, 0x0D040B14, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, W, H, scrim);
-    }
-
-    /** Highlight tepi kaca: garis perimeter translusen, terang di
-     *  atas memudar ke bawah, plus specular tipis di tepi atas. */
-    private static void drawEdgeHighlight(Canvas c, float W, float H, float radius) {
         float inset = Math.max(0.75f, Math.min(W, H) * 0.004f);
-        Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-        edge.setStyle(Paint.Style.STROKE);
-        edge.setStrokeWidth(Math.max(1f, Math.min(W, H) * 0.006f));
-        edge.setShader(new LinearGradient(0, 0, 0, H,
-                new int[]{0x8CFFFFFF, 0x33FFFFFF, 0x1AFFFFFF},
-                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
+        border.setStyle(Paint.Style.STROKE);
+        border.setColor(CARD_BORDER);
+        border.setStrokeWidth(Math.max(1f, Math.min(W, H) * 0.006f));
         c.drawRoundRect(new RectF(inset, inset, W - inset, H - inset),
-                radius - inset, radius - inset, edge);
-
-        Paint specular = new Paint(Paint.ANTI_ALIAS_FLAG);
-        specular.setStyle(Paint.Style.STROKE);
-        specular.setStrokeWidth(Math.max(1.4f, Math.min(W, H) * 0.010f));
-        specular.setStrokeCap(Paint.Cap.ROUND);
-        specular.setShader(new LinearGradient(W * 0.08f, 0, W * 0.92f, 0,
-                new int[]{0x00FFFFFF, 0xB3FFFFFF, 0x00FFFFFF},
-                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-        float si = inset * 2.2f;
-        c.drawArc(new RectF(si, si, W - si, H - si), 198f, 144f, false, specular);
+                radius - inset, radius - inset, border);
     }
 
-    /** Satu garis tipis elegan: rel samar, isi mint, titik ujung. */
+    /** Satu garis tipis: rel slate muda, isi aksen biru aplikasi
+     *  (emerald saat selesai), titik ujung sewarna isi. */
     private static void drawProgressLine(Canvas c, float W, float H, Data d) {
         float startX = (float) (W * progressLineStartFraction(d.kind));
         float endX = (float) (W * progressLineEndFraction(d.kind));
@@ -196,24 +152,20 @@ public final class ColdWmsWidgetScene {
         boolean done = d.hasData && isDone(d.ritSelesai, d.ritTotal);
         float stroke = Math.max(1.8f, Math.min(3.2f, H * 0.020f));
 
-        Paint track = paint(0x38FFFFFF);
+        Paint track = paint(CARD_TRACK);
         track.setStrokeWidth(stroke);
         track.setStrokeCap(Paint.Cap.ROUND);
         c.drawLine(startX, y, endX, y, track);
 
         if (d.hasData && fillX > startX) {
-            Paint glow = paint(done ? 0x4034D399 : 0x3338BDF8);
-            glow.setStrokeWidth(stroke * 2.8f);
-            glow.setStrokeCap(Paint.Cap.ROUND);
-            c.drawLine(startX, y, fillX, y, glow);
-
-            Paint fill = paint(done ? 0xFF34D399 : 0xFF5EEAD4);
+            Paint fill = paint(done ? CARD_DONE : CARD_ACCENT);
             fill.setStrokeWidth(stroke);
             fill.setStrokeCap(Paint.Cap.ROUND);
             c.drawLine(startX, y, fillX, y, fill);
-            c.drawCircle(fillX, y, stroke * 1.0f, paint(0xFFFFFFFF));
+            c.drawCircle(fillX, y, stroke * 1.0f,
+                    paint(done ? CARD_DONE : CARD_ACCENT));
         } else {
-            c.drawCircle(startX, y, stroke * 0.85f, paint(0x99FFFFFF));
+            c.drawCircle(startX, y, stroke * 0.85f, paint(CARD_TRACK));
         }
     }
 }

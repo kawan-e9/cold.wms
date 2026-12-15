@@ -10,7 +10,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_preview_scene"
-        android:contentDescription="Pratinjau ambience Sailfish dan garis progres" />
+        android:contentDescription="Pratinjau kartu Cold WMS dan garis progres" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -30,17 +30,14 @@
                 android:layout_weight="1"
                 android:maxLines="1"
                 android:text="Cold WMS · Sisa Truk"
-                android:textColor="#BAE6FD"
+                android:textColor="#0369A1"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
             <ImageView
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:padding="8dp"
+                android:background="@drawable/widget_refresh_button"
                 android:src="@drawable/ic_widget_refresh"
                 android:contentDescription="Perbarui widget" />
         </LinearLayout>
@@ -50,51 +47,35 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="1 truk"
-            android:textColor="#FFFFFF"
+            android:textColor="#0F172A"
             android:textSize="38sp"
-            android:textStyle="bold"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:maxLines="2"
             android:text="시흥1(쿠팡)"
-            android:textColor="#FFFFFF"
+            android:textColor="#0F172A"
             android:textSize="18sp"
-            android:textStyle="bold"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowRadius="3"
-            android:shadowDy="1" />
+            android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
             android:text="±15:00 · 38m"
-            android:textColor="#6EE7B7"
+            android:textColor="#047857"
             android:textSize="17sp"
-            android:textStyle="bold"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
             android:text="Rit 9/10 · 90%"
-            android:textColor="#E2E8F0"
+            android:textColor="#475569"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>

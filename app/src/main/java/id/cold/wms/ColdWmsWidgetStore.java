@@ -13,10 +13,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.16.
+/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.17.
  *  Isi utama: sisa truk/rit, truk berikutnya + estimasi jam datang dari
  *  jadwal antrean, daftar antrean, stok, dan progres rit. Background
- *  widget glass OriginOS kaca buram murni statis, jadi tidak ada data
+ *  widget tekstur kartu aplikasi dalam yang statis, jadi tidak ada data
  *  latar dinamis yang disimpan atau diambil. Bukan seluruh state
  *  aplikasi; nomor HP supir tidak ikut disimpan. */
 public final class ColdWmsWidgetStore {
@@ -115,7 +115,7 @@ public final class ColdWmsWidgetStore {
 
     /** Tik berkala hemat 15 menit (tidak eksak, dibatch Android) agar
      *  estimasi dan garis progres segar tanpa membuka aplikasi.
-     *  Background kaca buramnya statis. */
+     *  Background kartunya statis. */
     public static void scheduleTick(Context context) {
         try {
             AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);

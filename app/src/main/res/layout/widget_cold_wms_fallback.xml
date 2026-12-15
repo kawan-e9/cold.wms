@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fallback gelap v4.11 bila render widget utama gagal: tidak pernah
-     blank putih. Ketuk membuka Cold WMS ke Dispatch. -->
+<!-- Fallback kartu terang v4.17 bila render widget utama gagal:
+     tidak pernah blank kosong. Ketuk membuka Cold WMS ke Dispatch. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_fallback_root"
     android:layout_width="match_parent"
@@ -11,7 +11,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_preview_scene"
-        android:contentDescription="Ambience Sailfish Cold WMS" />
+        android:contentDescription="Kartu Cold WMS" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -28,13 +28,9 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Cold WMS"
-            android:textColor="#FFFFFF"
+            android:textColor="#0F172A"
             android:textSize="17sp"
-            android:textStyle="bold"
-            android:shadowColor="#E6000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textStyle="bold" />
         <TextView
             android:id="@+id/widget_fallback_body"
             android:layout_width="match_parent"
@@ -42,11 +38,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:text="Ketuk untuk membuka aplikasi dan memuat sisa truk."
-            android:textColor="#CFFAFE"
-            android:textSize="12sp"
-            android:shadowColor="#E6000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textColor="#475569"
+            android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

@@ -1,33 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pratinjau widget v4.16: glass OriginOS kaca buram murni statis.
-     Gradasi translusen lembut, frost atas, sheen diagonal halus,
-     highlight tepi, garis progres tipis. Tanpa adegan latar dinamis,
-     kendaraan, atau emoji. Dipakai layout pratinjau agar picker vivo
-     tidak menampilkan kosong. -->
+<!-- Pratinjau widget v4.17: tekstur kartu aplikasi Cold WMS.
+     Permukaan putih kebiruan datar, border slate lembut, garis
+     progres tipis aksen biru aplikasi. Tanpa efek cahaya, tanpa
+     adegan latar dinamis, kendaraan, atau emoji. Dipakai layout
+     pratinjau agar picker vivo tidak menampilkan kosong. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp" android:height="150dp"
     android:viewportWidth="320" android:viewportHeight="150">
-    <!-- isi kaca buram statis: gradasi diagonal lembut -->
-    <path android:fillColor="#142638" android:pathData="M0,0h320v150h-320z"/>
-    <path android:fillColor="#23445C" android:pathData="M0,86L320,26v124h-320z"/>
-    <path android:fillColor="#10202F" android:pathData="M0,122L320,72v78h-320z"/>
-    <!-- frost atas kaca -->
-    <path android:fillColor="#26FFFFFF" android:pathData="M0,0h320v34L0,58z"/>
-    <path android:fillColor="#14FFFFFF" android:pathData="M0,58L320,34v22L0,84z"/>
-    <!-- sheen diagonal halus -->
-    <path android:fillColor="#12FFFFFF" android:pathData="M118,0h64L104,150H40z"/>
-    <path android:fillColor="#1CFFFFFF" android:pathData="M132,0h36L90,150H54z"/>
-    <!-- bayangan dalam dasar -->
-    <path android:fillColor="#2B040B14" android:pathData="M0,116h320v34h-320z"/>
-    <!-- garis progres tipis elegan -->
-    <path android:fillColor="#38FFFFFF" android:pathData="M14,139h292v2.6h-292z"/>
-    <path android:fillColor="#5EEAD4" android:pathData="M14,139h263v2.6h-263z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M277,140.3a3.4,3.4 0,1 1,-0.1 0z"/>
-    <!-- highlight tepi kaca -->
-    <path android:strokeColor="#73FFFFFF" android:strokeWidth="1.4"
+    <!-- isi kartu aplikasi: putih ke biru sangat muda, datar -->
+    <path android:fillColor="#F8FBFE" android:pathData="M0,0h320v150h-320z"/>
+    <path android:fillColor="#EDF4FA" android:pathData="M0,104h320v46h-320z"/>
+    <!-- garis progres tipis aksen aplikasi -->
+    <path android:fillColor="#DCE7F0" android:pathData="M14,139h292v2.6h-292z"/>
+    <path android:fillColor="#0284C7" android:pathData="M14,139h263v2.6h-263z"/>
+    <path android:fillColor="#0284C7" android:pathData="M277,140.3a3.4,3.4 0,1 1,-0.1 0z"/>
+    <!-- border slate lembut kartu -->
+    <path android:strokeColor="#D9E5EF" android:strokeWidth="1.4"
         android:fillColor="#00000000"
         android:pathData="M22,1.2h276a21,21 0,0 1,21 21v106a21,21 0,0 1,-21 21H22a21,21 0,0 1,-21 -21V22a21,21 0,0 1,21 -21z"/>
-    <path android:strokeColor="#B3FFFFFF" android:strokeWidth="2"
-        android:strokeLineCap="round" android:fillColor="#00000000"
-        android:pathData="M40,2.4h240"/>
 </vector>

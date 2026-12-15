@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dasar glass OriginOS kaca buram murni statis v4.16: gradasi
-     biru-abu translusen lembut, sudut membulat besar, highlight
-     tepi tipis. Bitmap kaca statis digambar di atasnya. -->
+<!-- Dasar widget v4.17: tekstur kartu aplikasi Cold WMS sendiri
+     (.lg-card-tint): putih ke biru sangat muda, border slate lembut,
+     sudut membulat 24dp seperti kartu di aplikasi. Datar bersih,
+     tanpa efek cahaya. Bitmap kartu digambar di atasnya. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="135"
-        android:startColor="#E6142638"
-        android:centerColor="#E623445C"
-        android:endColor="#E610202F" />
-    <corners android:radius="28dp" />
-    <stroke android:width="1dp" android:color="#59FFFFFF" />
+        android:startColor="#FFFFFF"
+        android:centerColor="#F4F8FC"
+        android:endColor="#EAF3FA" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="#D9E5EF" />
 </shape>

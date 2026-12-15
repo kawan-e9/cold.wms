@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget 2x2 v4.14: varian utama Wahyu. Hierarki besar dan simpel:
+<!-- Widget 2x2 v4.17: varian utama Wahyu. Hierarki besar dan simpel:
      sisa truk, jurusan, estimasi ringkas, rit. Tanpa baris Diperbarui,
      tanpa ellipsis pada teks inti, refresh sebaris judul (tidak menimpa),
-     background ambience Sailfish + garis progres tipis di bawah. -->
+     tekstur kartu aplikasi dalam + garis progres tipis di bawah. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -14,7 +14,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY"
         android:src="@drawable/widget_preview_scene"
-        android:contentDescription="Ambience Sailfish dan garis progres rit" />
+        android:contentDescription="Kartu Cold WMS dan garis progres rit" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -34,18 +34,15 @@
                 android:layout_weight="1"
                 android:maxLines="1"
                 android:text="Cold WMS · Sisa Truk"
-                android:textColor="#BAE6FD"
+                android:textColor="#0369A1"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
             <ImageView
                 android:id="@+id/widget_refresh"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:padding="8dp"
+                android:background="@drawable/widget_refresh_button"
                 android:src="@drawable/ic_widget_refresh"
                 android:contentDescription="Perbarui widget" />
         </LinearLayout>
@@ -61,13 +58,9 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="— truk"
-                android:textColor="#FFFFFF"
+                android:textColor="#0F172A"
                 android:textSize="38sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/widget_next_center"
                 android:layout_width="match_parent"
@@ -75,13 +68,9 @@
                 android:layout_marginTop="3dp"
                 android:maxLines="2"
                 android:text="Truk berikutnya"
-                android:textColor="#FFFFFF"
+                android:textColor="#0F172A"
                 android:textSize="18sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/widget_next_eta"
                 android:layout_width="match_parent"
@@ -89,13 +78,9 @@
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:text="±--:--"
-                android:textColor="#6EE7B7"
+                android:textColor="#047857"
                 android:textSize="17sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/widget_progress_text"
                 android:layout_width="match_parent"
@@ -103,13 +88,9 @@
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:text="Rit —/—"
-                android:textColor="#E2E8F0"
+                android:textColor="#475569"
                 android:textSize="16sp"
-                android:textStyle="bold"
-                android:shadowColor="#CC000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="3" />
+                android:textStyle="bold" />
         </LinearLayout>
         <TextView
             android:id="@+id/widget_empty"
@@ -117,12 +98,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Buka aplikasi Cold WMS sekali agar sisa truk tampil."
-            android:textColor="#E2E8F0"
-            android:textSize="16sp"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:textColor="#475569"
+            android:textSize="16sp" />
         <TextView
             android:id="@+id/widget_done"
             android:layout_width="match_parent"
@@ -130,14 +107,10 @@
             android:layout_marginTop="2dp"
             android:maxLines="1"
             android:text="상차 완료 · Selesai"
-            android:textColor="#6EE7B7"
+            android:textColor="#047857"
             android:textSize="17sp"
             android:textStyle="bold"
-            android:visibility="gone"
-            android:shadowColor="#CC000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="3" />
+            android:visibility="gone" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"

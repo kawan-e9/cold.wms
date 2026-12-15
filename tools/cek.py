@@ -32,8 +32,9 @@ Pemeriksaan:
  12. App Widget native v4.8 terdaftar: 6 varian (strip 4x1, mini 2x1,
      ringkas 2x2, lebar 4x2, besar 4x3, stok 4x2) dengan ukuran awal/
      minResize kecil, receiver + provider info + layout RemoteViews
-     berbackground glass OriginOS kaca buram statis + garis progres
-     tipis (tanpa gambar forklift/truk), tombol refresh kaca, jembatan
+     bertekstur kartu aplikasi dalam (putih kebiruan datar, border
+     slate lembut) + garis progres tipis (tanpa gambar forklift/
+     truk, tanpa efek cahaya), tombol refresh pil putih, jembatan
      AndroidBridge.updateWidgetData ke SharedPreferences, dan build
      script mengompilasi semua Java. Perbaikan v4.7
      (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
@@ -42,7 +43,7 @@ Pemeriksaan:
  14. Widget simpel: tanpa teks cuaca/suhu/lokasi/live/cache di semua
      varian dan pratinjau.
  15. Widget tidak blank putih: receiver exported=true, onEnabled
-     menggambar isi, fallback gelap, dan layout hanya memakai view
+     menggambar isi, fallback kartu terang, dan layout hanya memakai view
      beranotasi @RemoteView. Elemen <Space> dilarang: inflasinya
      gagal di proses launcher (placeholder putih) tanpa exception
      ke aplikasi, akar blank varian ringkas/lebar/besar/stok v4.12
@@ -53,11 +54,12 @@ Pemeriksaan:
  17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
      tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
      ellipsis dan geometri teks terpanjang muat di ukuran minimum.
- 18. Widget glass OriginOS v4.16: background semua varian kaca
-     buram murni statis (gradasi translusen lembut, frost, sheen
-     diagonal halus, highlight tepi, sudut membulat besar, tombol
-     kaca). Adegan latar dinamis dibuang total dari renderer,
-     penyimpanan, payload, drawable, dan deskripsi.
+ 18. Widget tekstur aplikasi dalam v4.17: background semua varian
+     kartu iOS terang aplikasi Cold WMS (putih kebiruan datar,
+     border slate lembut, teks slate gelap, aksen biru/teal,
+     tombol pil putih). Efek cahaya dan adegan latar dinamis
+     dilarang kembali di renderer, penyimpanan, payload,
+     drawable, layout, dan deskripsi.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -338,7 +340,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in payload_wajib:
         if not ok:
             masalah.append(f"Payload App Widget hilang: {nama}")
-    # Background bitmap: glass OriginOS kaca buram statis + garis progres tipis.
+    # Background bitmap: tekstur kartu aplikasi dalam + garis progres tipis.
     scene = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetScene.java")
     strip_info = baca("app/src/main/res/xml/cold_wms_widget_strip_info.xml")
     mini_info = baca("app/src/main/res/xml/cold_wms_widget_mini_info.xml")
@@ -356,13 +358,14 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "@+id/widget_refresh" in baca(f"app/src/main/res/layout/{n}.xml")
             for n in ("widget_cold_wms_strip", "widget_cold_wms_mini", "widget_cold_wms_compact",
                       "widget_cold_wms_wide", "widget_cold_wms_list", "widget_cold_wms"))),
-        ("scene garis progres glass", all(x in scene for x in (
+        ("scene garis progres kartu", all(x in scene for x in (
             "progressLineStartFraction", "progressLineEndFraction",
             "progressLineFillEndFraction", "progressLineYFraction",
             "drawProgressLine", "progressFraction"))),
         ("scene selesai 상차 완료", "isDone" in scene and "상차 완료" in scene),
-        ("scene kaca buram statis tanpa adegan dinamis", all(x in scene for x in (
-            "kaca buram murni statis", "GLASS_TOP", "GLASS_MID", "GLASS_BOTTOM"))
+        ("scene kartu aplikasi tanpa adegan dinamis", all(x in scene for x in (
+            "Tekstur widget disamakan dengan aplikasi dalamnya",
+            "CARD_TOP", "CARD_MID", "CARD_BOTTOM", "drawCardSurface"))
             and all(x not in scene for x in (
                 "modeOf", "phaseOf", "paletteFor", "weatherCode", "cloudCover",
                 "sunriseMin", "sunsetMin", "nowMin", "frame", "orbGlow",
@@ -373,11 +376,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.16 code 47", app_v == "4.16" and man_code == "47"),
+        ("versi 4.17 code 48", app_v == "4.17" and man_code == "48"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.16 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.17 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -419,10 +422,12 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             + "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
             + baca("app/src/main/res/drawable/widget_preview_scene.xml")
             + strings).lower()),
-        ("palet kaca buram statis selalu gelap", "luminance" in scene
-            and "GLASS_TOP = 0xFF142638" in scene
-            and "GLASS_MID = 0xFF23445C" in scene
-            and "GLASS_BOTTOM = 0xFF10202F" in scene),
+        ("palet kartu aplikasi terang", "luminance" in scene
+            and "CARD_TOP = 0xFFFFFFFF" in scene
+            and "CARD_MID = 0xFFF4F8FC" in scene
+            and "CARD_BOTTOM = 0xFFEAF3FA" in scene
+            and "CARD_BORDER = 0xFFD9E5EF" in scene
+            and "CARD_ACCENT = 0xFF0284C7" in scene),
         ("semua varian sisa/estimasi/progres/jurusan", all(
             all(x in baca(f"app/src/main/res/layout/{n}.xml") for x in (
                 "@+id/widget_remaining", "@+id/widget_next_eta",
@@ -432,15 +437,15 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             for n in semua_layout)),
         ("receiver widget exported true semua", manifest.count('android:exported="true"') >= 7
             and 'android:exported="false"' not in manifest),
-        ("provider onEnabled + fallback gelap", "onEnabled" in widget_provider
+        ("provider onEnabled + fallback kartu terang", "onEnabled" in widget_provider
             and "fallbackViews" in widget_provider
             and "widget_cold_wms_fallback" in widget_provider
             and "buildViewsInternal" in widget_provider),
-        ("fallback layout gelap berteks", all(x in baca(
+        ("fallback layout kartu terang berteks", all(x in baca(
             "app/src/main/res/layout/widget_cold_wms_fallback.xml") for x in (
             "@drawable/widget_background", "@drawable/widget_preview_scene",
             "widget_fallback_root", "Ketuk untuk membuka aplikasi"))),
-        ("initialLayout semua varian gelap", all(
+        ("initialLayout semua varian kartu terang", all(
             "@drawable/widget_background" in baca(f"app/src/main/res/layout/{n}.xml")
             and "@drawable/widget_preview_scene" in baca(f"app/src/main/res/layout/{n}.xml")
             for n in semua_layout)),
@@ -536,58 +541,80 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in compact_wajib:
         if not ok:
             masalah.append(f"Widget 2x2 v4.14 hilang: {nama}")
-    # Widget glass OriginOS v4.16: Wahyu melihat v4.15, menilai
-    # background interaktif tidak elegan dan mengganggu; khusus
-    # widget kini kaca buram murni statis, adegan dinamis dibuang.
-    glass_bg = baca("app/src/main/res/drawable/widget_background.xml")
-    glass_preview = baca("app/src/main/res/drawable/widget_preview_scene.xml")
-    glass_button = baca("app/src/main/res/drawable/widget_glass_button.xml")
-    layout_glass = "".join(baca(f"app/src/main/res/layout/{n}.xml") for n in semua_layout)
-    preview_glass = "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
+    # Widget tekstur aplikasi dalam v4.17: Wahyu tidak suka tampilan
+    # efek cahaya glass, terlihat aneh. Tekstur widget disamakan
+    # aplikasi dalamnya: kartu iOS terang putih kebiruan datar,
+    # border slate lembut, teks slate gelap, aksen biru/teal.
+    kartu_bg = baca("app/src/main/res/drawable/widget_background.xml")
+    kartu_preview = baca("app/src/main/res/drawable/widget_preview_scene.xml")
+    kartu_button = baca("app/src/main/res/drawable/widget_refresh_button.xml")
+    layout_kartu = "".join(baca(f"app/src/main/res/layout/{n}.xml") for n in semua_layout)
+    preview_kartu = "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
+    fallback_kartu = baca("app/src/main/res/layout/widget_cold_wms_fallback.xml")
     istilah_dinamis = ("matahari", "bulan", "awan", "hujan", "salju", "kabut",
                        "bintang", "petir", "ambience", "interaktif")
-    glass_wajib = [
-        ("scene glass OriginOS frost+sheen+tepi", all(x in scene for x in (
-            "Glass OriginOS kaca buram murni statis", "drawFrostedGlass",
-            "drawEdgeHighlight", "glassRadiusFraction", "specular"))),
+    istilah_cahaya = ("origin", "sheen", "specular", "frost", "glass",
+                      "kaca buram", "highlight", "glow")
+    semua_teks_widget = (scene + widget_provider + widget_store + kartu_bg
+                         + kartu_preview + kartu_button + strings
+                         + layout_kartu + preview_kartu + fallback_kartu)
+    kartu_wajib = [
+        ("scene kartu aplikasi datar tanpa lapisan cahaya", all(x in scene for x in (
+            "Tekstur widget disamakan dengan aplikasi dalamnya",
+            "drawCardSurface", "cardRadiusFraction", "CARD_BORDER",
+            "CARD_ACCENT", "CARD_DONE", "CARD_TRACK"))),
+        ("tanpa efek cahaya di widget", all(
+            x not in semua_teks_widget.lower() for x in istilah_cahaya)
+            and not (ROOT / "app/src/main/res/drawable/widget_glass_button.xml").exists()),
+        ("tanpa bayangan teks widget", "shadowColor" not in (
+            layout_kartu + preview_kartu + fallback_kartu)),
         ("scene tanpa adegan latar dinamis", all(x not in scene.lower() for x in istilah_dinamis)
-            and all(x not in scene for x in ("modeOf", "phaseOf", "paletteFor", "orbGlow", "frame"))),
+            and all(x not in scene for x in ("modeOf", "phaseOf", "paletteFor", "frame"))),
         ("provider/store tanpa adegan latar dinamis", all(
             x not in (widget_provider + widget_store).lower() for x in istilah_dinamis)
             and all(x not in (widget_provider + widget_store) for x in (
                 "KEY_WX", "KEY_FRAME", "maybeFetchWeather", "weatherCode"))),
-        ("drawable tanpa adegan latar dinamis", all(
-            x not in (glass_bg + glass_preview + glass_button).lower() for x in istilah_dinamis)),
-        ("strings/layout tanpa label dinamis", all(
-            x not in (strings + layout_glass + preview_glass).lower() for x in istilah_dinamis)),
-        ("drawable dasar kaca membulat+highlight", all(x in glass_bg for x in (
-            'android:radius="28dp"', "#59FFFFFF", "kaca buram murni statis",
-            "#E6142638", "#E623445C", "#E610202F"))),
-        ("pratinjau glass frost sheen tepi", all(x in glass_preview for x in (
-            "kaca buram murni statis", "#26FFFFFF", "#1CFFFFFF", "#73FFFFFF",
-            "#B3FFFFFF", "#142638", "#23445C", "#10202F"))),
-        ("tombol refresh kaca semua varian", 'android:shape="oval"' in glass_button
-            and "#66FFFFFF" in glass_button
-            and layout_glass.count("@drawable/widget_glass_button") >= 6),
-        ("deskripsi picker glass kaca buram", strings.count("glass OriginOS kaca buram") >= 6),
-        ("semua layout label glass kaca buram", all(
-            "Glass OriginOS kaca buram" in baca(f"app/src/main/res/layout/{n}.xml")
-            and "glass OriginOS kaca buram" in baca(f"app/src/main/res/layout/preview_{n}.xml")
+        ("drawable/strings/layout tanpa label dinamis", all(
+            x not in (kartu_bg + kartu_preview + kartu_button + strings
+                      + layout_kartu + preview_kartu).lower()
+            for x in istilah_dinamis)),
+        ("drawable dasar kartu aplikasi membulat+border slate", all(x in kartu_bg for x in (
+            'android:radius="24dp"', "#D9E5EF", "tekstur kartu aplikasi",
+            "#FFFFFF", "#F4F8FC", "#EAF3FA"))),
+        ("pratinjau kartu aplikasi datar", all(x in kartu_preview for x in (
+            "tekstur kartu aplikasi", "#F8FBFE", "#EDF4FA", "#0284C7",
+            "#D9E5EF", "#DCE7F0"))
+            and all(x not in kartu_preview for x in (
+                "#142638", "#23445C", "#10202F", "#5EEAD4"))),
+        ("tombol refresh pil putih semua varian", 'android:shape="oval"' in kartu_button
+            and "#FFFFFF" in kartu_button and "#D7E3EE" in kartu_button
+            and layout_kartu.count("@drawable/widget_refresh_button") >= 6),
+        ("deskripsi picker tekstur kartu aplikasi",
+            strings.count("tekstur kartu aplikasi Cold WMS") >= 6),
+        ("semua layout label kartu Cold WMS", all(
+            "Kartu Cold WMS" in baca(f"app/src/main/res/layout/{n}.xml")
+            and "Pratinjau kartu Cold WMS" in baca(f"app/src/main/res/layout/preview_{n}.xml")
             for n in semua_layout)),
+        ("teks slate aksen aplikasi kontras di kartu terang", all(
+            x in (layout_kartu + preview_kartu + fallback_kartu)
+            for x in ("#0F172A", "#0369A1", "#047857", "#475569", "#5A6B80"))
+            and all(x not in (layout_kartu + preview_kartu + fallback_kartu)
+                    for x in ("#BAE6FD", "#6EE7B7", "#E2E8F0", "#CBD5E1", "#CFFAFE"))),
     ]
-    for nama, ok in glass_wajib:
+    for nama, ok in kartu_wajib:
         if not ok:
-            masalah.append(f"Widget glass OriginOS v4.16 hilang: {nama}")
+            masalah.append(f"Widget tekstur aplikasi dalam v4.17 hilang: {nama}")
     catatan.append(
-        "Widget glass OriginOS v4.16 diperiksa: kaca buram murni statis, "
-        "frost translusen, sheen diagonal halus, highlight tepi + "
-        "specular, sudut membulat besar, tombol kaca, tanpa adegan "
-        "latar dinamis di renderer/penyimpanan/payload/drawable/deskripsi.")
+        "Widget tekstur aplikasi dalam v4.17 diperiksa: kartu iOS "
+        "terang putih kebiruan datar, border slate lembut, teks slate "
+        "gelap, aksen biru/teal, tombol pil putih, tanpa efek cahaya "
+        "dan tanpa adegan latar dinamis di renderer/penyimpanan/"
+        "payload/drawable/layout/deskripsi.")
     catatan.append(
         "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
         "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "
         "refresh sebaris judul, teks terpanjang muat 152dp.")
-    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, glass OriginOS kaca buram statis + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh kaca, payload sisa truk/estimasi.")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, tekstur kartu aplikasi dalam + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh pil putih, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
         ("index wadah + kontrol peta", all(x in idx for x in (
