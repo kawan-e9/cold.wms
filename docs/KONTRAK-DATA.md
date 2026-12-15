@@ -728,3 +728,29 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   dipertahankan. `tools/cek.py` menolak Sailfish kembali dan
   mewajibkan frost/sheen/highlight tepi glass.
 - Versi sinkron v4.15/versionCode 46, cache `cold-wms-v4.15-0`.
+
+### v4.16: widget glass OriginOS kaca buram murni statis
+
+- Wahyu melihat v4.15 dan menilai background interaktif tidak
+  elegan serta gambarnya mengganggu. Khusus widget, adegan latar
+  dinamis dibuang total: tidak ada matahari/bulan, awan, hujan,
+  salju, kabut, bintang, petir, atau gradasi langit mengikuti
+  cuaca/jam.
+- Semua enam varian memakai glass OriginOS kaca buram murni statis:
+  gradasi biru-abu translusen lembut, lapisan frost, sheen diagonal
+  sangat halus, highlight tepi + specular, sudut membulat besar,
+  bayangan dalam tipis, dan tombol refresh kaca. Bitmap background
+  tetap dibatasi 140.000 piksel dan hanya garis progres rit tipis
+  yang berubah mengikuti data.
+- Data latar dinamis juga dibuang dari payload aplikasi,
+  SharedPreferences widget, dan pengambilan native; aplikasi utama
+  tetap mempunyai cuaca/langitnya sendiri. Tik hemat 15 menit hanya
+  menyegarkan estimasi dan progres.
+- Isi 2×2 tetap besar utuh tanpa ellipsis/Diperbarui: sisa truk,
+  jurusan, estimasi ringkas, rit, garis progres tipis. Semua varian
+  tetap bisa ditambahkan dengan preview/deskripsi glass kaca buram,
+  layout hanya view RemoteViews sah tanpa `<Space>`, import
+  KakaoTalk terang, panel peta, ikon SVG, data/rumus dipertahankan.
+- `tools/cek.py` menolak adegan latar dinamis kembali di renderer,
+  provider/store, payload, drawable, strings, dan layout.
+- Versi sinkron v4.16/versionCode 47, cache `cold-wms-v4.16-0`.

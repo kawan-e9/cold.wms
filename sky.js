@@ -238,14 +238,12 @@
         lastFetchAt = weather.at;
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(weather)); } catch (e) {}
         apply(); labelLive();
-        if (window.__coldWmsPublishWidget) window.__coldWmsPublishWidget();
         return weather;
       })
       .catch(function () {
         var cached = readCache();
         if (cached) { weather = cached; apply(); }
         labelCache();
-        if (window.__coldWmsPublishWidget) window.__coldWmsPublishWidget();
         return weather;
       })
       .then(function (w) { if (timer) clearTimeout(timer); inFlight = null; return w; });

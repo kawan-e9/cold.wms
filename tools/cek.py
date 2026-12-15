@@ -32,15 +32,15 @@ Pemeriksaan:
  12. App Widget native v4.8 terdaftar: 6 varian (strip 4x1, mini 2x1,
      ringkas 2x2, lebar 4x2, besar 4x3, stok 4x2) dengan ukuran awal/
      minResize kecil, receiver + provider info + layout RemoteViews
-     berbackground ambience Sailfish gelap samar + garis progres tipis
-     (tanpa gambar forklift/truk), tombol refresh, jembatan
-     AndroidBridge.updateWidgetData ke SharedPreferences, payload
-     cuaca, dan build script mengompilasi semua Java. Perbaikan v4.7
+     berbackground glass OriginOS kaca buram statis + garis progres
+     tipis (tanpa gambar forklift/truk), tombol refresh kaca, jembatan
+     AndroidBridge.updateWidgetData ke SharedPreferences, dan build
+     script mengompilasi semua Java. Perbaikan v4.7
      (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
  13. Tipografi Jurusan v4.9: panel detail tidak patah per suku kata,
      legenda grid, pil tujuan tidak tertutup tombol Atas/dock.
- 14. Widget v4.11 simpel: tanpa teks cuaca/suhu/lokasi/live/cache di
-     semua varian dan pratinjau; cuaca hanya ambience Sailfish visual.
+ 14. Widget simpel: tanpa teks cuaca/suhu/lokasi/live/cache di semua
+     varian dan pratinjau.
  15. Widget tidak blank putih: receiver exported=true, onEnabled
      menggambar isi, fallback gelap, dan layout hanya memakai view
      beranotasi @RemoteView. Elemen <Space> dilarang: inflasinya
@@ -53,10 +53,11 @@ Pemeriksaan:
  17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
      tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
      ellipsis dan geometri teks terpanjang muat di ukuran minimum.
- 18. Widget glass OriginOS v4.15: background semua varian kaca
-     buram elegan (frost translusen, sheen diagonal, highlight
-     tepi, sudut membulat besar) dengan cuaca/jam interaktif samar
-     di dalam kaca, tanpa teks cuaca dan tanpa ambience Sailfish.
+ 18. Widget glass OriginOS v4.16: background semua varian kaca
+     buram murni statis (gradasi translusen lembut, frost, sheen
+     diagonal halus, highlight tepi, sudut membulat besar, tombol
+     kaca). Adegan latar dinamis dibuang total dari renderer,
+     penyimpanan, payload, drawable, dan deskripsi.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -327,15 +328,17 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("native payload JSON", "saveJsonAndUpdate" in widget_store and "KEY_NEXT_ETA" in widget_store and "KEY_QUEUE_JSON" in widget_store),
         ("native update semua varian", all(x in widget_store for x in ("ColdWmsWidgetCompactProvider.class", "ColdWmsWidgetWideProvider.class", "ColdWmsWidgetListProvider.class"))),
         ("layout daftar 4 baris", all(x in baca("app/src/main/res/layout/widget_cold_wms_list.xml") for x in ("widget_row_1", "widget_row_4"))),
-        ("JS payload cuaca widget", "weather: weatherPayload" in app and "ColdWmsWeather" in app and "sunriseMin" in app),
-        ("sky terbitkan ulang widget", "__coldWmsPublishWidget" in sky and "__coldWmsPublishWidget" in app),
-        ("native simpan cuaca", "KEY_WX_CODE" in widget_store and "maybeFetchWeather" in widget_store and "api.open-meteo.com" in widget_store),
+        ("JS payload widget tanpa data latar dinamis", "weatherPayload" not in app
+            and "weather:" not in app and "__coldWmsPublishWidget" not in app
+            and "__coldWmsPublishWidget" not in sky),
+        ("native tanpa simpan/ambil data latar dinamis", all(x not in widget_store for x in (
+            "KEY_WX", "KEY_FRAME", "maybeFetchWeather", "api.open-meteo.com"))),
         ("native update semua 6 varian", all(x in widget_store for x in ("ColdWmsWidgetStripProvider.class", "ColdWmsWidgetMiniProvider.class"))),
     ]
     for nama, ok in payload_wajib:
         if not ok:
             masalah.append(f"Payload App Widget hilang: {nama}")
-    # Background bitmap v4.8: ambience Sailfish + garis progres tipis.
+    # Background bitmap: glass OriginOS kaca buram statis + garis progres tipis.
     scene = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetScene.java")
     strip_info = baca("app/src/main/res/xml/cold_wms_widget_strip_info.xml")
     mini_info = baca("app/src/main/res/xml/cold_wms_widget_mini_info.xml")
@@ -353,24 +356,28 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "@+id/widget_refresh" in baca(f"app/src/main/res/layout/{n}.xml")
             for n in ("widget_cold_wms_strip", "widget_cold_wms_mini", "widget_cold_wms_compact",
                       "widget_cold_wms_wide", "widget_cold_wms_list", "widget_cold_wms"))),
-        ("scene garis progres Sailfish", all(x in scene for x in (
+        ("scene garis progres glass", all(x in scene for x in (
             "progressLineStartFraction", "progressLineEndFraction",
             "progressLineFillEndFraction", "progressLineYFraction",
             "drawProgressLine", "progressFraction"))),
         ("scene selesai 상차 완료", "isDone" in scene and "상차 완료" in scene),
-        ("scene cuaca mode/fase/palet visual", all(x in scene for x in ("modeOf", "phaseOf", "paletteFor")) and "conditionLabel" not in scene),
-        ("scene hujan salju kabut petir", all(x in scene for x in ('"rain"', '"snow"', '"fog"', '"thunder"'))),
+        ("scene kaca buram statis tanpa adegan dinamis", all(x in scene for x in (
+            "kaca buram murni statis", "GLASS_TOP", "GLASS_MID", "GLASS_BOTTOM"))
+            and all(x not in scene for x in (
+                "modeOf", "phaseOf", "paletteFor", "weatherCode", "cloudCover",
+                "sunriseMin", "sunsetMin", "nowMin", "frame", "orbGlow",
+                '"rain"', '"snow"', '"fog"', '"thunder"', '"clear"', '"night"'))),
         ("scene bitmap RemoteViews", "setImageViewBitmap" in widget_provider and "ColdWmsWidgetScene.render" in widget_provider),
         ("provider refresh tanpa teks cuaca", "ACTION_REFRESH" in widget_provider
             and "weatherLabel" not in widget_provider and "widget_weather" not in widget_provider
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
-        ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.15 code 46", app_v == "4.15" and man_code == "46"),
+        ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
+        ("versi 4.16 code 47", app_v == "4.16" and man_code == "47"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8-v4.15 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.16 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -402,8 +409,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
                               baca(f"app/src/main/res/layout/{n}.xml")
                               + baca(f"app/src/main/res/layout/preview_{n}.xml"), re.I)
             for n in semua_layout)),
-        ("tanpa flag live cuaca widget", "KEY_WX_LIVE" not in widget_store
-            and "wx_live" not in widget_store),
+        ("tanpa data latar dinamis widget", all(x not in widget_store for x in (
+            "KEY_WX", "wx_", "scene_frame", "maybeFetchWeather"))),
         ("tanpa gambar forklift/truk di scene", all(x not in scene for x in (
             "drawForklift", "drawTruck", "drawPallet", "forkliftXFraction",
             "truckRearFraction", "truckRightFraction"))),
@@ -412,9 +419,10 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             + "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
             + baca("app/src/main/res/drawable/widget_preview_scene.xml")
             + strings).lower()),
-        ("palet kaca selalu gelap", "luminance" in scene
-            and "0xFF0A2438" in scene and "0xFF1E4A63" in scene
-            and "0xFFBFE3F5" not in scene),
+        ("palet kaca buram statis selalu gelap", "luminance" in scene
+            and "GLASS_TOP = 0xFF142638" in scene
+            and "GLASS_MID = 0xFF23445C" in scene
+            and "GLASS_BOTTOM = 0xFF10202F" in scene),
         ("semua varian sisa/estimasi/progres/jurusan", all(
             all(x in baca(f"app/src/main/res/layout/{n}.xml") for x in (
                 "@+id/widget_remaining", "@+id/widget_next_eta",
@@ -528,44 +536,58 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in compact_wajib:
         if not ok:
             masalah.append(f"Widget 2x2 v4.14 hilang: {nama}")
-    # Widget glass OriginOS v4.15: Wahyu menilai background Sailfish
-    # kurang elegan; khusus widget diganti kaca buram OriginOS yang
-    # tetap interaktif cuaca/jam secara samar di dalam kaca.
+    # Widget glass OriginOS v4.16: Wahyu melihat v4.15, menilai
+    # background interaktif tidak elegan dan mengganggu; khusus
+    # widget kini kaca buram murni statis, adegan dinamis dibuang.
     glass_bg = baca("app/src/main/res/drawable/widget_background.xml")
     glass_preview = baca("app/src/main/res/drawable/widget_preview_scene.xml")
+    glass_button = baca("app/src/main/res/drawable/widget_glass_button.xml")
+    layout_glass = "".join(baca(f"app/src/main/res/layout/{n}.xml") for n in semua_layout)
+    preview_glass = "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
+    istilah_dinamis = ("matahari", "bulan", "awan", "hujan", "salju", "kabut",
+                       "bintang", "petir", "ambience", "interaktif")
     glass_wajib = [
         ("scene glass OriginOS frost+sheen+tepi", all(x in scene for x in (
-            "glass ala OriginOS", "drawFrostedGlass", "drawEdgeHighlight",
-            "glassRadiusFraction", "specular"))),
-        ("scene cuaca interaktif di dalam kaca", all(x in scene for x in (
-            "modeOf", "phaseOf", "orbGlow", '"rain"', '"snow"', '"fog"',
-            "frame"))),
-        ("scene tanpa Sailfish", "Sailfish" not in scene
-            and "Sailfish" not in widget_provider
-            and "Sailfish" not in strings),
+            "Glass OriginOS kaca buram murni statis", "drawFrostedGlass",
+            "drawEdgeHighlight", "glassRadiusFraction", "specular"))),
+        ("scene tanpa adegan latar dinamis", all(x not in scene.lower() for x in istilah_dinamis)
+            and all(x not in scene for x in ("modeOf", "phaseOf", "paletteFor", "orbGlow", "frame"))),
+        ("provider/store tanpa adegan latar dinamis", all(
+            x not in (widget_provider + widget_store).lower() for x in istilah_dinamis)
+            and all(x not in (widget_provider + widget_store) for x in (
+                "KEY_WX", "KEY_FRAME", "maybeFetchWeather", "weatherCode"))),
+        ("drawable tanpa adegan latar dinamis", all(
+            x not in (glass_bg + glass_preview + glass_button).lower() for x in istilah_dinamis)),
+        ("strings/layout tanpa label dinamis", all(
+            x not in (strings + layout_glass + preview_glass).lower() for x in istilah_dinamis)),
         ("drawable dasar kaca membulat+highlight", all(x in glass_bg for x in (
-            'android:radius="28dp"', "#59FFFFFF", "glass ala OriginOS"))),
+            'android:radius="28dp"', "#59FFFFFF", "kaca buram murni statis",
+            "#E6142638", "#E623445C", "#E610202F"))),
         ("pratinjau glass frost sheen tepi", all(x in glass_preview for x in (
-            "glass ala OriginOS", "#26FFFFFF", "#1CFFFFFF", "#73FFFFFF",
-            "#B3FFFFFF"))),
-        ("deskripsi picker glass OriginOS", strings.count("glass OriginOS") >= 6),
-        ("semua layout label glass", all(
-            "Glass OriginOS" in baca(f"app/src/main/res/layout/{n}.xml")
-            and "glass OriginOS" in baca(f"app/src/main/res/layout/preview_{n}.xml")
+            "kaca buram murni statis", "#26FFFFFF", "#1CFFFFFF", "#73FFFFFF",
+            "#B3FFFFFF", "#142638", "#23445C", "#10202F"))),
+        ("tombol refresh kaca semua varian", 'android:shape="oval"' in glass_button
+            and "#66FFFFFF" in glass_button
+            and layout_glass.count("@drawable/widget_glass_button") >= 6),
+        ("deskripsi picker glass kaca buram", strings.count("glass OriginOS kaca buram") >= 6),
+        ("semua layout label glass kaca buram", all(
+            "Glass OriginOS kaca buram" in baca(f"app/src/main/res/layout/{n}.xml")
+            and "glass OriginOS kaca buram" in baca(f"app/src/main/res/layout/preview_{n}.xml")
             for n in semua_layout)),
     ]
     for nama, ok in glass_wajib:
         if not ok:
-            masalah.append(f"Widget glass OriginOS v4.15 hilang: {nama}")
+            masalah.append(f"Widget glass OriginOS v4.16 hilang: {nama}")
     catatan.append(
-        "Widget glass OriginOS v4.15 diperiksa: frost translusen, "
-        "sheen diagonal, highlight tepi + specular, sudut membulat "
-        "besar, cuaca/jam samar di dalam kaca, tanpa Sailfish.")
+        "Widget glass OriginOS v4.16 diperiksa: kaca buram murni statis, "
+        "frost translusen, sheen diagonal halus, highlight tepi + "
+        "specular, sudut membulat besar, tombol kaca, tanpa adegan "
+        "latar dinamis di renderer/penyimpanan/payload/drawable/deskripsi.")
     catatan.append(
         "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
         "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "
         "refresh sebaris judul, teks terpanjang muat 152dp.")
-    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, glass OriginOS interaktif visual + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh, payload sisa truk/estimasi.")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, glass OriginOS kaca buram statis + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh kaca, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
         ("index wadah + kontrol peta", all(x in idx for x in (

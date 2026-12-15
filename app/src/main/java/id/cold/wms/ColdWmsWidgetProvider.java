@@ -13,18 +13,17 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.Calendar;
-import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.14. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.16. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
- *  Background bitmap native ala Sailfish: ambience gelap dan samar
- *  mengikuti cuaca/jam secara visual saja, tanpa teks cuaca/suhu/
- *  lokasi/live/cache dan tanpa gambar kendaraan, dengan garis progres
- *  tipis mengikuti rit (0/10 kosong, 5/10 separuh, 10/10 penuh +
- *  상차 완료 · Selesai). Ketuk widget membuka aplikasi ke Dispatch;
- *  tombol refresh menggambar ulang ambience + cuaca bila basi. Tanpa data
+ *  Background bitmap native glass OriginOS kaca buram murni statis:
+ *  gradasi translusen lembut, frost, sheen halus, highlight tepi,
+ *  sudut membulat, tanpa adegan latar dinamis dan tanpa gambar
+ *  kendaraan, dengan garis progres tipis mengikuti rit (0/10 kosong,
+ *  5/10 separuh, 10/10 penuh + 상차 완료 · Selesai). Ketuk widget
+ *  membuka aplikasi ke Dispatch; tombol refresh menggambar ulang
+ *  data tersimpan. Tanpa data
  *  tersimpan hanya petunjuk membuka aplikasi, tanpa angka palsu. */
 public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
@@ -53,7 +52,6 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                 catch (Exception ignored) {}
             }
         }
-        ColdWmsWidgetStore.maybeFetchWeather(context, false);
         ColdWmsWidgetStore.scheduleTick(context);
     }
 
@@ -73,15 +71,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (intent != null && ColdWmsWidgetStore.ACTION_REFRESH.equals(intent.getAction())) {
-            // Refresh/tik: majukan frame ambience (awan/hujan/salju
-            // bergeser antar pembaruan), ambil cuaca bila basi,
-            // gambar ulang semua varian.
-            SharedPreferences prefs = context.getSharedPreferences(
-                    ColdWmsWidgetStore.PREFS, Context.MODE_PRIVATE);
-            prefs.edit().putLong(ColdWmsWidgetStore.KEY_FRAME,
-                    prefs.getLong(ColdWmsWidgetStore.KEY_FRAME, 0L) + 1L).apply();
+            // Refresh/tik: gambar ulang semua varian dari data tersimpan.
             ColdWmsWidgetStore.updateAll(context);
-            ColdWmsWidgetStore.maybeFetchWeather(context, true);
         }
     }
 
@@ -183,26 +174,13 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         int total = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_TOTAL, 0);
         boolean done = hasData && ColdWmsWidgetScene.isDone(selesai, total);
 
-        // Ambience cuaca Sailfish + garis progres sebagai background full.
+        // Glass OriginOS kaca buram statis + garis progres sebagai background full.
         try {
             ColdWmsWidgetScene.Data d = new ColdWmsWidgetScene.Data();
             d.hasData = hasData;
             d.ritSelesai = selesai;
             d.ritTotal = total;
             d.kind = kind;
-            d.weatherCode = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CODE, -1);
-            d.isDay = prefs.getInt(ColdWmsWidgetStore.KEY_WX_IS_DAY, -1);
-            d.cloudCover = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CLOUD, 0);
-            d.precip = prefs.getFloat(ColdWmsWidgetStore.KEY_WX_PRECIP, 0f);
-            d.wind = prefs.getFloat(ColdWmsWidgetStore.KEY_WX_WIND, 0f);
-            d.sunriseMin = prefs.getInt(ColdWmsWidgetStore.KEY_WX_SUNRISE, 456);
-            d.sunsetMin = prefs.getInt(ColdWmsWidgetStore.KEY_WX_SUNSET, 1038);
-            Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
-            d.nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-            // Frame dari menit berjalan + ketukan refresh: gerakan kecil
-            // antar pembaruan tanpa animasi terus-menerus.
-            d.frame = System.currentTimeMillis() / 60000L
-                    + prefs.getLong(ColdWmsWidgetStore.KEY_FRAME, 0L);
             int[] size = sceneSize(kind, options,
                     context.getResources().getDisplayMetrics().density);
             views.setImageViewBitmap(R.id.widget_scene,
@@ -220,7 +198,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_scene, pending); }
         catch (Exception ignored) {}
 
-        // Tombol refresh: gambar ulang ambience + cuaca bila basi.
+        // Tombol refresh kaca: gambar ulang data tersimpan.
         Intent refresh = new Intent(context, providerClass);
         refresh.setAction(ColdWmsWidgetStore.ACTION_REFRESH);
         PendingIntent refreshPending = PendingIntent.getBroadcast(

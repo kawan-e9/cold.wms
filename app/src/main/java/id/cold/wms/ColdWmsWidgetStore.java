@@ -12,20 +12,13 @@ import android.os.SystemClock;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 
-/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.14.
+/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.16.
  *  Isi utama: sisa truk/rit, truk berikutnya + estimasi jam datang dari
- *  jadwal antrean, daftar antrean, stok, progres rit, dan data cuaca
- *  untuk background ambience Sailfish visual saja (tanpa teks cuaca). Cuaca datang dari
- *  aplikasi (sky.js, Open-Meteo) lewat payload, atau diambil native
- *  secara hemat bila basi (>10 menit) saat widget diperbarui/diketuk
- *  refresh. Bukan seluruh state aplikasi; nomor HP supir tidak ikut
- *  disimpan. */
+ *  jadwal antrean, daftar antrean, stok, dan progres rit. Background
+ *  widget glass OriginOS kaca buram murni statis, jadi tidak ada data
+ *  latar dinamis yang disimpan atau diambil. Bukan seluruh state
+ *  aplikasi; nomor HP supir tidak ikut disimpan. */
 public final class ColdWmsWidgetStore {
     public static final String PREFS = "cold_wms_widget";
     public static final String KEY_HAS_DATA = "has_data";
@@ -41,24 +34,8 @@ public final class ColdWmsWidgetStore {
     public static final String KEY_NEXT_ETA = "next_eta_label";
     public static final String KEY_NEXT_DETAIL = "next_detail";
     public static final String KEY_QUEUE_JSON = "queue_json";
-    public static final String KEY_WX_CODE = "wx_code";
-    public static final String KEY_WX_IS_DAY = "wx_is_day";
-    public static final String KEY_WX_CLOUD = "wx_cloud";
-    public static final String KEY_WX_PRECIP = "wx_precip";
-    public static final String KEY_WX_WIND = "wx_wind";
-    public static final String KEY_WX_SUNRISE = "wx_sunrise_min";
-    public static final String KEY_WX_SUNSET = "wx_sunset_min";
-    public static final String KEY_WX_AT = "wx_at";
-    public static final String KEY_FRAME = "scene_frame";
 
     public static final String ACTION_REFRESH = "id.cold.wms.WIDGET_REFRESH";
-    private static final long WX_STALE_MS = 600000L;
-    private static final long WX_FORCE_MIN_MS = 30000L;
-    private static final String WX_URL =
-            "https://api.open-meteo.com/v1/forecast?latitude=36.94&longitude=127.69"
-            + "&current=weather_code,is_day,cloud_cover,precipitation,rain,snowfall,"
-            + "wind_speed_10m,wind_direction_10m"
-            + "&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1";
 
     private ColdWmsWidgetStore() {}
 
@@ -92,27 +69,11 @@ public final class ColdWmsWidgetStore {
                     .putString(KEY_NEXT_ETA, o.optString("nextEtaLabel", ""))
                     .putString(KEY_NEXT_DETAIL, o.optString("nextDetail", ""))
                     .putString(KEY_QUEUE_JSON, queue == null ? "[]" : queue.toString());
-            JSONObject wx = o.optJSONObject("weather");
-            if (wx != null && wx.has("code")) {
-                long at = wx.optLong("at", 0L);
-                long prevAt = prefs.getLong(KEY_WX_AT, 0L);
-                if (at >= prevAt) {
-                    ed.putInt(KEY_WX_CODE, wx.optInt("code", -1))
-                      .putInt(KEY_WX_IS_DAY, wx.optInt("isDay", -1))
-                      .putInt(KEY_WX_CLOUD, wx.optInt("cloud", 0))
-                      .putFloat(KEY_WX_PRECIP, (float) wx.optDouble("precip", 0))
-                      .putFloat(KEY_WX_WIND, (float) wx.optDouble("wind", 0))
-                      .putInt(KEY_WX_SUNRISE, wx.optInt("sunriseMin", 456))
-                      .putInt(KEY_WX_SUNSET, wx.optInt("sunsetMin", 1038))
-                      .putLong(KEY_WX_AT, at);
-                }
-            }
             ed.apply();
         } catch (Exception ignored) {
             return;
         }
         updateAll(context);
-        maybeFetchWeather(context, false);
     }
 
     /** Kompatibilitas payload lama. */
@@ -153,8 +114,8 @@ public final class ColdWmsWidgetStore {
     }
 
     /** Tik berkala hemat 15 menit (tidak eksak, dibatch Android) agar
-     *  ambience cuaca/garis progres dan estimasi segar tanpa membuka
-     *  aplikasi. Bukan animasi terus-menerus. */
+     *  estimasi dan garis progres segar tanpa membuka aplikasi.
+     *  Background kaca buramnya statis. */
     public static void scheduleTick(Context context) {
         try {
             AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -169,68 +130,4 @@ public final class ColdWmsWidgetStore {
         } catch (Exception ignored) {}
     }
 
-    /** Ambil cuaca Open-Meteo native di latar bila basi. Hemat: paling
-     *  sering 10 menit sekali; refresh manual minimal jeda 30 detik. */
-    public static void maybeFetchWeather(final Context context, boolean force) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long at = prefs.getLong(KEY_WX_AT, 0L);
-        long age = System.currentTimeMillis() - at;
-        if (at > 0 && age < (force ? WX_FORCE_MIN_MS : WX_STALE_MS)) return;
-        final Context app = context.getApplicationContext();
-        new Thread(new Runnable() {
-            @Override public void run() {
-                HttpURLConnection conn = null;
-                try {
-                    conn = (HttpURLConnection) new URL(WX_URL).openConnection();
-                    conn.setConnectTimeout(6000);
-                    conn.setReadTimeout(8000);
-                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.14");
-                    if (conn.getResponseCode() != 200) return;
-                    StringBuilder sb = new StringBuilder();
-                    BufferedReader br = new BufferedReader(new InputStreamReader(
-                            conn.getInputStream(), StandardCharsets.UTF_8));
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
-                    br.close();
-                    JSONObject root = new JSONObject(sb.toString());
-                    JSONObject cur = root.getJSONObject("current");
-                    JSONObject daily = root.optJSONObject("daily");
-                    int sunrise = 456, sunset = 1038;
-                    if (daily != null) {
-                        sunrise = minutesOf(daily.optJSONArray("sunrise"), sunrise);
-                        sunset = minutesOf(daily.optJSONArray("sunset"), sunset);
-                    }
-                    app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                            .putInt(KEY_WX_CODE, cur.optInt("weather_code", -1))
-                            .putInt(KEY_WX_IS_DAY, cur.optInt("is_day", -1))
-                            .putInt(KEY_WX_CLOUD, cur.optInt("cloud_cover", 0))
-                            .putFloat(KEY_WX_PRECIP, (float) cur.optDouble("precipitation", 0))
-                            .putFloat(KEY_WX_WIND, (float) cur.optDouble("wind_speed_10m", 0))
-                            .putInt(KEY_WX_SUNRISE, sunrise)
-                            .putInt(KEY_WX_SUNSET, sunset)
-                            .putLong(KEY_WX_AT, System.currentTimeMillis())
-                            .apply();
-                    updateAll(app);
-                } catch (Exception ignored) {
-                    // Cuaca gagal: ambience memakai data cuaca lama secara visual saja.
-                } finally {
-                    if (conn != null) conn.disconnect();
-                }
-            }
-        }).start();
-    }
-
-    private static int minutesOf(JSONArray arr, int fallback) {
-        try {
-            if (arr == null || arr.length() == 0) return fallback;
-            String iso = arr.optString(0, "");
-            int t = iso.indexOf('T');
-            if (t < 0 || iso.length() < t + 6) return fallback;
-            int h = Integer.parseInt(iso.substring(t + 1, t + 3));
-            int m = Integer.parseInt(iso.substring(t + 4, t + 6));
-            return h * 60 + m;
-        } catch (Exception e) {
-            return fallback;
-        }
-    }
 }

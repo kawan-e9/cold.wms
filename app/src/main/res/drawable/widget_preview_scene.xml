@@ -1,23 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pratinjau widget v4.15: glass ala OriginOS. Kaca buram gelap,
-     frost atas, sheen diagonal halus, pendaran matahari, awan samar,
-     highlight tepi, garis progres tipis. Tanpa kendaraan/emoji.
-     Dipakai layout pratinjau agar picker vivo tidak menampilkan kosong. -->
+<!-- Pratinjau widget v4.16: glass OriginOS kaca buram murni statis.
+     Gradasi translusen lembut, frost atas, sheen diagonal halus,
+     highlight tepi, garis progres tipis. Tanpa adegan latar dinamis,
+     kendaraan, atau emoji. Dipakai layout pratinjau agar picker vivo
+     tidak menampilkan kosong. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp" android:height="150dp"
     android:viewportWidth="320" android:viewportHeight="150">
-    <!-- isi kaca: gradasi langit berlapis -->
-    <path android:fillColor="#0E2A42" android:pathData="M0,0h320v150h-320z"/>
-    <path android:fillColor="#1B4A66" android:pathData="M0,86L320,26v124h-320z"/>
-    <path android:fillColor="#123650" android:pathData="M0,122L320,72v78h-320z"/>
-    <!-- pendaran matahari samar kanan atas -->
-    <path android:fillColor="#26FFD94D" android:pathData="M282,26a34,34 0,1 1,-0.1 0z"/>
-    <path android:fillColor="#40FFD94D" android:pathData="M282,26a20,20 0,1 1,-0.1 0z"/>
-    <path android:fillColor="#99FFD94D" android:pathData="M282,26a9,9 0,1 1,-0.1 0z"/>
-    <!-- awan buram berlapis -->
-    <path android:fillColor="#14FFFFFF" android:pathData="M30,36h96a11,11 0,0 1,-4 21h-88a11,11 0,0 1,-4 -21z"/>
-    <path android:fillColor="#24FFFFFF" android:pathData="M38,38h80a9,9 0,0 1,-3 17h-74a9,9 0,0 1,-3 -17z"/>
-    <path android:fillColor="#17FFFFFF" android:pathData="M172,60h112a10,10 0,0 1,-4 19h-104a10,10 0,0 1,-4 -19z"/>
+    <!-- isi kaca buram statis: gradasi diagonal lembut -->
+    <path android:fillColor="#142638" android:pathData="M0,0h320v150h-320z"/>
+    <path android:fillColor="#23445C" android:pathData="M0,86L320,26v124h-320z"/>
+    <path android:fillColor="#10202F" android:pathData="M0,122L320,72v78h-320z"/>
     <!-- frost atas kaca -->
     <path android:fillColor="#26FFFFFF" android:pathData="M0,0h320v34L0,58z"/>
     <path android:fillColor="#14FFFFFF" android:pathData="M0,58L320,34v22L0,84z"/>

@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.15";
+    var APP_VERSION = "4.16";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -1172,23 +1172,6 @@
                     pallets: getTotalItemPallets(it)
                 };
             });
-            /* Data cuaca dari sky.js hanya untuk background ambience
-               Sailfish widget secara visual; widget tidak menampilkan
-               teks cuaca, suhu, lokasi, atau live/cache. */
-            var wxState = (window.ColdWmsWeather && window.ColdWmsWeather.getState)
-                ? window.ColdWmsWeather.getState() : null;
-            var wx = wxState && wxState.weather ? wxState.weather : null;
-            function wxMinutes(iso, fallback) {
-                var m = iso ? /T(\d{2}):(\d{2})/.exec(iso) : null;
-                return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
-            }
-            var weatherPayload = wx ? {
-                code: wx.code, isDay: wx.isDay, cloud: wx.cloud,
-                precip: wx.precip, wind: wx.wind,
-                sunriseMin: wxMinutes(wx.sunrise, 456),
-                sunsetMin: wxMinutes(wx.sunset, 1038),
-                at: wx.at
-            } : null;
             var payload = {
                 sisaFisik: Math.round(Number(sum.totalClosing) || 0),
                 sisaTruk: pend,
@@ -1203,8 +1186,7 @@
                 nextDetail: next ? [next.plate || "", next.driver || "",
                     getTotalItemPallets(next) + "P", formatItemRoomSummary(next)]
                     .filter(Boolean).join(" · ") : "",
-                queue: queue,
-                weather: weatherPayload
+                queue: queue
             };
             var signature = JSON.stringify(payload);
             if (signature === lastWidgetSignature) return;
@@ -4361,7 +4343,6 @@
         }
     };
 
-    window.__coldWmsPublishWidget = publishWidgetData;
     setInterval(publishWidgetData, 60000);
     window.addEventListener("scroll", updateFloatTop, { passive: true });
     updateFloatTop();
