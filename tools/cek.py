@@ -54,8 +54,9 @@ Pemeriksaan:
  17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
      tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
      ellipsis dan geometri teks terpanjang muat di ukuran minimum.
- 18. Keadaan selesai widget v4.18: satu pesan selesai saja di semua
-     varian, tanpa duplikat antrean selesai/tidak ada truk menunggu.
+ 18. Keadaan selesai widget v4.19: satu pesan selesai saja di semua
+     varian, tanpa duplikat, dan pesan 2x2 dua baris utuh tanpa
+     kata Selesai kepotong.
  19. Widget tekstur aplikasi dalam v4.17: background semua varian
      kartu iOS terang aplikasi Cold WMS (putih kebiruan datar,
      border slate lembut, teks slate gelap, aksen biru/teal,
@@ -378,11 +379,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.18 code 49", app_v == "4.18" and man_code == "49"),
+        ("versi 4.19 code 50", app_v == "4.19" and man_code == "50"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.18 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.19 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -481,6 +482,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         m = re.search(r'android:id="@\+id/' + view_id + r'"[^>]*android:textSize="([0-9.]+)sp"',
                       layout, re.S)
         return float(m.group(1)) if m else 0
+    def blok_view(layout, view_id):
+        m = re.search(r'<TextView[^>]*android:id="@\+id/' + view_id + r'"[^>]*/>', layout, re.S)
+        return m.group(0) if m else ""
     def lebar_kiraan(teks, sp):
         # Faktor konservatif lebar glyph terhadap ukuran font:
         # Hangul penuh, Latin/digit sempit, spasi/tanda baca lebih sempit.
@@ -505,7 +509,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("estimasi", "±15:00 · 12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
         ("estimasi lewat", "15:00 · +12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
         ("rit", "Rit 10/10 · 100%", ukuran_teks(compact_layout, "widget_progress_text")),
-        ("selesai", "상차 완료 · Selesai", ukuran_teks(compact_layout, "widget_done")),
+        ("selesai baris 1", "상차 완료 ·", ukuran_teks(compact_layout, "widget_done")),
+        ("selesai baris 2", "Selesai", ukuran_teks(compact_layout, "widget_done")),
     ]
     compact_wajib = [
         ("2x2 target dan minimum anti-kepotong", all(x in compact_info for x in (
@@ -531,11 +536,13 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("2x2 estimasi ringkas provider", "compactEtaLabel" in widget_provider
             and '"Belum estimasi"' in widget_provider
             and 'out.replace("j ", "j")' in widget_provider),
-        ("2x2 selesai satu pesan utuh", all(x in widget_provider for x in (
-            '"상차 완료 · Selesai"',
+        ("2x2 selesai satu pesan utuh dua baris", all(x in widget_provider for x in (
+            '"상차 완료 ·\\nSelesai"',
             "R.id.widget_next_center, View.GONE",
             "R.id.widget_next_eta, View.GONE",
-            "R.id.widget_done, View.VISIBLE"))),
+            "R.id.widget_done, View.VISIBLE"))
+            and 'android:maxLines="2"' in blok_view(compact_layout, "widget_done")
+            and "android:ellipsize" not in blok_view(compact_layout, "widget_done")),
         ("2x2 preview cermin isi", all(x in compact_preview for x in (
             "1 truk", "시흥1(쿠팡)", "±15:00 · 38m", "Rit 9/10 · 90%",
             "@drawable/ic_widget_refresh"))),
@@ -615,7 +622,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         "gelap, aksen biru/teal, tombol pil putih, tanpa efek cahaya "
         "dan tanpa adegan latar dinamis di renderer/penyimpanan/"
         "payload/drawable/layout/deskripsi.")
-    # Keadaan selesai v4.18: screenshot Wahyu strip dobel
+    # Keadaan selesai v4.18/v4.19: screenshot Wahyu strip dobel
     # "상차 완료 · antrean selesai" + "상차 완료 · Selesai 10/10",
     # 2x2 "0 truk" + "Tidak ada truk menunggu" + "Antrean selesai"
     # kepotong. Satu pesan selesai saja di semua enam varian.
@@ -641,15 +648,31 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("strip selesai muat satu baris", lebar_kiraan(
             "상차 완료 · Selesai · Rit 10/10", 13) <= 320 - 12 - 42),
         ("mini selesai muat satu baris", lebar_kiraan(
-            "상차 완료 · 10/10", 13) <= 160 - 12 - 38),
+            "상차 완료 · 10/10", 12) <= 160 - 12 - 38),
+        ("2x2 selesai dua baris eksplisit tanpa ellipsis",
+            '"상차 완료 ·\\nSelesai"' in widget_provider
+            and 'android:maxLines="2"' in blok_view(compact_layout, "widget_done")
+            and "android:ellipsize" not in blok_view(compact_layout, "widget_done")
+            and lebar_kiraan("상차 완료 ·", 17) <= compact_inner_dp
+            and lebar_kiraan("Selesai", 17) <= compact_inner_dp),
+        ("lebar selesai utuh di samping 0 truk",
+            "COMPLEX_UNIT_SP, 20f" in widget_provider
+            and lebar_kiraan("상차 완료 · Selesai", 20) <= 320 - 28 - 60),
+        ("daftar selesai utuh di samping 0 truk",
+            lebar_kiraan("상차 완료 · Selesai", 16) <= 320 - 28 - 60),
+        ("stok selesai dua baris tanpa ellipsis",
+            'android:maxLines="2" android:text="상차 완료 · Selesai"' in baca(
+                "app/src/main/res/layout/widget_cold_wms.xml")
+            and lebar_kiraan("상차 완료 · Selesai", 15) <= 320 - 28),
     ]
     for nama, ok in selesai_wajib:
         if not ok:
-            masalah.append(f"Keadaan selesai widget v4.18 hilang: {nama}")
+            masalah.append(f"Keadaan selesai widget v4.19 hilang: {nama}")
     catatan.append(
-        "Keadaan selesai widget v4.18 diperiksa: satu pesan selesai "
+        "Keadaan selesai widget v4.19 diperiksa: satu pesan selesai "
         "di enam varian, strip/mini satu baris, 2x2 judul + 0 truk + "
-        "Rit + pesan selesai utuh, tanpa duplikat antrean selesai.")
+        "Rit + pesan selesai dua baris eksplisit utuh tanpa ellipsis, "
+        "lebar/daftar/stok utuh, tanpa duplikat antrean selesai.")
     catatan.append(
         "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
         "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "

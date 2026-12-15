@@ -805,3 +805,23 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
 - `tools/cek.py` menolak frasa selesai duplikat kembali dan
   memeriksa geometri strip/mini/2×2 keadaan selesai.
 - Versi sinkron v4.18/versionCode 49, cache `cold-wms-v4.18-0`.
+
+### v4.19: pesan selesai widget 2×2 utuh dua baris
+
+- Screenshot Wahyu: widget 2×2 keadaan selesai hanya tampil
+  "상차 완료 ·", kata "Selesai" hilang/kepotong walau ruang kosong
+  masih banyak. Akarnya `widget_done` 2×2 `maxLines=1` tanpa
+  ellipsis, sehingga teks yang tidak muat satu baris di launcher
+  terpotong keras, bukan membungkus ke baris berikutnya.
+- Pesan selesai 2×2 kini dua baris eksplisit
+  "상차 완료 ·" / "Selesai" (`maxLines=2`, tanpa ellipsis), di bawah
+  0 truk besar dan Rit 10/10 · 100%, garis progres penuh, tekstur
+  kartu aplikasi dalam dipertahankan.
+- Audit varian lain keadaan selesai tetap satu pesan utuh tanpa
+  dobel: strip satu baris dengan rit, mini satu baris 12sp,
+  lebar pesan di field utama dikecilkan ke 20sp agar utuh di
+  samping 0 truk (ukuran normal 25sp direset tiap update),
+  daftar pesan 16sp di field utama, stok pesan `maxLines=2`.
+- `tools/cek.py` mewajibkan dua baris eksplisit 2×2, geometri
+  keadaan selesai enam varian, dan menolak regresi satu baris.
+- Versi sinkron v4.19/versionCode 50, cache `cold-wms-v4.19-0`.

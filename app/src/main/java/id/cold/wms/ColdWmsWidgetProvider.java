@@ -14,7 +14,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Basis semua varian App Widget Cold WMS v4.18. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.19. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native tekstur kartu aplikasi dalam: putih
@@ -207,9 +207,12 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_refresh, refreshPending); }
         catch (Exception ignored) {}
 
-        // Keadaan selesai v4.18: satu pesan selesai saja di semua
+        // Keadaan selesai v4.19: satu pesan selesai saja di semua
         // varian. Field jurusan/estimasi/antrean yang dulu mengulang
         // pesan yang sama disembunyikan di bawah, bukan ditulis ulang.
+        // Khusus 2x2 pesan diputus dua baris eksplisit: maxLines=1
+        // tanpa ellipsis dulu memotong kata "Selesai" di launcher
+        // Wahyu walau ruang vertikal masih banyak.
         setVisibility(views, R.id.widget_done, View.GONE);
         if (done) {
             String doneText;
@@ -217,6 +220,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                 doneText = "상차 완료 · Selesai · Rit " + selesai + "/" + total;
             } else if (kind == ColdWmsWidgetScene.KIND_MINI) {
                 doneText = "상차 완료 · " + selesai + "/" + total;
+            } else if (kind == ColdWmsWidgetScene.KIND_COMPACT) {
+                doneText = "상차 완료 ·\nSelesai";
             } else {
                 doneText = "상차 완료 · Selesai";
             }
@@ -255,6 +260,11 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setProgressBar(R.id.widget_progress, 100, persen, false); }
         catch (Exception ignored) {}
 
+        // Ukuran field utama lebar direset; keadaan selesai mengecilkan
+        // sedikit agar pesan utuh tidak kena ellipsis di samping 0 truk.
+        try { views.setTextViewTextSize(R.id.widget_next_center,
+                android.util.TypedValue.COMPLEX_UNIT_SP, 25f); }
+        catch (Exception ignored) {}
         // Reset visibilitas field inti sebelum keadaan khusus.
         setVisibility(views, R.id.widget_next_center, View.VISIBLE);
         setVisibility(views, R.id.widget_next_eta, View.VISIBLE);
@@ -276,6 +286,9 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                 setVisibility(views, R.id.widget_next_eta, View.GONE);
                 setVisibility(views, R.id.widget_done, View.VISIBLE);
             } else if (kind == ColdWmsWidgetScene.KIND_WIDE) {
+                try { views.setTextViewTextSize(R.id.widget_next_center,
+                        android.util.TypedValue.COMPLEX_UNIT_SP, 20f); }
+                catch (Exception ignored) {}
                 setText(views, R.id.widget_next_center, "상차 완료 · Selesai");
                 setVisibility(views, R.id.widget_next_eta, View.GONE);
                 setVisibility(views, R.id.widget_next_detail, View.GONE);
