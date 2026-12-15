@@ -704,3 +704,27 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   memeriksa geometri teks terpanjang 2×2 dan menolak Diperbarui/
   ellipsis/teks kecil kembali.
 - Versi sinkron v4.14/versionCode 45, cache `cold-wms-v4.14-0`.
+
+### v4.15: widget glass ala OriginOS interaktif
+
+- Wahyu menilai background interaktif widget kurang elegan dan
+  meminta glass ala OriginOS khusus widget, tetap interaktif.
+  Ambience Sailfish diganti kaca buram gelap elegan di semua enam
+  varian: lapisan frost translusen dari atas, sheen diagonal
+  bertepi lembut, highlight tepi perimeter + specular lengkung
+  atas, sudut membulat besar, bayangan dalam dasar sangat tipis.
+- Cuaca/jam tetap hidup samar di dalam kaca: gradasi langit tiga
+  titik mengikuti fase, pendaran matahari/bulan mengikuti jam,
+  awan buram berlapis, hujan/salju/kabut/petir/bintang lebih halus
+  dan lebih samar dari sebelumnya. Tanpa teks cuaca/suhu/lokasi/
+  live/cache, tanpa gambar kendaraan.
+- Teks tetap kontras tinggi (scrim tipis sisi teks + palet kaca
+  selalu gelap), 2×2 besar utuh tanpa ellipsis/Diperbarui, garis
+  progres lebih tipis elegan. Pratinjau picker dan drawable dasar
+  digambar ulang glass; deskripsi picker menyebut glass OriginOS.
+- Semua varian tetap bisa ditambahkan, layout hanya view
+  RemoteViews sah tanpa `<Space>`, bitmap dibatasi 140.000 piksel,
+  import KakaoTalk terang, panel peta, ikon SVG, data/rumus
+  dipertahankan. `tools/cek.py` menolak Sailfish kembali dan
+  mewajibkan frost/sheen/highlight tepi glass.
+- Versi sinkron v4.15/versionCode 46, cache `cold-wms-v4.15-0`.

@@ -53,6 +53,10 @@ Pemeriksaan:
  17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
      tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
      ellipsis dan geometri teks terpanjang muat di ukuran minimum.
+ 18. Widget glass OriginOS v4.15: background semua varian kaca
+     buram elegan (frost translusen, sheen diagonal, highlight
+     tepi, sudut membulat besar) dengan cuaca/jam interaktif samar
+     di dalam kaca, tanpa teks cuaca dan tanpa ambience Sailfish.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -362,11 +366,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.14 code 45", app_v == "4.14" and man_code == "45"),
+        ("versi 4.15 code 46", app_v == "4.15" and man_code == "46"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8-v4.14 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8-v4.15 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -408,7 +412,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             + "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
             + baca("app/src/main/res/drawable/widget_preview_scene.xml")
             + strings).lower()),
-        ("palet Sailfish selalu gelap", "luminance" in scene
+        ("palet kaca selalu gelap", "luminance" in scene
             and "0xFF0A2438" in scene and "0xFF1E4A63" in scene
             and "0xFFBFE3F5" not in scene),
         ("semua varian sisa/estimasi/progres/jurusan", all(
@@ -524,11 +528,44 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in compact_wajib:
         if not ok:
             masalah.append(f"Widget 2x2 v4.14 hilang: {nama}")
+    # Widget glass OriginOS v4.15: Wahyu menilai background Sailfish
+    # kurang elegan; khusus widget diganti kaca buram OriginOS yang
+    # tetap interaktif cuaca/jam secara samar di dalam kaca.
+    glass_bg = baca("app/src/main/res/drawable/widget_background.xml")
+    glass_preview = baca("app/src/main/res/drawable/widget_preview_scene.xml")
+    glass_wajib = [
+        ("scene glass OriginOS frost+sheen+tepi", all(x in scene for x in (
+            "glass ala OriginOS", "drawFrostedGlass", "drawEdgeHighlight",
+            "glassRadiusFraction", "specular"))),
+        ("scene cuaca interaktif di dalam kaca", all(x in scene for x in (
+            "modeOf", "phaseOf", "orbGlow", '"rain"', '"snow"', '"fog"',
+            "frame"))),
+        ("scene tanpa Sailfish", "Sailfish" not in scene
+            and "Sailfish" not in widget_provider
+            and "Sailfish" not in strings),
+        ("drawable dasar kaca membulat+highlight", all(x in glass_bg for x in (
+            'android:radius="28dp"', "#59FFFFFF", "glass ala OriginOS"))),
+        ("pratinjau glass frost sheen tepi", all(x in glass_preview for x in (
+            "glass ala OriginOS", "#26FFFFFF", "#1CFFFFFF", "#73FFFFFF",
+            "#B3FFFFFF"))),
+        ("deskripsi picker glass OriginOS", strings.count("glass OriginOS") >= 6),
+        ("semua layout label glass", all(
+            "Glass OriginOS" in baca(f"app/src/main/res/layout/{n}.xml")
+            and "glass OriginOS" in baca(f"app/src/main/res/layout/preview_{n}.xml")
+            for n in semua_layout)),
+    ]
+    for nama, ok in glass_wajib:
+        if not ok:
+            masalah.append(f"Widget glass OriginOS v4.15 hilang: {nama}")
+    catatan.append(
+        "Widget glass OriginOS v4.15 diperiksa: frost translusen, "
+        "sheen diagonal, highlight tepi + specular, sudut membulat "
+        "besar, cuaca/jam samar di dalam kaca, tanpa Sailfish.")
     catatan.append(
         "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
         "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "
         "refresh sebaris judul, teks terpanjang muat 152dp.")
-    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, ambience Sailfish visual + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh, payload sisa truk/estimasi.")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, glass OriginOS interaktif visual + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
         ("index wadah + kontrol peta", all(x in idx for x in (
