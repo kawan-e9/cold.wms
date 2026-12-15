@@ -660,3 +660,25 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   rapi, ikon SVG dipertahankan. `tools/cek.py` menolak input modal
   gelap kembali.
 - Versi sinkron v4.12/versionCode 43, cache `cold-wms-v4.12-0`.
+
+### v4.13: widget blank putih akar sebenarnya elemen Space
+
+- Sesudah v4.11/v4.12 strip tampil normal, tetapi varian
+  ringkas/lebar/besar/stok tetap kotak putih placeholder launcher.
+  Perbandingan layout: keempat varian blank memakai elemen
+  `<Space>` sebagai spacer, strip/mini tidak. `<Space>` bukan view
+  beranotasi `@RemoteView`, sehingga inflasi RemoteViews gagal di
+  proses launcher dan placeholder putih tampil. Kegagalan inflasi
+  di launcher tidak melempar exception ke aplikasi, jadi fallback
+  gelap v4.11 tidak pernah terpicu; exported receiver bukan akar
+  utamanya.
+- Perbaikan: spacer keempat layout diganti `LinearLayout` kosong
+  berbobot (view RemoteViews sah), pola layout mengikuti strip
+  yang terbukti bekerja. Semua enam varian, pratinjau, dan fallback
+  kini hanya memakai FrameLayout/LinearLayout/TextView/ImageView/
+  ProgressBar. `tools/cek.py` menolak view di luar daftar
+  RemoteViews, termasuk `<Space>` dan `<View>`.
+- Background Sailfish tanpa teks cuaca, isi sisa truk/estimasi/
+  jurusan/progres, garis progres tipis, import KakaoTalk terang
+  v4.12, panel peta, ikon SVG dipertahankan.
+- Versi sinkron v4.13/versionCode 44, cache `cold-wms-v4.13-0`.

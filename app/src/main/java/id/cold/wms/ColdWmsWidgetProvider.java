@@ -16,7 +16,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.11. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.13. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native ala Sailfish: ambience gelap dan samar
@@ -31,8 +31,14 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     public void onEnabled(Context context) {
         // Widget pertama dipasang: langsung gambar isi. Receiver wajib
         // exported=true agar broadcast APPWIDGET_UPDATE dari sistem/
-        // launcher vivo sampai; exported=false membuat widget baru
-        // berhenti di placeholder putih kosong (bug v4.10).
+        // launcher vivo sampai (perbaikan v4.11). Akar blank putih
+        // sebenarnya (v4.13): layout ringkas/lebar/besar/stok memakai
+        // elemen <Space>, yang BUKAN view beranotasi @RemoteView,
+        // sehingga inflasi RemoteViews gagal di proses launcher dan
+        // placeholder putih tampil; kegagalan itu tidak melempar
+        // exception ke aplikasi, jadi fallback tidak pernah terpicu.
+        // Strip/mini tanpa <Space> tampil normal. Spacer kini
+        // LinearLayout kosong; tools/cek.py menolak view non-RemoteViews.
         ColdWmsWidgetStore.updateAll(context);
     }
 

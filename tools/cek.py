@@ -41,9 +41,12 @@ Pemeriksaan:
      legenda grid, pil tujuan tidak tertutup tombol Atas/dock.
  14. Widget v4.11 simpel: tanpa teks cuaca/suhu/lokasi/live/cache di
      semua varian dan pratinjau; cuaca hanya ambience Sailfish visual.
- 15. Widget tidak blank putih: receiver exported=true agar broadcast
-     launcher sampai, onEnabled menggambar isi, fallback gelap bila
-     render gagal, initialLayout semua varian gelap berteks.
+ 15. Widget tidak blank putih: receiver exported=true, onEnabled
+     menggambar isi, fallback gelap, dan layout hanya memakai view
+     beranotasi @RemoteView. Elemen <Space> dilarang: inflasinya
+     gagal di proses launcher (placeholder putih) tanpa exception
+     ke aplikasi, akar blank varian ringkas/lebar/besar/stok v4.12
+     sementara strip/mini tanpa <Space> tampil normal.
  16. Input modal terang v4.12: kolom Import KakaoTalk dan input
      modal putih lain terang, bukan hitam pekat dari color-scheme
      dark akar; teks/kursor/placeholder/ikon kalender kontras.
@@ -356,7 +359,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.12 code 43", app_v == "4.12" and man_code == "43"),
+        ("versi 4.13 code 44", app_v == "4.13" and man_code == "44"),
     ]
     for nama, ok in background_wajib:
         if not ok:
@@ -427,6 +430,18 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "@drawable/widget_preview_scene" in baca(f"app/src/main/res/layout/{n}.xml")
             for n in semua_layout)),
         ("store update fallback per widget", "fallbackViews(context)" in widget_store),
+        # Akar blank putih v4.12: <Space> bukan @RemoteView, inflasi
+        # RemoteViews gagal di launcher. Semua layout widget,
+        # pratinjau, dan fallback hanya boleh memakai view RemoteViews.
+        ("layout widget hanya view RemoteViews tanpa Space", all(
+            set(re.findall(r"<([A-Za-z][A-Za-z0-9_.]*)",
+                           baca(f"app/src/main/res/layout/{n}.xml")))
+            <= {"FrameLayout", "LinearLayout", "RelativeLayout", "GridLayout",
+                "TextView", "ImageView", "ImageButton", "Button",
+                "ProgressBar", "Chronometer"}
+            for n in semua_layout
+            + [f"preview_{n}" for n in semua_layout]
+            + ["widget_cold_wms_fallback"])),
         ("teks widget satu baris ellipsize", all(
             baca(f"app/src/main/res/layout/{n}.xml").count('android:maxLines="1"') >= 3
             and 'android:ellipsize="end"' in baca(f"app/src/main/res/layout/{n}.xml")
