@@ -602,3 +602,69 @@ body { background: #020a12 !important; overscroll-behavior: auto; overflow-x: cl
 .route-map-pill.is-selected { background: #38bdf8; color: #020617; }
 .route-map-pill.is-pending { background: rgba(251,191,36,.18); color: #fde68a; }
 .route-map-pill.is-done { background: rgba(52,211,153,.18); color: #a7f3d0; }
+
+/* --- v4.12: input modal terang tidak hitam pekat ---
+   Akar bug screenshot: html color-scheme:dark (untuk anti-putih
+   overscroll) membuat kontrol form bawaan WebView/Chrome digambar
+   hitam, padahal modal Import KakaoTalk dan modal lain putih.
+   Kolom tempel/tanggal jadi hitam pekat, kursor sulit terlihat.
+   Perbaikan: semua modal iOS terang memakai color-scheme light dan
+   permukaan input terang eksplisit; input kaca terang di kartu
+   terang juga dikunci terang. Panel gelap Input Cepat tetap memakai
+   .dark-glass-control/.dark-glass-select dan tidak diubah. */
+.ios-modal-backdrop { color-scheme: light; }
+.ios-modal-backdrop input:not([type="hidden"]):not([type="file"]),
+.ios-modal-backdrop select,
+.ios-modal-backdrop textarea {
+    background-color: #f8fafc;
+    color: #0f172a;
+    caret-color: #0284c7;
+    border: 1px solid #cbd5e1 !important;
+    color-scheme: light;
+}
+.ios-modal-backdrop input::placeholder,
+.ios-modal-backdrop textarea::placeholder { color: #64748b; opacity: 1; }
+.ios-modal-backdrop input:focus,
+.ios-modal-backdrop select:focus,
+.ios-modal-backdrop textarea:focus {
+    background-color: #ffffff;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+}
+.ios-modal-backdrop select option { background-color: #ffffff; color: #0f172a; }
+.ios-modal-backdrop input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.72;
+    filter: none;
+    cursor: pointer;
+}
+.ios-modal-backdrop input[type="file"] {
+    color: #334155;
+    color-scheme: light;
+}
+.ios-modal-backdrop input[type="file"]::file-selector-button {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.lg-input {
+    color: #0f172a;
+    caret-color: #0284c7;
+    color-scheme: light;
+}
+.lg-input::placeholder { color: #64748b; opacity: 1; }
+.lg-input option { background-color: #ffffff; color: #0f172a; }
+input[type="date"].lg-pill-btn {
+    background-color: rgba(255, 255, 255, 0.82);
+    color: #0f172a;
+    caret-color: #0284c7;
+    color-scheme: light;
+}
+input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
+    opacity: 0.72;
+    filter: none;
+    cursor: pointer;
+}

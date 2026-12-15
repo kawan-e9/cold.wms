@@ -20,7 +20,7 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.11
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.12
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
@@ -44,6 +44,9 @@ Pemeriksaan:
  15. Widget tidak blank putih: receiver exported=true agar broadcast
      launcher sampai, onEnabled menggambar isi, fallback gelap bila
      render gagal, initialLayout semua varian gelap berteks.
+ 16. Input modal terang v4.12: kolom Import KakaoTalk dan input
+     modal putih lain terang, bukan hitam pekat dari color-scheme
+     dark akar; teks/kursor/placeholder/ikon kalender kontras.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -251,9 +254,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.11 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.11 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.8 (dipertahankan di v4.11): harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.12 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.12 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.8 (dipertahankan di v4.12): harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -281,7 +284,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.8-v4.11 hilang: {nama}")
+            masalah.append(f"App Widget v4.8-v4.12 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -353,11 +356,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.11 code 42", app_v == "4.11" and man_code == "42"),
+        ("versi 4.12 code 43", app_v == "4.12" and man_code == "43"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8-v4.11 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8-v4.12 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -481,6 +484,39 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         if not ok:
             masalah.append(f"Anti-regresi tulisan patah v4.9 hilang: {nama}")
     catatan.append("Tipografi Jurusan v4.9 diperiksa: kepala panel bertumpuk, keep-all, legenda grid, pil bebas tombol Atas.")
+    # Anti-regresi v4.12: input modal terang tidak hitam pekat.
+    # Akar bug: html color-scheme:dark membuat kontrol form bawaan
+    # hitam di modal putih. Modal harus color-scheme light dengan
+    # permukaan/teks/kursor/placeholder/ikon kalender terang eksplisit.
+    modal_wajib = [
+        ("modal color-scheme light", ".ios-modal-backdrop { color-scheme: light; }" in style),
+        ("input modal terang eksplisit", all(x in style for x in (
+            ".ios-modal-backdrop input:not([type=\"hidden\"]):not([type=\"file\"])",
+            ".ios-modal-backdrop select", ".ios-modal-backdrop textarea",
+            "background-color: #f8fafc", "color: #0f172a",
+            "caret-color: #0284c7", "border: 1px solid #cbd5e1 !important"))),
+        ("placeholder modal kontras", ".ios-modal-backdrop textarea::placeholder" in style
+            and "color: #64748b" in style),
+        ("fokus modal terlihat", ".ios-modal-backdrop textarea:focus" in style
+            and "background-color: #ffffff" in style
+            and "rgba(2, 132, 199, 0.22)" in style),
+        ("ikon kalender modal terang", 'input[type="date"]::-webkit-calendar-picker-indicator' in style
+            and "filter: none" in style),
+        ("option modal terang", ".ios-modal-backdrop select option" in style),
+        ("file modal terang", 'input[type="file"]::file-selector-button' in style),
+        ("input kaca terang dikunci", ".lg-input {" in style
+            and "color-scheme: light" in style and ".lg-input::placeholder" in style),
+        ("tanggal header terang", 'input[type="date"].lg-pill-btn' in style
+            and "background-color: rgba(255, 255, 255, 0.82)" in style),
+        ("placeholder kolom KakaoTalk", 'id="kakao-raw-text"' in idx
+            and "Tempel teks jadwal KakaoTalk di sini" in idx),
+        ("panel gelap Input Cepat tetap gelap", ".dark-glass-control" in style
+            and "rgba(15, 23, 42, 0.78)" in style),
+    ]
+    for nama, ok in modal_wajib:
+        if not ok:
+            masalah.append(f"Anti-regresi input modal gelap v4.12 hilang: {nama}")
+    catatan.append("Input modal terang v4.12 diperiksa: KakaoTalk dan modal putih lain terang, kursor/placeholder/kalender kontras, panel gelap tetap gelap.")
 
 def cek_tanpa_emoji(idx, app, sky):
     """Aturan Wahyu: ikon pakai SVG/vektor, jangan emoticon/emoji.

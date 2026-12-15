@@ -639,3 +639,24 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   peta rapi, ikon SVG, header ikut gulir, tanpa Home dipertahankan.
   `tools/cek.py` menolak receiver exported=false dan fallback hilang.
 - Versi sinkron v4.11/versionCode 42, cache `cold-wms-v4.11-0`.
+
+### v4.12: input modal terang tidak hitam pekat
+
+- Bug screenshot Wahyu: kolom tempel teks dan tanggal target Import
+  Jadwal KakaoTalk hitam pekat di modal putih, teks/kursor sulit
+  terlihat. Akarnya `html { color-scheme: dark }` untuk anti-putih
+  overscroll membuat kontrol form bawaan WebView/Chrome digambar
+  hitam, padahal modalnya terang.
+- Semua modal iOS terang kini `color-scheme: light` dengan permukaan
+  input `#f8fafc` (putih saat fokus), teks `#0f172a`, kursor biru,
+  placeholder abu kontras, border slate terlihat, option select
+  terang, ikon kalender tanpa filter gelap, dan tombol file terang.
+  Audit pola sama: modal Foto Laporan, Tambah/Edit Rit, Koreksi
+  Stok, dan SMS ikut terang; input kaca terang `.lg-input` dan
+  tanggal header juga dikunci terang. Panel gelap Input Cepat tetap
+  gelap (`.dark-glass-control`/`.dark-glass-select` tidak diubah).
+- Kolom KakaoTalk diberi placeholder. Fungsi import, data, rumus,
+  widget Sailfish tanpa teks cuaca dan tidak blank putih, panel peta
+  rapi, ikon SVG dipertahankan. `tools/cek.py` menolak input modal
+  gelap kembali.
+- Versi sinkron v4.12/versionCode 43, cache `cold-wms-v4.12-0`.
