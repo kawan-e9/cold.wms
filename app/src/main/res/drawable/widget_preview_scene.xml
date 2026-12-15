@@ -1,23 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pratinjau widget v4.7: vektor langit + forklift + truk, tanpa emoji.
+<!-- Pratinjau widget v4.8: ambience Sailfish gelap sederhana, orb dan
+     awan samar, garis progres tipis. Tanpa gambar kendaraan/emoji.
      Dipakai layout pratinjau agar picker vivo tidak menampilkan kosong. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp" android:height="150dp"
     android:viewportWidth="320" android:viewportHeight="150">
-    <path android:fillColor="#3E8CC4" android:pathData="M0,0h320v150h-320z"/>
-    <path android:fillColor="#BFE3F5" android:pathData="M0,72h320v78h-320z"/>
-    <path android:fillColor="#FFD94D" android:pathData="M252,18a17,17 0,1 1,-0.1 0z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M28,34h74a13,13 0,0 1,-4 25h-66a13,13 0,0 1,-4 -25z"/>
-    <path android:fillColor="#3D4E5C" android:pathData="M0,118h320v32h-320z"/>
-    <path android:fillColor="#F1F5F9" android:pathData="M224,58h62v52h-62z"/>
-    <path android:fillColor="#0EA5E9" android:pathData="M286,76h14l12,20v14h-26z"/>
-    <path android:fillColor="#334155" android:pathData="M228,62h10v48h-10z"/>
-    <path android:fillColor="#F59E0B" android:pathData="M196,84h24v20h-24z"/>
-    <path android:fillColor="#92400E" android:pathData="M194,104h28v5h-28z"/>
-    <path android:fillColor="#F7C948" android:pathData="M142,92h42v22h-42z"/>
-    <path android:fillColor="#1F2937" android:pathData="M184,54h5v60h-5zM194,54h4v60h-4zM184,106h38v4h-38z"/>
-    <path android:fillColor="#1F2937" android:pathData="M146,66h4v28h-4zM146,66h34v4h-34zM176,66h4v28h-4z"/>
-    <path android:fillColor="#2563EB" android:pathData="M156,82h18v14h-18z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M165,70a8,8 0,1 1,-0.1 0z"/>
-    <path android:fillColor="#111827" android:pathData="M154,114a10,10 0,1 1,-0.1 0zM238,114a10,10 0,1 1,-0.1 0zM296,114a10,10 0,1 1,-0.1 0z"/>
+    <path android:fillColor="#0A2438" android:pathData="M0,0h320v150h-320z"/>
+    <path android:fillColor="#1E4A63" android:pathData="M0,92L320,34v116h-320z"/>
+    <path android:fillColor="#66FFD94D" android:pathData="M278,24a13,13 0,1 1,-0.1 0z"/>
+    <path android:fillColor="#38FFFFFF" android:pathData="M36,34h86a9,9 0,0 1,-3 17h-80a9,9 0,0 1,-3 -17z"/>
+    <path android:fillColor="#2EFFFFFF" android:pathData="M178,58h104a8,8 0,0 1,-3 15h-98a8,8 0,0 1,-3 -15z"/>
+    <path android:fillColor="#4DFFFFFF" android:pathData="M14,139h292v3h-292z"/>
+    <path android:fillColor="#5EEAD4" android:pathData="M14,139h263v3h-263z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M277,140.5a4,4 0,1 1,-0.1 0z"/>
 </vector>

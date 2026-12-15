@@ -16,14 +16,14 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.7. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.8. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
- *  Background full adegan bitmap native: langit cuaca Eumseong +
- *  forklift memuat palet ke truk, posisi forklift mengikuti progres
- *  rit (0/10 jauh, 5/10 tengah, 10/10 berdekatan + 상차 완료).
- *  Ketuk widget/adegan membuka aplikasi ke Dispatch; tombol refresh
- *  menggambar ulang adegan + mengambil cuaca bila basi. Tanpa data
+ *  Background bitmap native ala Sailfish: ambience cuaca Eumseong
+ *  gelap dan samar, tanpa gambar kendaraan, dengan garis progres
+ *  tipis mengikuti rit (0/10 kosong, 5/10 separuh, 10/10 penuh +
+ *  상차 완료 · Selesai). Ketuk widget membuka aplikasi ke Dispatch;
+ *  tombol refresh menggambar ulang ambience + cuaca bila basi. Tanpa data
  *  tersimpan hanya petunjuk membuka aplikasi, tanpa angka palsu. */
 public class ColdWmsWidgetProvider extends AppWidgetProvider {
     @Override
@@ -47,8 +47,8 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (intent != null && ColdWmsWidgetStore.ACTION_REFRESH.equals(intent.getAction())) {
-            // Refresh/tik: majukan frame adegan (awan, hujan, garpu,
-            // beacon bergerak antar pembaruan), ambil cuaca bila basi,
+            // Refresh/tik: majukan frame ambience (awan/hujan/salju
+            // bergeser antar pembaruan), ambil cuaca bila basi,
             // gambar ulang semua varian.
             SharedPreferences prefs = context.getSharedPreferences(
                     ColdWmsWidgetStore.PREFS, Context.MODE_PRIVATE);
@@ -77,7 +77,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return R.layout.widget_cold_wms;
     }
 
-    /** Batas piksel bitmap adegan. v4.6 mengirim 800x600 (1,92 MB
+    /** Batas piksel bitmap background. v4.6 mengirim 800x600 (1,92 MB
      *  ARGB) dan 800x440 (1,41 MB) lewat RemoteViews; transaksi Binder
      *  launcher vivo menolaknya sehingga varian besar "tidak dapat
      *  menambahkan widget". Semua varian kini di bawah 140 ribu piksel
@@ -87,7 +87,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
     /** Ukuran bitmap mengikuti ukuran widget sebenarnya dari options
      *  (dp), diskalakan hemat dan dibatasi MAX_SCENE_PIXELS. Rasio
      *  bitmap sama dengan rasio widget sehingga fitXY tidak memotong
-     *  forklift/truk dan tidak mendistorsi berarti. */
+     *  garis progres dan tidak mendistorsi berarti. */
     static int[] sceneSize(int kind, Bundle options, float density) {
         int wDp, hDp;
         switch (kind) {
@@ -129,7 +129,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         int total = prefs.getInt(ColdWmsWidgetStore.KEY_RIT_TOTAL, 0);
         boolean done = hasData && ColdWmsWidgetScene.isDone(selesai, total);
 
-        // Adegan cuaca + forklift-truk sebagai background full.
+        // Ambience cuaca Sailfish + garis progres sebagai background full.
         try {
             ColdWmsWidgetScene.Data d = new ColdWmsWidgetScene.Data();
             d.hasData = hasData;
@@ -155,7 +155,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
                     ColdWmsWidgetScene.render(size[0], size[1], d));
         } catch (Exception ignored) {}
 
-        // Ketuk widget/adegan membuka aplikasi ke Dispatch.
+        // Ketuk widget/background membuka aplikasi ke Dispatch.
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         open.putExtra("openTab", "dispatch");
@@ -166,7 +166,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_scene, pending); }
         catch (Exception ignored) {}
 
-        // Tombol refresh: gambar ulang adegan + cuaca bila basi.
+        // Tombol refresh: gambar ulang ambience + cuaca bila basi.
         Intent refresh = new Intent(context, providerClass);
         refresh.setAction(ColdWmsWidgetStore.ACTION_REFRESH);
         PendingIntent refreshPending = PendingIntent.getBroadcast(

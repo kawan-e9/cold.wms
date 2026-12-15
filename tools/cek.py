@@ -20,22 +20,23 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.7
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.8
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
-     sebagai ikon/dekorasi di web maupun widget; adegan widget gambar
-     vektor/bitmap native, tombol refresh vector drawable.
+     sebagai ikon/dekorasi di web maupun widget; background widget
+     bitmap native, tombol refresh vector drawable.
  11. Peta rute Jurusan interaktif: SVG vektor offline proyeksi lon/lat,
      pan/zoom cubit+tombol, filter, detail simpul, penanda estimasi
      jadwal (bukan GPS), gestur tegak tetap menggulir halaman.
- 12. App Widget native v4.7 terdaftar: 6 varian (strip 4x1, mini 2x1,
+ 12. App Widget native v4.8 terdaftar: 6 varian (strip 4x1, mini 2x1,
      ringkas 2x2, lebar 4x2, besar 4x3, stok 4x2) dengan ukuran awal/
      minResize kecil, receiver + provider info + layout RemoteViews
-     beradegan bitmap cuaca + forklift-truk mengikuti progres rit,
-     tombol refresh, jembatan AndroidBridge.updateWidgetData ke
-     SharedPreferences, payload cuaca, dan build script mengompilasi
-     semua Java.
+     berbackground ambience Sailfish gelap samar + garis progres tipis
+     (tanpa gambar forklift/truk), tombol refresh, jembatan
+     AndroidBridge.updateWidgetData ke SharedPreferences, payload
+     cuaca, dan build script mengompilasi semua Java. Perbaikan v4.7
+     (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -243,9 +244,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.7 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.7 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.7: harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.8 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.8 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.8: harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -273,7 +274,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.7 hilang: {nama}")
+            masalah.append(f"App Widget v4.8 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -314,25 +315,28 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in payload_wajib:
         if not ok:
             masalah.append(f"Payload App Widget hilang: {nama}")
-    # Adegan bitmap v4.7: langit cuaca + forklift-truk progres rit.
+    # Background bitmap v4.8: ambience Sailfish + garis progres tipis.
     scene = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetScene.java")
     strip_info = baca("app/src/main/res/xml/cold_wms_widget_strip_info.xml")
     mini_info = baca("app/src/main/res/xml/cold_wms_widget_mini_info.xml")
     strip_layout = baca("app/src/main/res/layout/widget_cold_wms_strip.xml")
-    adegan_wajib = [
+    background_wajib = [
         ("strip 4x1 target cell", 'android:targetCellWidth="4"' in strip_info and 'android:targetCellHeight="1"' in strip_info),
         ("strip minHeight kecil 40dp", 'android:minHeight="40dp"' in strip_info and 'android:minResizeHeight="40dp"' in strip_info),
         ("mini 2x1 target cell", 'android:targetCellWidth="2"' in mini_info and 'android:targetCellHeight="1"' in mini_info),
         ("mini min kecil", 'android:minWidth="110dp"' in mini_info and 'android:minHeight="40dp"' in mini_info),
-        ("strip layout sisa/estimasi/progres/adegan", all(x in strip_layout for x in (
+        ("strip layout sisa/estimasi/progres/background", all(x in strip_layout for x in (
             "@+id/widget_remaining", "@+id/widget_next_eta", "@+id/widget_progress_text",
             "@+id/widget_scene", "@+id/widget_refresh"))),
-        ("semua layout beradegan + refresh", all(
+        ("semua layout berbackground + refresh", all(
             "@+id/widget_scene" in baca(f"app/src/main/res/layout/{n}.xml")
             and "@+id/widget_refresh" in baca(f"app/src/main/res/layout/{n}.xml")
             for n in ("widget_cold_wms_strip", "widget_cold_wms_mini", "widget_cold_wms_compact",
                       "widget_cold_wms_wide", "widget_cold_wms_list", "widget_cold_wms"))),
-        ("scene posisi forklift progres", "forkliftXFraction" in scene and "progressFraction" in scene),
+        ("scene garis progres Sailfish", all(x in scene for x in (
+            "progressLineStartFraction", "progressLineEndFraction",
+            "progressLineFillEndFraction", "progressLineYFraction",
+            "drawProgressLine", "progressFraction"))),
         ("scene selesai 상차 완료", "isDone" in scene and "상차 완료" in scene),
         ("scene cuaca mode/fase/palet", all(x in scene for x in ("modeOf", "phaseOf", "paletteFor", "conditionLabel"))),
         ("scene hujan salju kabut petir", all(x in scene for x in ('"rain"', '"snow"', '"fog"', '"thunder"'))),
@@ -341,13 +345,14 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "cache " in widget_provider and "live " in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.7 code 38", app_v == "4.7" and man_code == "38"),
+        ("versi 4.8 code 39", app_v == "4.8" and man_code == "39"),
     ]
-    for nama, ok in adegan_wajib:
+    for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Adegan App Widget v4.7 hilang: {nama}")
-    # Anti-regresi v4.7: bitmap RemoteViews tidak boleh melewati Binder,
-    # adegan tidak boleh centerCrop, pratinjau tidak boleh kosong.
+            masalah.append(f"Background App Widget v4.8 hilang: {nama}")
+    # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
+    # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
+    # kosong, dan gambar forklift/truk tidak boleh kembali.
     semua_layout = ["widget_cold_wms_strip", "widget_cold_wms_mini",
                     "widget_cold_wms_compact", "widget_cold_wms_wide",
                     "widget_cold_wms_list", "widget_cold_wms"]
@@ -370,14 +375,33 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("strip dua baris + cuaca", "@+id/widget_weather" in strip_layout
             and strip_layout.count('android:orientation="horizontal"') >= 2),
         ("mini cuaca tampil", "@+id/widget_weather" in baca("app/src/main/res/layout/widget_cold_wms_mini.xml")),
-        ("geometri forklift/truk aman", all(x in scene for x in (
-            "forkliftPalletRightFraction", "forkliftLeftFraction",
-            "truckRightFraction", "truckRearFraction", "forkliftUnitFraction"))),
+        ("tanpa gambar forklift/truk di scene", all(x not in scene for x in (
+            "drawForklift", "drawTruck", "drawPallet", "forkliftXFraction",
+            "truckRearFraction", "truckRightFraction"))),
+        ("tanpa forklift di layout/pratinjau/strings", "forklift" not in (
+            "".join(baca(f"app/src/main/res/layout/{n}.xml") for n in semua_layout)
+            + "".join(baca(f"app/src/main/res/layout/preview_{n}.xml") for n in semua_layout)
+            + baca("app/src/main/res/drawable/widget_preview_scene.xml")
+            + strings).lower()),
+        ("palet Sailfish selalu gelap", "luminance" in scene
+            and "0xFF0A2438" in scene and "0xFF1E4A63" in scene
+            and "0xFFBFE3F5" not in scene),
+        ("semua varian sisa/estimasi/progres/jurusan", all(
+            all(x in baca(f"app/src/main/res/layout/{n}.xml") for x in (
+                "@+id/widget_remaining", "@+id/widget_next_eta",
+                "@+id/widget_progress_text"))
+            and ("@+id/widget_next_center" in baca(f"app/src/main/res/layout/{n}.xml")
+                 or "@+id/widget_row_1" in baca(f"app/src/main/res/layout/{n}.xml"))
+            for n in semua_layout)),
+        ("teks widget satu baris ellipsize", all(
+            baca(f"app/src/main/res/layout/{n}.xml").count('android:maxLines="1"') >= 3
+            and 'android:ellipsize="end"' in baca(f"app/src/main/res/layout/{n}.xml")
+            for n in semua_layout)),
     ]
     for nama, ok in anti:
         if not ok:
-            masalah.append(f"Anti-regresi widget v4.7 hilang: {nama}")
-    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, adegan cuaca forklift-truk, refresh, payload sisa truk/estimasi/cuaca.")
+            masalah.append(f"Anti-regresi widget v4.7/v4.8 hilang: {nama}")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, ambience Sailfish + garis progres tipis tanpa forklift/truk, refresh, payload sisa truk/estimasi/cuaca.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
         ("index wadah + kontrol peta", all(x in idx for x in (

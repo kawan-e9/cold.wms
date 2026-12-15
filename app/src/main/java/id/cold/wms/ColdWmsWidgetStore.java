@@ -18,10 +18,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.7.
+/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.8.
  *  Isi utama: sisa truk/rit, truk berikutnya + estimasi jam datang dari
  *  jadwal antrean, daftar antrean, stok, progres rit, dan cuaca
- *  Eumseong untuk background adegan forklift-truk. Cuaca datang dari
+ *  Eumseong untuk background ambience Sailfish. Cuaca datang dari
  *  aplikasi (sky.js, Open-Meteo) lewat payload, atau diambil native
  *  secara hemat bila basi (>10 menit) saat widget diperbarui/diketuk
  *  refresh. Bukan seluruh state aplikasi; nomor HP supir tidak ikut
@@ -148,7 +148,7 @@ public final class ColdWmsWidgetStore {
     }
 
     /** Tik berkala hemat 15 menit (tidak eksak, dibatch Android) agar
-     *  adegan cuaca/forklift dan estimasi tetap segar tanpa membuka
+     *  ambience cuaca/garis progres dan estimasi segar tanpa membuka
      *  aplikasi. Bukan animasi terus-menerus. */
     public static void scheduleTick(Context context) {
         try {
@@ -179,7 +179,7 @@ public final class ColdWmsWidgetStore {
                     conn = (HttpURLConnection) new URL(WX_URL).openConnection();
                     conn.setConnectTimeout(6000);
                     conn.setReadTimeout(8000);
-                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.7");
+                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.8");
                     if (conn.getResponseCode() != 200) return;
                     StringBuilder sb = new StringBuilder();
                     BufferedReader br = new BufferedReader(new InputStreamReader(
@@ -208,7 +208,7 @@ public final class ColdWmsWidgetStore {
                             .apply();
                     updateAll(app);
                 } catch (Exception ignored) {
-                    // Cuaca gagal: adegan memakai cache lama berlabel cache.
+                    // Cuaca gagal: ambience memakai cache lama berlabel cache.
                 } finally {
                     if (conn != null) conn.disconnect();
                 }

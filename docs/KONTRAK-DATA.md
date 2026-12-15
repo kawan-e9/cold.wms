@@ -559,3 +559,26 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   dan tidak kepotong pada 40dp; scrim teks diperkuat untuk kontras
   di langit cerah. Ikon tetap SVG/vektor tanpa emoticon.
 - Versi sinkron v4.7/versionCode 38, cache `cold-wms-v4.7-0`.
+
+### v4.8: widget Sailfish sederhana, tanpa forklift/truk
+
+- Keputusan Wahyu: gambar forklift dan truk pada widget dibuang karena
+  background ilustrasi membuat tulisan tidak terbaca. Background semua
+  varian kini ambience Sailfish sederhana: gradasi gelap, matahari/
+  bulan kecil samar, awan/hujan/salju/kabut/bintang translusen, scrim
+  tipis, dan teks putih/hijau muda kontras tinggi.
+- Progres rit menjadi satu garis tipis di tepi bawah background:
+  0/10 kosong, 5/10 separuh, 10/10 penuh; layout tetap menampilkan
+  teks `상차 완료 · Selesai` saat selesai. Pratinjau picker memakai
+  vektor ambience + garis yang sama, tanpa kendaraan.
+- Isi utama semua varian (termasuk strip 4x1 dan mini 2x1): sisa
+  truk, estimasi jam datang, jurusan berikutnya, dan progres rit;
+  mini kini juga memuat jurusan, varian stok juga memuat sisa truk +
+  jurusan. Teks satu baris ellipsize dan padding bawah menjaga garis
+  progres tidak menimpa teks cuaca/update.
+- Perbaikan v4.7 dipertahankan: bitmap dibatasi
+  `MAX_SCENE_PIXELS = 140000`, ukuran mengikuti options widget,
+  `fitXY` tanpa `centerCrop`, pratinjau khusus semua varian, refresh
+  vector drawable, ketuk membuka Dispatch. Ikon tetap SVG/vektor
+  tanpa emoticon; `tools/cek.py` menolak gambar forklift/truk kembali.
+- Versi sinkron v4.8/versionCode 39, cache `cold-wms-v4.8-0`.

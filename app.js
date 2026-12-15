@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.7";
+    var APP_VERSION = "4.8";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -1172,8 +1172,8 @@
                     pallets: getTotalItemPallets(it)
                 };
             });
-            /* Cuaca Eumseong dari sky.js untuk background adegan
-               widget (langit + forklift-truk). live hanya bila fetch
+            /* Cuaca Eumseong dari sky.js untuk background ambience
+               Sailfish widget. live hanya bila fetch
                terakhir berhasil baru-baru ini; selain itu cache. */
             var wxState = (window.ColdWmsWeather && window.ColdWmsWeather.getState)
                 ? window.ColdWmsWeather.getState() : null;

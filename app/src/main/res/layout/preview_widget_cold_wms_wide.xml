@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pratinjau sederhana v4.7: tanpa bitmap RemoteViews agar
+<!-- Pratinjau sederhana v4.8: tanpa bitmap RemoteViews agar
      picker widget vivo selalu bisa meng-inflate dan menampilkan isi. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_background">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="fitXY" android:src="@drawable/widget_preview_scene"
-        android:contentDescription="Pratinjau adegan forklift dan truk" />
+        android:contentDescription="Pratinjau ambience Sailfish dan garis progres" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="14dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
