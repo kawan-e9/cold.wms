@@ -825,3 +825,31 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
 - `tools/cek.py` mewajibkan dua baris eksplisit 2×2, geometri
   keadaan selesai enam varian, dan menolak regresi satu baris.
 - Versi sinkron v4.19/versionCode 50, cache `cold-wms-v4.19-0`.
+
+### v4.20: ukuran widget sesuai nama, 2×2 benar-benar 2×2
+
+- Screenshot Wahyu: widget bernama 2×2 menempati 3×3 dan tulisan
+  "Selesai" kepotong bawah. Akarnya minimum/minResize 180×180dp:
+  menurut rumus sel Android (min dp = 70×sel−30; 1=40, 2=110,
+  3=180, 4=250) 180dp adalah ukuran 3 sel, sehingga launcher
+  vivo memaksanya 3×3 walau targetCell 2×2. Isi lama (kepala 36,
+  sisa truk 38sp, jurusan 18sp, estimasi/selesai 17sp, rit 16sp)
+  juga lebih tinggi dari sel 2×2 nyata ~148×146dp.
+- Audit semua enam varian, targetCell/min/minResize kini sesuai
+  nama: Strip 4×1 250×40, Mini 2×1 110×40, Sisa Truk 2×2
+  110×110, Truk Berikutnya 4×2 250×110, Antrean Truk 4×3
+  250×180, Stok & Progres 4×2 250×110. Varian 4 sel lama
+  minimumnya 180dp (3 sel) ikut dibetulkan; isi varian besar
+  tidak diubah.
+- Isi 2×2 dikecilkan agar muat sel nyata: padding 12/6/12,
+  kepala 28dp judul "Cold WMS" saja (judul lama kepotong tombol
+  refresh), sisa truk 32sp tetap terbesar, jurusan/estimasi/
+  pesan selesai 15sp, rit 14sp. Geometri selesai ±140dp dan
+  belum selesai ±142dp, di bawah tinggi sel nyata 146dp, tanpa
+  ellipsis dan tanpa pesan dobel. Preview mengikuti.
+- Tekstur kartu aplikasi dalam, aplikasi, import KakaoTalk
+  terang, panel peta, ikon SVG, data/rumus dipertahankan.
+- `tools/cek.py` mengaudit target/min/minResize keenam varian
+  terhadap rumus sel dan geometri tinggi/lebar 2×2; minimum
+  180dp pada 2×2 sengaja dimasukkan kembali terbukti TIDAK LOLOS.
+- Versi sinkron v4.20/versionCode 51, cache `cold-wms-v4.20-0`.

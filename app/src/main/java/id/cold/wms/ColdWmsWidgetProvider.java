@@ -14,7 +14,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Basis semua varian App Widget Cold WMS v4.19. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.20. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native tekstur kartu aplikasi dalam: putih
@@ -110,7 +110,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         switch (kind) {
             case ColdWmsWidgetScene.KIND_STRIP: wDp = 320; hDp = 56; break;
             case ColdWmsWidgetScene.KIND_MINI: wDp = 160; hDp = 56; break;
-            case ColdWmsWidgetScene.KIND_COMPACT: wDp = 170; hDp = 170; break;
+            case ColdWmsWidgetScene.KIND_COMPACT: wDp = 148; hDp = 146; break;
             case ColdWmsWidgetScene.KIND_LIST: wDp = 320; hDp = 220; break;
             default: wDp = 320; hDp = 150; break;
         }

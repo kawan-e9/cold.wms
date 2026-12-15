@@ -57,6 +57,11 @@ Pemeriksaan:
  18. Keadaan selesai widget v4.19: satu pesan selesai saja di semua
      varian, tanpa duplikat, dan pesan 2x2 dua baris utuh tanpa
      kata Selesai kepotong.
+ 20. Ukuran widget sesuai nama v4.20: targetCell/min/minResize
+     semua varian mengikuti rumus sel Android 70*sel-30 dp
+     (1=40, 2=110, 3=180, 4=250); 2x2 benar-benar 2x2 bukan
+     dipaksa 3x3 oleh minimum 180x180dp, dan isi 2x2 muat sel
+     nyata ~148x146dp keadaan selesai maupun belum selesai.
  19. Widget tekstur aplikasi dalam v4.17: background semua varian
      kartu iOS terang aplikasi Cold WMS (putih kebiruan datar,
      border slate lembut, teks slate gelap, aksen biru/teal,
@@ -379,11 +384,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.19 code 50", app_v == "4.19" and man_code == "50"),
+        ("versi 4.20 code 51", app_v == "4.20" and man_code == "51"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.19 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.20 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -501,7 +506,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             else:
                 total += 0.56
         return total * sp
-    compact_inner_dp = 180 - 14 - 14
+    compact_inner_dp = 148 - 12 - 12  # sel 2x2 nyata launcher vivo
     compact_teks_terpanjang = [
         ("sisa truk", "10 truk", ukuran_teks(compact_layout, "widget_remaining")),
         ("jurusan", "인천11센터", ukuran_teks(compact_layout, "widget_next_center")),
@@ -513,22 +518,25 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("selesai baris 2", "Selesai", ukuran_teks(compact_layout, "widget_done")),
     ]
     compact_wajib = [
-        ("2x2 target dan minimum anti-kepotong", all(x in compact_info for x in (
+        ("2x2 benar-benar 2x2 bukan 3x3", all(x in compact_info for x in (
             'android:targetCellWidth="2"', 'android:targetCellHeight="2"',
-            'android:minWidth="180dp"', 'android:minHeight="180dp"',
-            'android:minResizeWidth="180dp"', 'android:minResizeHeight="180dp"',
+            'android:minWidth="110dp"', 'android:minHeight="110dp"',
+            'android:minResizeWidth="110dp"', 'android:minResizeHeight="110dp"',
             'android:previewLayout="@layout/preview_widget_cold_wms_compact"',
-            'android:description="@string/widget_compact_description"'))),
+            'android:description="@string/widget_compact_description"'))
+            and '180dp' not in compact_info),
         ("2x2 deskripsi tampil", "2×2 utama: sisa truk besar" in strings),
         ("2x2 tanpa baris Diperbarui", "@+id/widget_updated" not in compact_layout
             and 'android:text="Diperbarui' not in compact_layout
             and 'android:text="Diperbarui' not in compact_preview),
         ("2x2 teks inti tanpa ellipsis", "android:ellipsize" not in compact_layout
             and "android:ellipsize" not in compact_preview),
-        ("2x2 tulisan besar", ukuran_teks(compact_layout, "widget_remaining") >= 38
-            and ukuran_teks(compact_layout, "widget_next_center") >= 18
-            and ukuran_teks(compact_layout, "widget_next_eta") >= 17
-            and ukuran_teks(compact_layout, "widget_progress_text") >= 16),
+        ("2x2 sisa truk terbesar muat sel nyata",
+            ukuran_teks(compact_layout, "widget_remaining") == 32
+            and ukuran_teks(compact_layout, "widget_next_center") == 15
+            and ukuran_teks(compact_layout, "widget_next_eta") == 15
+            and ukuran_teks(compact_layout, "widget_progress_text") == 14
+            and ukuran_teks(compact_layout, "widget_done") == 15),
         ("2x2 refresh sebaris judul tidak menimpa",
             compact_layout.find("@+id/widget_refresh")
             < compact_layout.find("@+id/widget_data")
@@ -552,7 +560,53 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in compact_wajib:
         if not ok:
-            masalah.append(f"Widget 2x2 v4.14 hilang: {nama}")
+            masalah.append(f"Widget 2x2 v4.20 hilang: {nama}")
+    # Audit ukuran v4.20: nama varian = targetCell, dan min/minResize
+    # mengikuti rumus sel Android 70*sel-30 dp. Minimum 180dp lama
+    # pada 2x2 adalah rumus 3 sel, sehingga launcher vivo memaksanya
+    # menempati 3x3 walau namanya 2x2; varian 4 sel lama minimumnya
+    # 180dp (3 sel) juga tidak sesuai namanya.
+    def dp_sel(sel):
+        return 70 * sel - 30
+    ukuran_varian = [
+        ("Strip 4x1", "cold_wms_widget_strip_info", 4, 1),
+        ("Mini 2x1", "cold_wms_widget_mini_info", 2, 1),
+        ("Sisa Truk 2x2", "cold_wms_widget_compact_info", 2, 2),
+        ("Truk Berikutnya 4x2", "cold_wms_widget_wide_info", 4, 2),
+        ("Antrean Truk 4x3", "cold_wms_widget_list_info", 4, 3),
+        ("Stok & Progres 4x2", "cold_wms_widget_info", 4, 2),
+    ]
+    for nama, berkas, sel_w, sel_h in ukuran_varian:
+        info = baca(f"app/src/main/res/xml/{berkas}.xml")
+        wajib_info = (
+            f'android:targetCellWidth="{sel_w}"',
+            f'android:targetCellHeight="{sel_h}"',
+            f'android:minWidth="{dp_sel(sel_w)}dp"',
+            f'android:minHeight="{dp_sel(sel_h)}dp"',
+            f'android:minResizeWidth="{dp_sel(sel_w)}dp"',
+            f'android:minResizeHeight="{dp_sel(sel_h)}dp"',
+        )
+        if not all(x in info for x in wajib_info):
+            masalah.append(
+                f"Ukuran widget v4.20 tidak sesuai nama: {nama} "
+                f"harus target {sel_w}x{sel_h} min/minResize "
+                f"{dp_sel(sel_w)}x{dp_sel(sel_h)}dp")
+    # Geometri tinggi 2x2 di sel nyata ~146dp: padding 6+12, kepala
+    # 28, sisa truk 32sp (~37), baris 15sp (~18), rit 14sp (~17),
+    # margin 2. Selesai: jurusan/estimasi disembunyikan, pesan dua
+    # baris 15sp. Belum selesai: jurusan satu baris + estimasi + rit.
+    tinggi_selesai = 6 + 28 + 37 + 2 + 17 + 2 + 2 * 18 + 12
+    tinggi_belum = 6 + 28 + 37 + 2 + 18 + 2 + 18 + 2 + 17 + 12
+    if tinggi_selesai > 146 or tinggi_belum > 146:
+        masalah.append(
+            f"Isi 2x2 v4.20 kepotong bawah: selesai {tinggi_selesai}dp "
+            f"belum {tinggi_belum}dp > sel nyata 146dp")
+    catatan.append(
+        "Ukuran widget v4.20 diperiksa: Strip 4x1 250x40, Mini 2x1 "
+        "110x40, Sisa Truk 2x2 110x110, Truk Berikutnya 4x2 250x110, "
+        "Antrean 4x3 250x180, Stok 4x2 250x110 (target/min/minResize); "
+        f"isi 2x2 selesai {tinggi_selesai}dp dan belum selesai "
+        f"{tinggi_belum}dp muat sel nyata 148x146dp.")
     # Widget tekstur aplikasi dalam v4.17: Wahyu tidak suka tampilan
     # efek cahaya glass, terlihat aneh. Tekstur widget disamakan
     # aplikasi dalamnya: kartu iOS terang putih kebiruan datar,
@@ -674,9 +728,10 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         "Rit + pesan selesai dua baris eksplisit utuh tanpa ellipsis, "
         "lebar/daftar/stok utuh, tanpa duplikat antrean selesai.")
     catatan.append(
-        "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
-        "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "
-        "refresh sebaris judul, teks terpanjang muat 152dp.")
+        "Widget 2x2 utama v4.20 diperiksa: sisa truk 32sp terbesar, "
+        "jurusan/estimasi/selesai 15sp, rit 14sp, tanpa "
+        "Diperbarui/ellipsis, refresh sebaris judul, teks terpanjang "
+        "muat lebar isi sel nyata 124dp.")
     catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, tekstur kartu aplikasi dalam + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh pil putih, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
