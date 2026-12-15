@@ -601,3 +601,20 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   Home, ikon SVG tanpa emoticon, data/rumus/Foto Laporan/CamScanner
   tidak berubah. `tools/cek.py` menolak regresi tulisan patah.
 - Versi sinkron v4.9/versionCode 40, cache `cold-wms-v4.9-0`.
+
+### v4.10: widget tanpa teks cuaca
+
+- Keputusan Wahyu: keterangan cuaca seperti "sebagian cerah", suhu,
+  lokasi cuaca, dan label live/cache dibuang dari semua enam varian
+  widget dan pratinjau picker. Cuaca cukup diwakili ambience Sailfish
+  interaktif secara visual (gradasi, matahari/bulan, awan/hujan/
+  salju/kabut samar mengikuti cuaca dan jam).
+- Isi widget tetap sisa truk, estimasi jam datang, jurusan, progres
+  rit, garis progres tipis, dan `상차 완료 · Selesai` saat selesai.
+  Data cuaca internal tetap diambil hemat untuk ambience; flag live
+  dan label kondisi tidak lagi disimpan/ditampilkan.
+- Panel peta rapi v4.9, semua varian bisa ditambahkan, pratinjau
+  khusus, bitmap aman Binder, ikon SVG, header ikut gulir, tanpa
+  Home dipertahankan. `tools/cek.py` menolak teks cuaca widget
+  kembali.
+- Versi sinkron v4.10/versionCode 41, cache `cold-wms-v4.10-0`.

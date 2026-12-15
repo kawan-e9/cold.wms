@@ -8,7 +8,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
-/** Background bitmap native App Widget Cold WMS v4.8.
+/** Background bitmap native App Widget Cold WMS v4.10.
  *
  *  Desain Sailfish sederhana: ambience cuaca gelap dan samar agar teks
  *  putih selalu kontras. Matahari/bulan, awan, hujan, salju, kabut, dan
@@ -129,38 +129,6 @@ public final class ColdWmsWidgetScene {
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     }
 
-    /** Label cuaca Bahasa Indonesia dari kode WMO, sama dengan sky.js. */
-    public static String conditionLabel(int code) {
-        switch (code) {
-            case 0: return "cerah";
-            case 1: return "sebagian cerah";
-            case 2: return "berawan sebagian";
-            case 3: return "berawan";
-            case 45: return "berkabut";
-            case 48: return "kabut membeku";
-            case 51: return "gerimis ringan";
-            case 53: return "gerimis";
-            case 55: return "gerimis lebat";
-            case 61: return "hujan ringan";
-            case 63: return "hujan";
-            case 65: return "hujan lebat";
-            case 66: return "hujan membeku";
-            case 67: return "hujan membeku lebat";
-            case 71: return "salju ringan";
-            case 73: return "salju";
-            case 75: return "salju lebat";
-            case 77: return "butiran salju";
-            case 80: return "hujan sesaat ringan";
-            case 81: return "hujan sesaat";
-            case 82: return "hujan sesaat lebat";
-            case 85: return "salju sesaat";
-            case 86: return "salju sesaat lebat";
-            case 95: return "badai petir";
-            case 96: return "badai petir beres";
-            case 99: return "badai petir beres lebat";
-            default: return "tidak dikenal";
-        }
-    }
 
     // ---------- gambar bitmap ----------
 

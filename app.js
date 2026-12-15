@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.9";
+    var APP_VERSION = "4.10";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -1172,9 +1172,9 @@
                     pallets: getTotalItemPallets(it)
                 };
             });
-            /* Cuaca Eumseong dari sky.js untuk background ambience
-               Sailfish widget. live hanya bila fetch
-               terakhir berhasil baru-baru ini; selain itu cache. */
+            /* Data cuaca dari sky.js hanya untuk background ambience
+               Sailfish widget secara visual; widget tidak menampilkan
+               teks cuaca, suhu, lokasi, atau live/cache. */
             var wxState = (window.ColdWmsWeather && window.ColdWmsWeather.getState)
                 ? window.ColdWmsWeather.getState() : null;
             var wx = wxState && wxState.weather ? wxState.weather : null;
@@ -1187,9 +1187,7 @@
                 precip: wx.precip, wind: wx.wind,
                 sunriseMin: wxMinutes(wx.sunrise, 456),
                 sunsetMin: wxMinutes(wx.sunset, 1038),
-                at: wx.at,
-                live: Boolean(wxState.lastFetchAt && wx.at === wxState.lastFetchAt
-                    && (Date.now() - wx.at) < 15 * 60 * 1000)
+                at: wx.at
             } : null;
             var payload = {
                 sisaFisik: Math.round(Number(sum.totalClosing) || 0),

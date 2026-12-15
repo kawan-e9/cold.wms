@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pratinjau sederhana v4.8: tanpa bitmap RemoteViews agar
+<!-- Pratinjau sederhana v4.10: tanpa bitmap RemoteViews agar
      picker widget vivo selalu bisa meng-inflate dan menampilkan isi. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"

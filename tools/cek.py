@@ -20,7 +20,7 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.9
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.10
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
@@ -39,6 +39,8 @@ Pemeriksaan:
      (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
  13. Tipografi Jurusan v4.9: panel detail tidak patah per suku kata,
      legenda grid, pil tujuan tidak tertutup tombol Atas/dock.
+ 14. Widget v4.10 simpel: tanpa teks cuaca/suhu/lokasi/live/cache di
+     semua varian dan pratinjau; cuaca hanya ambience Sailfish visual.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -246,9 +248,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.9 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.9 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.8 (dipertahankan di v4.9): harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.10 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.10 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.8 (dipertahankan di v4.10): harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -276,7 +278,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.8/v4.9 hilang: {nama}")
+            masalah.append(f"App Widget v4.8-v4.10 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -340,18 +342,19 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             "progressLineFillEndFraction", "progressLineYFraction",
             "drawProgressLine", "progressFraction"))),
         ("scene selesai 상차 완료", "isDone" in scene and "상차 완료" in scene),
-        ("scene cuaca mode/fase/palet", all(x in scene for x in ("modeOf", "phaseOf", "paletteFor", "conditionLabel"))),
+        ("scene cuaca mode/fase/palet visual", all(x in scene for x in ("modeOf", "phaseOf", "paletteFor")) and "conditionLabel" not in scene),
         ("scene hujan salju kabut petir", all(x in scene for x in ('"rain"', '"snow"', '"fog"', '"thunder"'))),
         ("scene bitmap RemoteViews", "setImageViewBitmap" in widget_provider and "ColdWmsWidgetScene.render" in widget_provider),
-        ("provider refresh + label cuaca jujur", "ACTION_REFRESH" in widget_provider and "weatherLabel" in widget_provider
-            and "cache " in widget_provider and "live " in widget_provider),
+        ("provider refresh tanpa teks cuaca", "ACTION_REFRESH" in widget_provider
+            and "weatherLabel" not in widget_provider and "widget_weather" not in widget_provider
+            and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.9 code 40", app_v == "4.9" and man_code == "40"),
+        ("versi 4.10 code 41", app_v == "4.10" and man_code == "41"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8/v4.9 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8-v4.10 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -374,9 +377,17 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "widget_preview_scene" in baca(f"app/src/main/res/layout/preview_{n}.xml")
             and "ProgressBar" not in baca(f"app/src/main/res/layout/preview_{n}.xml")
             for n in semua_layout)),
-        ("strip dua baris + cuaca", "@+id/widget_weather" in strip_layout
+        ("strip dua baris tanpa teks cuaca", "@+id/widget_weather" not in strip_layout
             and strip_layout.count('android:orientation="horizontal"') >= 2),
-        ("mini cuaca tampil", "@+id/widget_weather" in baca("app/src/main/res/layout/widget_cold_wms_mini.xml")),
+        ("semua varian+pratinjau tanpa teks cuaca/suhu/live", all(
+            "@+id/widget_weather" not in baca(f"app/src/main/res/layout/{n}.xml")
+            and "@+id/widget_weather" not in baca(f"app/src/main/res/layout/preview_{n}.xml")
+            and not re.search(r'android:text="[^"]*(?:cuaca|sebagian cerah|berawan|°C|suhu|live|cache|Eumseong)',
+                              baca(f"app/src/main/res/layout/{n}.xml")
+                              + baca(f"app/src/main/res/layout/preview_{n}.xml"), re.I)
+            for n in semua_layout)),
+        ("tanpa flag live cuaca widget", "KEY_WX_LIVE" not in widget_store
+            and "wx_live" not in widget_store),
         ("tanpa gambar forklift/truk di scene", all(x not in scene for x in (
             "drawForklift", "drawTruck", "drawPallet", "forkliftXFraction",
             "truckRearFraction", "truckRightFraction"))),
@@ -403,7 +414,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     for nama, ok in anti:
         if not ok:
             masalah.append(f"Anti-regresi widget v4.7/v4.8 hilang: {nama}")
-    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, ambience Sailfish + garis progres tipis tanpa forklift/truk, refresh, payload sisa truk/estimasi/cuaca.")
+    catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, ambience Sailfish visual + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [
         ("index wadah + kontrol peta", all(x in idx for x in (

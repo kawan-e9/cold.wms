@@ -16,11 +16,12 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.8. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.10. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
- *  Background bitmap native ala Sailfish: ambience cuaca Eumseong
- *  gelap dan samar, tanpa gambar kendaraan, dengan garis progres
+ *  Background bitmap native ala Sailfish: ambience gelap dan samar
+ *  mengikuti cuaca/jam secara visual saja, tanpa teks cuaca/suhu/
+ *  lokasi/live/cache dan tanpa gambar kendaraan, dengan garis progres
  *  tipis mengikuti rit (0/10 kosong, 5/10 separuh, 10/10 penuh +
  *  상차 완료 · Selesai). Ketuk widget membuka aplikasi ke Dispatch;
  *  tombol refresh menggambar ulang ambience + cuaca bila basi. Tanpa data
@@ -175,7 +176,6 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         try { views.setOnClickPendingIntent(R.id.widget_refresh, refreshPending); }
         catch (Exception ignored) {}
 
-        setText(views, R.id.widget_weather, weatherLabel(prefs));
         setVisibility(views, R.id.widget_done, done ? View.VISIBLE : View.GONE);
         if (done) setText(views, R.id.widget_done, "상차 완료 · Selesai " + selesai + "/" + total);
 
@@ -272,20 +272,6 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return views;
     }
 
-    /** Label cuaca jujur: live/cache + jam ambil, atau belum terambil. */
-    static String weatherLabel(SharedPreferences prefs) {
-        int code = prefs.getInt(ColdWmsWidgetStore.KEY_WX_CODE, -1);
-        long at = prefs.getLong(ColdWmsWidgetStore.KEY_WX_AT, 0L);
-        if (code < 0 || at <= 0) return "Cuaca Eumseong · belum terambil · ketuk tombol refresh";
-        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul"));
-        cal.setTimeInMillis(at);
-        String hhmm = String.format("%02d:%02d",
-                cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE));
-        boolean live = prefs.getBoolean(ColdWmsWidgetStore.KEY_WX_LIVE, false)
-                && System.currentTimeMillis() - at < 15 * 60 * 1000L;
-        return "Eumseong · " + ColdWmsWidgetScene.conditionLabel(code)
-                + (live ? " · live " : " · cache ") + hhmm;
-    }
 
     private static void setText(RemoteViews views, int id, String text) {
         try { views.setTextViewText(id, text == null ? "" : text); }

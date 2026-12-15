@@ -18,10 +18,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.8.
+/** Penyimpanan ringkasan Cold WMS untuk semua varian App Widget v4.10.
  *  Isi utama: sisa truk/rit, truk berikutnya + estimasi jam datang dari
- *  jadwal antrean, daftar antrean, stok, progres rit, dan cuaca
- *  Eumseong untuk background ambience Sailfish. Cuaca datang dari
+ *  jadwal antrean, daftar antrean, stok, progres rit, dan data cuaca
+ *  untuk background ambience Sailfish visual saja (tanpa teks cuaca). Cuaca datang dari
  *  aplikasi (sky.js, Open-Meteo) lewat payload, atau diambil native
  *  secara hemat bila basi (>10 menit) saat widget diperbarui/diketuk
  *  refresh. Bukan seluruh state aplikasi; nomor HP supir tidak ikut
@@ -49,7 +49,6 @@ public final class ColdWmsWidgetStore {
     public static final String KEY_WX_SUNRISE = "wx_sunrise_min";
     public static final String KEY_WX_SUNSET = "wx_sunset_min";
     public static final String KEY_WX_AT = "wx_at";
-    public static final String KEY_WX_LIVE = "wx_live";
     public static final String KEY_FRAME = "scene_frame";
 
     public static final String ACTION_REFRESH = "id.cold.wms.WIDGET_REFRESH";
@@ -105,8 +104,7 @@ public final class ColdWmsWidgetStore {
                       .putFloat(KEY_WX_WIND, (float) wx.optDouble("wind", 0))
                       .putInt(KEY_WX_SUNRISE, wx.optInt("sunriseMin", 456))
                       .putInt(KEY_WX_SUNSET, wx.optInt("sunsetMin", 1038))
-                      .putLong(KEY_WX_AT, at)
-                      .putBoolean(KEY_WX_LIVE, wx.optBoolean("live", false));
+                      .putLong(KEY_WX_AT, at);
                 }
             }
             ed.apply();
@@ -179,7 +177,7 @@ public final class ColdWmsWidgetStore {
                     conn = (HttpURLConnection) new URL(WX_URL).openConnection();
                     conn.setConnectTimeout(6000);
                     conn.setReadTimeout(8000);
-                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.8");
+                    conn.setRequestProperty("User-Agent", "ColdWmsWidget/4.10");
                     if (conn.getResponseCode() != 200) return;
                     StringBuilder sb = new StringBuilder();
                     BufferedReader br = new BufferedReader(new InputStreamReader(
@@ -204,11 +202,10 @@ public final class ColdWmsWidgetStore {
                             .putInt(KEY_WX_SUNRISE, sunrise)
                             .putInt(KEY_WX_SUNSET, sunset)
                             .putLong(KEY_WX_AT, System.currentTimeMillis())
-                            .putBoolean(KEY_WX_LIVE, true)
                             .apply();
                     updateAll(app);
                 } catch (Exception ignored) {
-                    // Cuaca gagal: ambience memakai cache lama berlabel cache.
+                    // Cuaca gagal: ambience memakai data cuaca lama secara visual saja.
                 } finally {
                     if (conn != null) conn.disconnect();
                 }
