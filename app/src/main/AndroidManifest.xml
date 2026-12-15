@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.cold.wms"
-    android:versionCode="51"
-    android:versionName="4.20">
+    android:versionCode="52"
+    android:versionName="4.21">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -78,6 +78,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cold_wms_widget_compact_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ColdWmsWidgetTallProvider"
+            android:exported="true"
+            android:label="@string/widget_tall_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="id.cold.wms.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cold_wms_widget_tall_info" />
         </receiver>
 
         <receiver

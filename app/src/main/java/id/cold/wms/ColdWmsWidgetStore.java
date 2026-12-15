@@ -44,6 +44,7 @@ public final class ColdWmsWidgetStore {
                 ColdWmsWidgetStripProvider.class,
                 ColdWmsWidgetMiniProvider.class,
                 ColdWmsWidgetCompactProvider.class,
+                ColdWmsWidgetTallProvider.class,
                 ColdWmsWidgetWideProvider.class,
                 ColdWmsWidgetListProvider.class,
                 ColdWmsWidgetProvider.class

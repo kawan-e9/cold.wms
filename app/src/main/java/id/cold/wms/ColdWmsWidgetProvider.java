@@ -14,8 +14,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 
-/** Basis semua varian App Widget Cold WMS v4.20. Varian terdaftar
- *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
+/** Basis semua varian App Widget Cold WMS v4.21. Varian terdaftar
+ *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, tegak 2x3, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native tekstur kartu aplikasi dalam: putih
  *  kebiruan datar, border slate lembut, sudut membulat, tanpa
@@ -80,6 +80,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         if (providerClass == ColdWmsWidgetStripProvider.class) return ColdWmsWidgetScene.KIND_STRIP;
         if (providerClass == ColdWmsWidgetMiniProvider.class) return ColdWmsWidgetScene.KIND_MINI;
         if (providerClass == ColdWmsWidgetCompactProvider.class) return ColdWmsWidgetScene.KIND_COMPACT;
+        if (providerClass == ColdWmsWidgetTallProvider.class) return ColdWmsWidgetScene.KIND_COMPACT;
         if (providerClass == ColdWmsWidgetWideProvider.class) return ColdWmsWidgetScene.KIND_WIDE;
         if (providerClass == ColdWmsWidgetListProvider.class) return ColdWmsWidgetScene.KIND_LIST;
         return ColdWmsWidgetScene.KIND_STOCK;
@@ -89,6 +90,7 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         if (providerClass == ColdWmsWidgetStripProvider.class) return R.layout.widget_cold_wms_strip;
         if (providerClass == ColdWmsWidgetMiniProvider.class) return R.layout.widget_cold_wms_mini;
         if (providerClass == ColdWmsWidgetCompactProvider.class) return R.layout.widget_cold_wms_compact;
+        if (providerClass == ColdWmsWidgetTallProvider.class) return R.layout.widget_cold_wms_tall;
         if (providerClass == ColdWmsWidgetWideProvider.class) return R.layout.widget_cold_wms_wide;
         if (providerClass == ColdWmsWidgetListProvider.class) return R.layout.widget_cold_wms_list;
         return R.layout.widget_cold_wms;
