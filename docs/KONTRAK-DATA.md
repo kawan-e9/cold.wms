@@ -682,3 +682,25 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   jurusan/progres, garis progres tipis, import KakaoTalk terang
   v4.12, panel peta, ikon SVG dipertahankan.
 - Versi sinkron v4.13/versionCode 44, cache `cold-wms-v4.13-0`.
+
+### v4.14: widget 2×2 utama besar tanpa teks kepotong
+
+- Wahyu kebanyakan memakai widget 2×2, termasuk Cold WMS. Varian
+  ringkas 2×2 disempurnakan sebagai varian utama: sisa truk 38sp,
+  jurusan 18sp, estimasi 17sp, rit 16sp, background Sailfish simpel
+  tanpa teks cuaca/suhu/lokasi/live, garis progres tipis.
+- Screenshot v4.13: "Estimasi ±15:00 · …" dan "Diperbarui
+  15/12/2026 · …" kepotong ellipsis. Baris Diperbarui dibuang dari
+  2×2; estimasi khusus 2×2 diringkas provider menjadi jam + sisa
+  waktu, misalnya "±15:00 · 38m" atau "±15:00 · 1j38m".
+  Teks inti 2×2 tanpa ellipsis; jurusan boleh dua baris, rit utuh,
+  baris selesai menggantikan baris rit agar tidak bertambah tinggi.
+- Tombol refresh kini sebaris judul di dalam layout, bukan melayang
+  menimpa teks. Ukuran minimum/resize 2×2 180×180dp agar launcher
+  tidak memaksa teks besar kepotong; target tetap 2×2.
+- Semua varian tetap bisa ditambahkan, preview dan deskripsi tampil,
+  perbaikan `<Space>` RemoteViews v4.13, import KakaoTalk terang,
+  panel peta, ikon SVG, data/rumus dipertahankan. `tools/cek.py`
+  memeriksa geometri teks terpanjang 2×2 dan menolak Diperbarui/
+  ellipsis/teks kecil kembali.
+- Versi sinkron v4.14/versionCode 45, cache `cold-wms-v4.14-0`.

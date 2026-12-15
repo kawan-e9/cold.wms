@@ -6,7 +6,7 @@
     <string name="widget_mini_name">Cold WMS — Mini Sisa Truk 2×1</string>
     <string name="widget_mini_description">Mini 2×1: sisa truk, jurusan, estimasi jam datang, progres rit, ambience Sailfish</string>
     <string name="widget_compact_name">Cold WMS — Sisa Truk 2×2</string>
-    <string name="widget_compact_description">Ringkas 2×2: sisa truk/rit, jurusan dan estimasi truk berikutnya, ambience Sailfish + garis progres</string>
+    <string name="widget_compact_description">2×2 utama: sisa truk besar, jurusan, estimasi jam datang, progres rit, ambience Sailfish + garis progres</string>
     <string name="widget_wide_name">Cold WMS — Truk Berikutnya 4×2</string>
     <string name="widget_wide_description">Lebar 4×2: sisa truk, jurusan, plat/supir, estimasi jam datang, ambience Sailfish + garis progres</string>
     <string name="widget_list_name">Cold WMS — Antrean Truk 4×3</string>

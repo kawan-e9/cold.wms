@@ -20,7 +20,7 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.12
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.14
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
@@ -50,6 +50,9 @@ Pemeriksaan:
  16. Input modal terang v4.12: kolom Import KakaoTalk dan input
      modal putih lain terang, bukan hitam pekat dari color-scheme
      dark akar; teks/kursor/placeholder/ikon kalender kontras.
+ 17. Widget 2x2 utama v4.14: tulisan besar, refresh sebaris judul,
+     tanpa baris Diperbarui, estimasi ringkas, teks inti tanpa
+     ellipsis dan geometri teks terpanjang muat di ukuran minimum.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -257,8 +260,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.12 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.12 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+            masalah.append(f"Penanda v4.3-v4.14 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.14 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
     # App Widget native v4.8 (dipertahankan di v4.12): harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
@@ -287,7 +290,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.8-v4.12 hilang: {nama}")
+            masalah.append(f"App Widget v4.8-v4.14 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -359,11 +362,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.13 code 44", app_v == "4.13" and man_code == "44"),
+        ("versi 4.14 code 45", app_v == "4.14" and man_code == "45"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8-v4.12 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8-v4.14 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -445,11 +448,86 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         ("teks widget satu baris ellipsize", all(
             baca(f"app/src/main/res/layout/{n}.xml").count('android:maxLines="1"') >= 3
             and 'android:ellipsize="end"' in baca(f"app/src/main/res/layout/{n}.xml")
-            for n in semua_layout)),
+            for n in semua_layout if n != "widget_cold_wms_compact")),
     ]
     for nama, ok in anti:
         if not ok:
             masalah.append(f"Anti-regresi widget v4.7/v4.8 hilang: {nama}")
+    # Widget 2x2 utama v4.14: Wahyu kebanyakan memakai 2x2.
+    # Screenshot: estimasi dan Diperbarui kepotong ellipsis, teks kecil.
+    compact_layout = baca("app/src/main/res/layout/widget_cold_wms_compact.xml")
+    compact_preview = baca("app/src/main/res/layout/preview_widget_cold_wms_compact.xml")
+    compact_info = baca("app/src/main/res/xml/cold_wms_widget_compact_info.xml")
+    def ukuran_teks(layout, view_id):
+        m = re.search(r'android:id="@\+id/' + view_id + r'"[^>]*android:textSize="([0-9.]+)sp"',
+                      layout, re.S)
+        return float(m.group(1)) if m else 0
+    def lebar_kiraan(teks, sp):
+        # Faktor konservatif lebar glyph terhadap ukuran font:
+        # Hangul penuh, Latin/digit sempit, spasi/tanda baca lebih sempit.
+        total = 0.0
+        for ch in teks:
+            if "\uac00" <= ch <= "\ud7a3":
+                total += 0.92
+            elif ch == " ":
+                total += 0.28
+            elif ch in "·±:./-+()":
+                total += 0.35
+            elif ch.isdigit():
+                total += 0.56
+            else:
+                total += 0.56
+        return total * sp
+    compact_inner_dp = 180 - 14 - 14
+    compact_teks_terpanjang = [
+        ("sisa truk", "10 truk", ukuran_teks(compact_layout, "widget_remaining")),
+        ("jurusan", "인천11센터", ukuran_teks(compact_layout, "widget_next_center")),
+        ("jurusan gabungan", "성남 / 곤지암", ukuran_teks(compact_layout, "widget_next_center")),
+        ("estimasi", "±15:00 · 12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
+        ("estimasi lewat", "15:00 · +12j59m", ukuran_teks(compact_layout, "widget_next_eta")),
+        ("rit", "Rit 10/10 · 100%", ukuran_teks(compact_layout, "widget_progress_text")),
+        ("selesai", "상차 완료 · 10/10", ukuran_teks(compact_layout, "widget_done")),
+    ]
+    compact_wajib = [
+        ("2x2 target dan minimum anti-kepotong", all(x in compact_info for x in (
+            'android:targetCellWidth="2"', 'android:targetCellHeight="2"',
+            'android:minWidth="180dp"', 'android:minHeight="180dp"',
+            'android:minResizeWidth="180dp"', 'android:minResizeHeight="180dp"',
+            'android:previewLayout="@layout/preview_widget_cold_wms_compact"',
+            'android:description="@string/widget_compact_description"'))),
+        ("2x2 deskripsi tampil", "2×2 utama: sisa truk besar" in strings),
+        ("2x2 tanpa baris Diperbarui", "@+id/widget_updated" not in compact_layout
+            and 'android:text="Diperbarui' not in compact_layout
+            and 'android:text="Diperbarui' not in compact_preview),
+        ("2x2 teks inti tanpa ellipsis", "android:ellipsize" not in compact_layout
+            and "android:ellipsize" not in compact_preview),
+        ("2x2 tulisan besar", ukuran_teks(compact_layout, "widget_remaining") >= 38
+            and ukuran_teks(compact_layout, "widget_next_center") >= 18
+            and ukuran_teks(compact_layout, "widget_next_eta") >= 17
+            and ukuran_teks(compact_layout, "widget_progress_text") >= 16),
+        ("2x2 refresh sebaris judul tidak menimpa",
+            compact_layout.find("@+id/widget_refresh")
+            < compact_layout.find("@+id/widget_data")
+            and 'android:layout_gravity="top|end"' not in compact_layout),
+        ("2x2 estimasi ringkas provider", "compactEtaLabel" in widget_provider
+            and '"Belum estimasi"' in widget_provider
+            and 'out.replace("j ", "j")' in widget_provider),
+        ("2x2 selesai menggantikan rit", "widget_progress_text, View.GONE" in widget_provider
+            and '"상차 완료 · " + selesai' in widget_provider),
+        ("2x2 preview cermin isi", all(x in compact_preview for x in (
+            "1 truk", "시흥1(쿠팡)", "±15:00 · 38m", "Rit 9/10 · 90%",
+            "@drawable/ic_widget_refresh"))),
+        ("2x2 teks terpanjang muat tanpa ellipsis", all(
+            lebar_kiraan(teks, sp) <= compact_inner_dp
+            for _nama, teks, sp in compact_teks_terpanjang)),
+    ]
+    for nama, ok in compact_wajib:
+        if not ok:
+            masalah.append(f"Widget 2x2 v4.14 hilang: {nama}")
+    catatan.append(
+        "Widget 2x2 utama v4.14 diperiksa: sisa truk 38sp, jurusan 18sp, "
+        "estimasi ringkas 17sp, rit 16sp, tanpa Diperbarui/ellipsis, "
+        "refresh sebaris judul, teks terpanjang muat 152dp.")
     catatan.append("App Widget native diperiksa: 6 varian termasuk strip 4x1/mini 2x1, ambience Sailfish visual + garis progres tipis tanpa forklift/truk dan tanpa teks cuaca/suhu/live, refresh, payload sisa truk/estimasi.")
     # Peta rute interaktif Jurusan: jangan kembali ke visualisasi statis.
     peta_wajib = [

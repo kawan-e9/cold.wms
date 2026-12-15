@@ -16,7 +16,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Basis semua varian App Widget Cold WMS v4.13. Varian terdaftar
+/** Basis semua varian App Widget Cold WMS v4.14. Varian terdaftar
  *  terpisah: strip 4x1, mini 2x1, ringkas 2x2, lebar 4x2 truk
  *  berikutnya, besar 4x3 daftar antrean, stok/progres 4x2.
  *  Background bitmap native ala Sailfish: ambience gelap dan samar
@@ -230,7 +230,16 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         catch (Exception ignored) {}
 
         setVisibility(views, R.id.widget_done, done ? View.VISIBLE : View.GONE);
-        if (done) setText(views, R.id.widget_done, "상차 완료 · Selesai " + selesai + "/" + total);
+        if (done) {
+            // 2x2: baris selesai menggantikan baris rit agar isi tidak
+            // bertambah tinggi dan kepotong; rit tetap terbaca di sini.
+            setText(views, R.id.widget_done, kind == ColdWmsWidgetScene.KIND_COMPACT
+                    ? "상차 완료 · " + selesai + "/" + total
+                    : "상차 완료 · Selesai " + selesai + "/" + total);
+            if (kind == ColdWmsWidgetScene.KIND_COMPACT) {
+                setVisibility(views, R.id.widget_progress_text, View.GONE);
+            }
+        }
 
         if (!hasData) {
             setVisibility(views, R.id.widget_data, View.GONE);
@@ -259,20 +268,27 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         setText(views, R.id.widget_queue, emptyQueue
                 ? "Antrean selesai" : "Sisa " + antrean + " truk/rit");
         setText(views, R.id.widget_progress_text,
-                "Rit " + selesai + "/" + total + " (" + persen + "%)");
+                kind == ColdWmsWidgetScene.KIND_COMPACT
+                        ? "Rit " + selesai + "/" + total + " · " + persen + "%"
+                        : "Rit " + selesai + "/" + total + " (" + persen + "%)");
         try { views.setProgressBar(R.id.widget_progress, 100, persen, false); }
         catch (Exception ignored) {}
 
         if (emptyQueue) {
             setText(views, R.id.widget_next_center, "Tidak ada truk menunggu");
-            setText(views, R.id.widget_next_eta, done
-                    ? "상차 완료 · antrean selesai" : "Antrean hari ini selesai");
+            setText(views, R.id.widget_next_eta, kind == ColdWmsWidgetScene.KIND_COMPACT
+                    ? (done ? "Antrean selesai" : "Selesai hari ini")
+                    : (done ? "상차 완료 · antrean selesai"
+                            : "Antrean hari ini selesai"));
             setText(views, R.id.widget_next_detail, "Rit " + selesai + "/" + total + " selesai");
         } else {
             setText(views, R.id.widget_next_center,
                     nextCenter == null || nextCenter.isEmpty() ? "Truk berikutnya" : nextCenter);
             setText(views, R.id.widget_next_eta,
-                    nextEta == null || nextEta.isEmpty() ? "Estimasi belum ada" : nextEta);
+                    kind == ColdWmsWidgetScene.KIND_COMPACT
+                            ? compactEtaLabel(nextEta)
+                            : (nextEta == null || nextEta.isEmpty()
+                                    ? "Estimasi belum ada" : nextEta));
             String detail = nextDetail == null ? "" : nextDetail;
             if (detail.isEmpty()) {
                 StringBuilder sb = new StringBuilder();
@@ -325,6 +341,24 @@ public class ColdWmsWidgetProvider extends AppWidgetProvider {
         return views;
     }
 
+
+    /** Estimasi khusus 2x2: jam + sisa waktu ringkas satu baris utuh,
+     *  tanpa kata "Estimasi" yang membuat ellipsis di screenshot Wahyu.
+     *  Contoh: "±15:00 · 38m", "±15:00 · 1j38m",
+     *  "15:00 · +38m" (sudah lewat), "Belum estimasi". */
+    static String compactEtaLabel(String eta) {
+        if (eta == null || eta.trim().isEmpty()
+                || eta.startsWith("Estimasi belum ada")) {
+            return "Belum estimasi";
+        }
+        String out = eta.trim();
+        if (out.startsWith("Estimasi ")) out = out.substring("Estimasi ".length());
+        if (out.startsWith("Jadwal ")) out = out.substring("Jadwal ".length());
+        out = out.replace("j ", "j");
+        if (out.endsWith(" lagi")) out = out.substring(0, out.length() - 5);
+        out = out.replace(" · lewat ", " · +");
+        return out;
+    }
 
     private static void setText(RemoteViews views, int id, String text) {
         try { views.setTextViewText(id, text == null ? "" : text); }
