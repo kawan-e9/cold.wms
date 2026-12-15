@@ -1,4 +1,4 @@
-/* Cold WMS — sky.js (v4.3)
+/* Cold WMS — sky.js (v4.4)
    Langit cuaca latar samar + langit panel Input Cepat + jam hidup.
    Satu layanan cuaca bersama: Open-Meteo diambil ulang sungguhan
    sekitar tiap 10 menit, saat kembali terlihat bila basi, saat online

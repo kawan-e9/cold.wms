@@ -20,8 +20,9 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3 (cuaca
-     fetch ulang, anti-overscroll, Home/Atas) tidak hilang.
+  9. Salinan assets APK identik berkas root; penanda v4.3/v4.4
+     (cuaca fetch ulang, anti-overscroll, Home/Atas, anti-regresi
+     gulir sentuh) tidak hilang.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -200,12 +201,22 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             masalah.append(f"Salinan assets APK hilang: {nama}")
         elif salinan.read_bytes() != (ROOT / nama).read_bytes():
             masalah.append(f"Salinan assets APK drift dari root: {nama} (salin ulang sebelum push)")
-    # Penanda perbaikan v4.3 tidak boleh hilang diam-diam.
+    # Penanda perbaikan v4.3/v4.4 tidak boleh hilang diam-diam.
+    # Anti-regresi gulir v4.4: overflow-x:hidden di html/body +
+    # overscroll-behavior:none di body mengunci gulir sentuh
+    # (mentok di header). Kombinasi itu dilarang kembali.
     wajib = [
         ("sky.js fetch ulang berkala", "setInterval(fetchWeather, REFRESH_MS)" in sky),
         ("sky.js fetch saat online", 'addEventListener("online", fetchWeather)' in sky),
         ("sky.js label cache jujur", "belum live" in sky),
-        ("style anti-overscroll", "overscroll-behavior: none" in style),
+        ("style anti-overscroll html", "overscroll-behavior: none" in style),
+        ("style gulir overflow-x clip", style.count("overflow-x: clip") >= 2),
+        ("style gulir overflow-y visible", style.count("overflow-y: visible") >= 2),
+        ("style gulir body overscroll auto", "overscroll-behavior: auto" in style),
+        ("style gulir touch-action pan", "touch-action: pan-x pan-y" in style),
+        ("style modal gulir contain", "overscroll-behavior: contain" in style),
+        ("style tanpa kunci gulir body", not re.search(
+            r"body\s*\{[^}]*overscroll-behavior:\s*none", style)),
         ("style langit lewat tepi bawah", "100lvh + 288px" in style),
         ("index tombol Home", 'id="btn-float-home"' in idx),
         ("index tombol Atas", 'id="btn-float-top"' in idx),
@@ -214,8 +225,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3 hilang: {nama}")
-    catatan.append("Penanda v4.3 diperiksa: cuaca live, anti-overscroll, Home/Atas.")
+            masalah.append(f"Penanda v4.3/v4.4 hilang: {nama}")
+    catatan.append("Penanda v4.3/v4.4 diperiksa: cuaca live, anti-overscroll, Home/Atas, anti-regresi gulir.")
 
 def main():
     idx = baca("index.html")

@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.3";
+    var APP_VERSION = "4.4";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -2085,7 +2085,7 @@
         }
     }
 
-    /* Tombol melayang Home + Atas (v4.3). Home hanya menutup modal/panel
+    /* Tombol melayang Home + Atas (v4.3, gulir diperbaiki v4.4). Home hanya menutup modal/panel
        dan berpindah tab/tanggal; isi input draft di modal tidak dihapus. */
     function closeAllModalsFloat() {
         document.querySelectorAll(".ios-modal-backdrop:not(.hidden)").forEach(function (m) {

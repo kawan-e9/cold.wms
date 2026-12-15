@@ -437,3 +437,21 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   IndexedDB/undo/audit tidak berubah. Pemindai bawaan tetap dicabut.
 - **Pekerjaan berikutnya, belum dikerjakan**: melepas ketergantungan
   Tailwind CDN agar layout offline pertama kali tidak bergantung CDN.
+
+### v4.4: perbaikan gulir mentok di header
+
+- Bug v4.3: halaman tidak bisa digulir ke bawah dengan sentuhan,
+  mentok di header, walau `scrollTo` programatik bisa. Akar terbukti
+  uji sentuh headless: aturan lama `html,body{overflow-x:hidden}`
+  membuat `overflow-y` terhitung `auto` sehingga body menjadi
+  kontainer gulir setinggi seluruh isi, lalu
+  `overscroll-behavior:none` di body (baru di v4.3) memutus rantai
+  gulir sentuh ke viewport.
+- Perbaikan berlapis di `style.css`: `overflow-x:clip` +
+  `overflow-y:visible` di html/body (clip tidak membuat kontainer
+  gulir), `overscroll-behavior:auto` di body sebagai cadangan
+  WebView lama yang belum kenal clip, `touch-action:pan-x pan-y`.
+  Anti-putih tetap: latar akar gelap, `overscroll-behavior:none`
+  di html, langit memanjang melewati tepi bawah.
+- Versi sinkron v4.4/versionCode 35; `tools/cek.py` mewajibkan
+  penanda anti-regresi gulir ini.
