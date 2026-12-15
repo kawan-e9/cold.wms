@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.8";
+    var APP_VERSION = "4.9";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
@@ -2065,28 +2065,32 @@
         var eta = next ? widgetEtaLabel(next, new Date()) : "Tidak ada truk menunggu";
         var coord = getWarehouseGeoCoord(row.center, 0);
         box.innerHTML =
-            '<div class="flex items-start justify-between gap-2">' +
-                '<div class="min-w-0"><div class="text-[10px] font-extrabold tracking-wide text-sky-300">' +
+            '<div class="route-detail-head">' +
+                '<div class="route-detail-eyebrow">' +
                     (isNextOverall ? "TRUK BERIKUTNYA · " : "") + esc(coord.area.toUpperCase()) + '</div>' +
-                '<div class="text-[16px] font-extrabold text-white break-words">' + esc(row.center) + '</div></div>' +
-                '<span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ' +
-                    (row.pend > 0 ? "bg-amber-400/20 text-amber-200" : "bg-emerald-400/20 text-emerald-200") + '">' + esc(status) + '</span>' +
+                '<div class="route-detail-name">' + esc(row.center) + '</div>' +
+                '<span class="route-detail-status ' +
+                    (row.pend > 0 ? "is-pending" : "is-done") + '">' + esc(status) + '</span>' +
             '</div>' +
-            '<div class="grid grid-cols-3 gap-2 mt-3 text-center">' +
-                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + tot + ' Rit</div><div class="text-[10px] text-slate-400">Total</div></div>' +
-                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + row.totalP + ' P</div><div class="text-[10px] text-slate-400">Palet</div></div>' +
-                '<div class="rounded-xl bg-white/8 border border-white/10 p-2"><div class="font-mono text-[15px] font-black text-white">' + row.pend + ' / ' + row.done + '</div><div class="text-[10px] text-slate-400">Antre / Selesai</div></div>' +
+            '<div class="route-detail-stats">' +
+                '<div class="route-detail-stat"><div class="route-detail-stat-value">' + tot + ' Rit</div><div class="route-detail-stat-label">Total</div></div>' +
+                '<div class="route-detail-stat"><div class="route-detail-stat-value">' + row.totalP + ' P</div><div class="route-detail-stat-label">Palet</div></div>' +
+                '<div class="route-detail-stat"><div class="route-detail-stat-value">' + row.pend + ' / ' + row.done + '</div><div class="route-detail-stat-label">Antre / Selesai</div></div>' +
             '</div>' +
-            '<div class="mt-3 text-[12px] leading-relaxed text-slate-200"><span class="font-bold text-sky-200">' + esc(eta) + '</span>' +
-                (next ? ' · ' + esc(next.plate || "plat belum ada") + (next.driver ? ' · ' + esc(next.driver) : '') + ' · ' + getTotalItemPallets(next) + ' P' : '') +
+            '<div class="route-detail-meta">' +
+                '<div class="route-detail-eta">' + esc(eta) + '</div>' +
+                (next ? '<div class="route-detail-truck">' +
+                    '<span>' + esc(next.plate || "plat belum ada") + '</span>' +
+                    (next.driver ? '<span aria-hidden="true">·</span><span>' + esc(next.driver) + '</span>' : '') +
+                    '<span aria-hidden="true">·</span><span>' + getTotalItemPallets(next) + ' P</span></div>' : '') +
             '</div>' +
-            '<div class="text-[10.5px] text-slate-400 mt-1">Estimasi dari jadwal 상차 di aplikasi, bukan GPS truk. Titik peta ' +
+            '<div class="route-detail-note">Estimasi dari jadwal 상차 di aplikasi, bukan GPS truk. Titik peta ' +
                 (coord.exactArea ? "wilayah center perkiraan" : "perkiraan untuk tujuan tak dikenal") +
                 ' (' + coord.lat.toFixed(3) + ', ' + coord.lon.toFixed(3) + '); rute jalan persis di KakaoMap.</div>' +
             '<div class="route-map-detail-actions">' +
                 '<button type="button" data-map-action="filter" class="bg-sky-400 text-slate-950">' +
-                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>Filter di Dispatch</button>' +
-                '<button type="button" data-map-action="kakao" class="bg-amber-400/25 text-amber-100">' + SVG_NAV + 'KakaoMap</button>' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg><span>Filter di Dispatch</span></button>' +
+                '<button type="button" data-map-action="kakao" class="bg-amber-400/25 text-amber-100">' + SVG_NAV + '<span>KakaoMap</span></button>' +
             '</div>';
         box.querySelectorAll("[data-map-action]").forEach(function (btn) {
             btn.addEventListener("click", function () {
@@ -2299,11 +2303,11 @@
         setHTML("map-node-pills", filteredRows.map(function (rw) {
             var hasPend = rw.pend > 0;
             var selected = rw.center === routeMapSelectedCenter;
-            return '<button type="button" data-map-pill="' + esc(rw.center) + '" aria-pressed="' + selected + '" class="map-chip-btn border font-bold ' +
-                (selected ? "bg-sky-400 text-slate-950 border-sky-200" :
-                    (hasPend ? "bg-amber-400/18 border-amber-300/40 text-amber-200" : "bg-emerald-400/18 border-emerald-300/40 text-emerald-200")) + '">' +
-                '<span class="inline-flex items-center gap-1.5 min-w-0"><span class="w-1.5 h-1.5 rounded-full shrink-0 ' + (hasPend ? "bg-amber-400" : "bg-emerald-400") + '"></span><span>' + esc(rw.center) + '</span></span>' +
-                '<span class="font-mono text-[10px] opacity-90 shrink-0">(' + (rw.done + rw.pend) + 'R · ' + rw.totalP + ' P)</span>' +
+            return '<button type="button" data-map-pill="' + esc(rw.center) + '" aria-pressed="' + selected + '" class="map-chip-btn route-map-pill border font-bold ' +
+                (selected ? "is-selected bg-sky-400 text-slate-950 border-sky-200" :
+                    (hasPend ? "is-pending bg-amber-400/18 border-amber-300/40 text-amber-200" : "is-done bg-emerald-400/18 border-emerald-300/40 text-emerald-200")) + '">' +
+                '<span class="route-map-pill-name"><span class="w-1.5 h-1.5 rounded-full shrink-0 ' + (hasPend ? "bg-amber-400" : "bg-emerald-400") + '"></span><span>' + esc(rw.center) + '</span></span>' +
+                '<span class="route-map-pill-meta">(' + (rw.done + rw.pend) + 'R · ' + rw.totalP + ' P)</span>' +
             '</button>';
         }).join(""));
         document.querySelectorAll("[data-map-pill]").forEach(function (btn) {

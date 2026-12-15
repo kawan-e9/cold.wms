@@ -20,7 +20,7 @@ Pemeriksaan:
   7. Tidak ada id statis ganda di index.html.
   8. Versi sinkron: APP_VERSION, AndroidManifest versionCode/
      versionName, build-apk.sh, nama APK hasil, dan cache sw.js.
-  9. Salinan assets APK identik berkas root; penanda v4.3-v4.8
+  9. Salinan assets APK identik berkas root; penanda v4.3-v4.9
      (cuaca fetch ulang, anti-overscroll, Atas saja tanpa Home,
      header ikut gulir, anti-regresi gulir sentuh) tidak hilang.
  10. Ikon selalu SVG/vektor (aturan Wahyu): tidak ada emoticon/emoji
@@ -37,6 +37,8 @@ Pemeriksaan:
      AndroidBridge.updateWidgetData ke SharedPreferences, payload
      cuaca, dan build script mengompilasi semua Java. Perbaikan v4.7
      (bitmap aman Binder, preview khusus, fitXY) tidak boleh hilang.
+ 13. Tipografi Jurusan v4.9: panel detail tidak patah per suku kata,
+     legenda grid, pil tujuan tidak tertutup tombol Atas/dock.
 
 Keluar dengan kode 0 bila bersih, 1 bila ada masalah.
 """
@@ -244,9 +246,9 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in wajib:
         if not ok:
-            masalah.append(f"Penanda v4.3-v4.8 hilang: {nama}")
-    catatan.append("Penanda v4.3-v4.8 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
-    # App Widget native v4.8: harus terdeteksi di daftar widget Android.
+            masalah.append(f"Penanda v4.3-v4.9 hilang: {nama}")
+    catatan.append("Penanda v4.3-v4.9 diperiksa: cuaca live, anti-overscroll, Atas tanpa Home, header ikut gulir, anti-regresi gulir.")
+    # App Widget native v4.8 (dipertahankan di v4.9): harus terdeteksi di daftar widget Android.
     widget_info = baca("app/src/main/res/xml/cold_wms_widget_info.xml")
     widget_layout = baca("app/src/main/res/layout/widget_cold_wms.xml")
     widget_provider = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetProvider.java")
@@ -274,7 +276,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
     ]
     for nama, ok in widget_wajib:
         if not ok:
-            masalah.append(f"App Widget v4.8 hilang: {nama}")
+            masalah.append(f"App Widget v4.8/v4.9 hilang: {nama}")
     # Varian widget: ringkas, lebar, daftar, stok/progres terdaftar terpisah.
     varian = [
         ("Strip", "widget_strip_name", "cold_wms_widget_strip_info", "widget_cold_wms_strip"),
@@ -345,11 +347,11 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "cache " in widget_provider and "live " in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat + fetch cuaca", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.8 code 39", app_v == "4.8" and man_code == "39"),
+        ("versi 4.9 code 40", app_v == "4.9" and man_code == "40"),
     ]
     for nama, ok in background_wajib:
         if not ok:
-            masalah.append(f"Background App Widget v4.8 hilang: {nama}")
+            masalah.append(f"Background App Widget v4.8/v4.9 hilang: {nama}")
     # Anti-regresi v4.7+v4.8: bitmap RemoteViews tidak boleh melewati
     # Binder, background tidak boleh centerCrop, pratinjau tidak boleh
     # kosong, dan gambar forklift/truk tidak boleh kembali.
@@ -428,6 +430,28 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
         if not ok:
             masalah.append(f"Peta rute interaktif hilang: {nama}")
     catatan.append("Peta rute interaktif diperiksa: SVG offline lon/lat, pan/zoom, filter, detail, estimasi bukan GPS.")
+    # Anti-regresi v4.9: tulisan panel Jurusan tidak patah per suku kata.
+    # Badge status tidak boleh menekan judul, nama Korea keep-all,
+    # legenda grid, pil tidak masuk kolom tombol Atas.
+    typo_wajib = [
+        ("detail kepala bertumpuk", "route-detail-head" in app and "route-detail-eyebrow" in app
+            and "route-detail-name" in app and "route-detail-status" in app),
+        ("detail tanpa flex judul vs badge", "flex items-start justify-between gap-2" not in app[
+            app.find("function renderRouteMapDetail"):app.find("function selectRouteMapCenter")]),
+        ("detail nama keep-all satu baris", ".route-detail-name" in style
+            and "word-break: keep-all" in style and "white-space: nowrap" in style),
+        ("detail metadata per baris", "route-detail-eta" in app and "route-detail-truck" in app
+            and ".route-detail-truck > span" in style),
+        ("legenda grid 2 kolom", "route-map-legend" in idx and ".route-map-legend" in style
+            and "grid-template-columns: repeat(2, minmax(0,1fr))" in style),
+        ("pil ruang Atas dan bawah", "route-map-pills" in idx and ".route-map-pills" in style
+            and "padding-right: 68px" in style and "padding-bottom: 76px" in style),
+        ("pil nama keep-all", "route-map-pill-name" in app and ".route-map-pill-name" in style),
+    ]
+    for nama, ok in typo_wajib:
+        if not ok:
+            masalah.append(f"Anti-regresi tulisan patah v4.9 hilang: {nama}")
+    catatan.append("Tipografi Jurusan v4.9 diperiksa: kepala panel bertumpuk, keep-all, legenda grid, pil bebas tombol Atas.")
 
 def cek_tanpa_emoji(idx, app, sky):
     """Aturan Wahyu: ikon pakai SVG/vektor, jangan emoticon/emoji.

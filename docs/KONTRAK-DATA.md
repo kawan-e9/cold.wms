@@ -582,3 +582,22 @@ alat: validator harus menyatakan SAH, dan Sisa Fisik laporannya
   vector drawable, ketuk membuka Dispatch. Ikon tetap SVG/vektor
   tanpa emoticon; `tools/cek.py` menolak gambar forklift/truk kembali.
 - Versi sinkron v4.8/versionCode 39, cache `cold-wms-v4.8-0`.
+
+### v4.9: tipografi panel Jurusan tidak patah
+
+- Bug screenshot Wahyu: badge status panjang menekan kolom judul
+  panel detail peta sehingga "TRUK BERIKUTNYA · SIHEUNG" patah tiga
+  baris dan nama tujuan Korea patah di tengah kata; legenda empat
+  item flex sempit bertumpuk; pil tujuan masuk kolom tombol Atas.
+- Kepala panel kini bertumpuk: eyebrow satu baris, nama tujuan satu
+  baris `word-break: keep-all`, badge status baris sendiri. Estimasi
+  dan baris plat/supir/palet dipisah; tiap potong metadata tidak
+  patah di tengah kata. Statistik tiga kolom labelnya satu baris.
+- Legenda menjadi grid dua kolom (empat kolom di layar lebar) dengan
+  titik penanda tidak menyusut. Wadah pil tujuan diberi ruang kanan
+  selebar tombol Atas dan ruang bawah agar pil terakhir bisa digulir
+  melewati Atas/dock; target sentuh pil minimal 40px.
+- Peta interaktif, widget Sailfish v4.8, header ikut gulir, tanpa
+  Home, ikon SVG tanpa emoticon, data/rumus/Foto Laporan/CamScanner
+  tidak berubah. `tools/cek.py` menolak regresi tulisan patah.
+- Versi sinkron v4.9/versionCode 40, cache `cold-wms-v4.9-0`.

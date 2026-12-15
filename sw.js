@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cold-wms-v4.8-0';
+const CACHE_NAME = 'cold-wms-v4.9-0';
 const ASSETS = ['./','./index.html','./style.css','./app.js','./sky.js','./manifest.json','./sw.js','./icon-192.png','./icon-512.png','./favicon.ico','./tailwind-helpers.css'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
