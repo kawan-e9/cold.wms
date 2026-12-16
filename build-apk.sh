@@ -3,14 +3,14 @@
 # aapt2 (resources+assets) -> javac -> d8 (dex) -> zipalign -> apksigner
 set -euo pipefail
 
-ROOT="$HOME/workspace/cold-wms"
-TOOLCHAIN_ROOT="$HOME/workspace/japan-winter-app"
-TOOLCHAIN="$TOOLCHAIN_ROOT/toolchain"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+TOOLCHAIN_ROOT="${TOOLCHAIN_ROOT:-$HOME/workspace/.build-kawan}"
+TOOLCHAIN="$TOOLCHAIN_ROOT"
 export JAVA_HOME="$TOOLCHAIN/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
-SDK="$TOOLCHAIN/android-sdk"
-BT="$SDK/build-tools/34.0.0"
-ANDROID_JAR="$SDK/platforms/android-34/android.jar"
+SDK="$TOOLCHAIN"
+BT="$SDK/bt/android-15"
+ANDROID_JAR="$SDK/plat/android-35/android.jar"
 APP="$ROOT/app/src/main"
 BUILD="$ROOT/build"
 OUT_DIR="$ROOT/dist"
@@ -20,6 +20,28 @@ mkdir -p "$BUILD" "$OUT_DIR"
 # Pemindai bawaan v4.0 dicabut di v4.1; jangan sampai salinan lama di assets ikut terkemas
 rm -f "$APP/assets/scanner.js"
 cp "$ROOT/index.html" "$ROOT/style.css" "$ROOT/app.js" "$ROOT/sky.js" "$ROOT/manifest.json" "$ROOT/sw.js" "$ROOT/icon-192.png" "$ROOT/icon-512.png" "$ROOT/favicon.ico" "$ROOT/tailwind-helpers.css" "$APP/assets/"
+
+echo "== generate mipmap launcher dari icon-512.png =="
+# Repo tidak menyimpan PNG mipmap (biner); ikon launcher dibuat dari
+# icon-512.png sumber yang sama dengan ikon PWA agar tampilan tetap.
+python3 - "$ROOT" <<'PYEOF'
+import pathlib, sys
+from PIL import Image, ImageDraw
+root = pathlib.Path(sys.argv[1])
+src = Image.open(root / "icon-512.png").convert("RGBA")
+for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),
+                     ("mipmap-xhdpi",96),("mipmap-xxhdpi",144),
+                     ("mipmap-xxxhdpi",192)]:
+    out = root / "app/src/main/res" / folder
+    out.mkdir(parents=True, exist_ok=True)
+    img = src.resize((size, size), Image.LANCZOS)
+    img.save(out / "ic_launcher.png")
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
+    rnd = img.copy(); rnd.putalpha(mask)
+    rnd.save(out / "ic_launcher_round.png")
+print("mipmap launcher dibuat")
+PYEOF
 
 echo "== aapt2 compile resources =="
 rm -rf "$BUILD/compiled" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"
@@ -36,8 +58,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 52 \
-  --version-name "4.21" \
+  --version-code 53 \
+  --version-name "4.22" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -66,8 +88,13 @@ echo "== zipalign =="
 "$BT/zipalign" -c -p 4 "$BUILD/aligned.apk" && echo "zipalign OK"
 
 echo "== signing key =="
-KEYSTORE="$ROOT/cold-wms-release.keystore"
-KEYPASS_FILE="$ROOT/.keystore-password"
+# Kunci tanda tangan bisa diarahkan lewat env (mis. kunci tetap Muse
+# yang sama dengan aplikasi lain agar revisi berikutnya tinggal ditimpa);
+# tanpa env, kunci lokal repo ini yang dipakai/dibuat. Kredensial tidak
+# pernah ditulis di repo: hanya path file password yang dirujuk.
+KEYSTORE="${KEYSTORE:-$ROOT/cold-wms-release.keystore}"
+KEY_ALIAS="${KEY_ALIAS:-coldwms}"
+KEYPASS_FILE="${KEYPASS_FILE:-$ROOT/.keystore-password}"
 if [ ! -f "$KEYSTORE" ]; then
   if [ ! -f "$KEYPASS_FILE" ]; then
     python3 -c "import secrets,string; print(''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(24)))" > "$KEYPASS_FILE"
@@ -75,18 +102,18 @@ if [ ! -f "$KEYSTORE" ]; then
   fi
   keytool -genkeypair -v \
     -keystore "$KEYSTORE" \
-    -alias coldwms \
+    -alias "$KEY_ALIAS" \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "$(cat "$KEYPASS_FILE")" \
     -keypass "$(cat "$KEYPASS_FILE")" \
     -dname "CN=Cold WMS, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Cold-WMS-v4.21.apk"
+FINAL="$OUT_DIR/Cold-WMS-v4.22.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \
-  --ks-key-alias coldwms \
+  --ks-key-alias "$KEY_ALIAS" \
   --ks-pass "pass:$(cat "$KEYPASS_FILE")" \
   --key-pass "pass:$(cat "$KEYPASS_FILE")" \
   --out "$FINAL" \

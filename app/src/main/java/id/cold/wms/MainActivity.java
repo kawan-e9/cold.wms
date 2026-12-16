@@ -2,20 +2,28 @@ package id.cold.wms;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Message;
+import android.os.PowerManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
@@ -42,6 +50,7 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_WRITE_STORAGE = 1002;
+    private static final int REQ_NOTIFICATION = 1003;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingFileName;
@@ -144,6 +153,8 @@ public class MainActivity extends Activity {
         });
 
         applyBarColors(false);
+        warnIfOffline();
+        maybeShowPermissionGuide();
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
@@ -397,6 +408,144 @@ public class MainActivity extends Activity {
             pendingMime = null;
             pendingBytes = null;
         }
+        if (requestCode == REQ_NOTIFICATION) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            toast(granted
+                    ? "Notifikasi status sisa truk diizinkan"
+                    : "Notifikasi ditolak; status truk tetap ada di widget");
+            if (granted) {
+                // Langsung tampilkan status terakhir tanpa menunggu
+                // perubahan data berikutnya.
+                getSharedPreferences(ColdWmsWidgetStore.PREFS, MODE_PRIVATE)
+                        .edit().remove("notif_sig").apply();
+                ColdWmsWidgetStore.maybeNotifyTruckStatus(this);
+            }
+        }
+    }
+
+    /** ACCESS_NETWORK_STATE v4.22: benar dipakai untuk tahu koneksi
+     *  sebelum fitur online (Gemini baca foto laporan). */
+    boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager)
+                    getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            return caps != null && caps.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private void warnIfOffline() {
+        if (!isOnline()) {
+            toast("Sedang offline: data lokal tetap bisa dipakai, "
+                    + "Gemini baca foto butuh internet");
+        }
+    }
+
+    private boolean notificationOk() {
+        if (Build.VERSION.SDK_INT < 33) return true;
+        return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Panduan izin optimal v4.22: hanya izin yang perlu tindakan
+     * pengguna dan benar dipakai fitur — baterai (tik widget 15 menit
+     * tidak ditunda HP, terutama vivo) dan notifikasi (status sisa
+     * truk/ETA). Izin normal (internet, cek jaringan, hidup sesudah
+     * restart) otomatis dari sistem. Tanpa CAMERA/lokasi/alarm exact
+     * karena tidak dipakai. "Nanti" menunda 7 hari.
+     */
+    private void maybeShowPermissionGuide() {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        boolean batteryOk = pm == null
+                || pm.isIgnoringBatteryOptimizations(getPackageName());
+        boolean notifOk = notificationOk();
+        if (batteryOk && notifOk) return;
+        final SharedPreferences prefs =
+                getSharedPreferences("permission_guide", Context.MODE_PRIVATE);
+        if (System.currentTimeMillis() < prefs.getLong("snoozeUntil", 0L)) return;
+        StringBuilder msg = new StringBuilder(
+                "Agar Cold WMS bekerja optimal, izin berikut belum beres:\n");
+        int n = 0;
+        if (!batteryOk) msg.append("\n").append(++n)
+                .append(". Baterai: pilih \"Tidak dibatasi\" / izinkan latar "
+                        + "belakang, agar widget sisa truk tidak ditunda HP.");
+        if (!notifOk) msg.append("\n").append(++n)
+                .append(". Notifikasi: izinkan, agar status sisa truk dan "
+                        + "estimasi truk berikutnya muncul sebagai notifikasi.");
+        msg.append("\n\nIzin lain (internet, cek jaringan, hidup sesudah "
+                + "restart) otomatis dari sistem.");
+        java.util.List<String[]> actions = new java.util.ArrayList<String[]>();
+        if (!batteryOk) actions.add(new String[]{"Buka pengaturan baterai", "battery"});
+        if (!notifOk) actions.add(new String[]{"Izinkan notifikasi", "notif"});
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle("Izin agar optimal")
+                .setMessage(msg.toString())
+                .setNegativeButton("Nanti", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        prefs.edit().putLong("snoozeUntil",
+                                System.currentTimeMillis() + 7L * 24 * 3600_000L).apply();
+                    }
+                });
+        if (actions.size() > 0) {
+            final String kind = actions.get(0)[1];
+            b.setPositiveButton(actions.get(0)[0], new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    openPermissionAction(kind);
+                }
+            });
+        }
+        if (actions.size() > 1) {
+            final String kind = actions.get(1)[1];
+            b.setNeutralButton(actions.get(1)[0], new DialogInterface.OnClickListener() {
+                @Override public void onClick(DialogInterface d, int w) {
+                    openPermissionAction(kind);
+                }
+            });
+        }
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(new Runnable() {
+                    @Override public void run() { if (!isFinishing()) b.show(); }
+                }, 2500);
+    }
+
+    private void openPermissionAction(String kind) {
+        try {
+            if ("battery".equals(kind)) {
+                try {
+                    startActivity(new Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {
+                    startActivity(new Intent(
+                            Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                }
+            } else if ("notif".equals(kind)) {
+                SharedPreferences prefs = getSharedPreferences(
+                        "permission_guide", Context.MODE_PRIVATE);
+                if (Build.VERSION.SDK_INT >= 33 && !notificationOk()
+                        && prefs.getBoolean("notifAsked", false)
+                        && !shouldShowRequestPermissionRationale(
+                                Manifest.permission.POST_NOTIFICATIONS)) {
+                    // Sudah pernah diminta & ditolak permanen: ke pengaturan.
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } else if (Build.VERSION.SDK_INT >= 33) {
+                    prefs.edit().putBoolean("notifAsked", true).apply();
+                    requestPermissions(
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                            REQ_NOTIFICATION);
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -493,6 +642,12 @@ public class MainActivity extends Activity {
                                      String tanggal, String diperbarui) {
             ColdWmsWidgetStore.saveAndUpdate(MainActivity.this, sisaFisik,
                     antreanRit, ritSelesai, ritTotal, tanggal, diperbarui);
+        }
+
+        /** Cek koneksi native (ACCESS_NETWORK_STATE) untuk fitur online. */
+        @JavascriptInterface
+        public boolean isOnline() {
+            return MainActivity.this.isOnline();
         }
 
         @JavascriptInterface

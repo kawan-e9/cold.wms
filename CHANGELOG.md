@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.22 — 16 Desember 2026
+- Izin optimal jujur: RECEIVE_BOOT_COMPLETED (tik widget hidup lagi
+  sesudah restart/update), REQUEST_IGNORE_BATTERY_OPTIMIZATIONS +
+  dialog panduan izin, ACCESS_NETWORK_STATE (cek online/peringatan
+  offline untuk Gemini foto), POST_NOTIFICATIONS + notifikasi native
+  status sisa truk/ETA berikutnya. Tanpa CAMERA/lokasi/exact alarm
+  yang tidak dipakai
+- Versi sinkron 4.22/versionCode 53 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js
+
 ## 4.21 — 15 Desember 2026
 - Widget tegak 2×3 baru: sisa truk besar, jurusan, estimasi jam datang,
   tiga antrean berikutnya, progres rit, tekstur kartu aplikasi Cold WMS

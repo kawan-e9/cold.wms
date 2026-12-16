@@ -384,7 +384,7 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.20 code 51", app_v == "4.20" and man_code == "51"),
+        ("versi 4.22 code 53", app_v == "4.22" and man_code == "53"),
     ]
     for nama, ok in background_wajib:
         if not ok:
@@ -850,6 +850,49 @@ def cek_tanpa_emoji(idx, app, sky):
     catatan.append("Ikon SVG/vektor diperiksa: tanpa emoticon/emoji di web dan widget.")
 
 
+def cek_izin_v422():
+    """Izin optimal jujur v4.22: setiap izin manifest harus punya
+    pemakai nyata di kode native; izin tak terpakai dilarang kembali."""
+    manifest = baca("app/src/main/AndroidManifest.xml")
+    main_act = baca("app/src/main/java/id/cold/wms/MainActivity.java")
+    store = baca("app/src/main/java/id/cold/wms/ColdWmsWidgetStore.java")
+    boot = baca("app/src/main/java/id/cold/wms/ColdWmsBootReceiver.java")
+    wajib = [
+        ("RECEIVE_BOOT_COMPLETED + receiver jadwal ulang tik",
+         "RECEIVE_BOOT_COMPLETED" in manifest
+         and "ColdWmsBootReceiver" in manifest
+         and "BOOT_COMPLETED" in manifest
+         and "MY_PACKAGE_REPLACED" in manifest
+         and "updateAll" in boot),
+        ("REQUEST_IGNORE_BATTERY_OPTIMIZATIONS + panduan",
+         "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" in manifest
+         and "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" in main_act
+         and "maybeShowPermissionGuide" in main_act),
+        ("ACCESS_NETWORK_STATE dipakai cek online",
+         "ACCESS_NETWORK_STATE" in manifest
+         and "ConnectivityManager" in main_act
+         and "isOnline" in main_act),
+        ("POST_NOTIFICATIONS + notifikasi sisa truk",
+         "POST_NOTIFICATIONS" in manifest
+         and "maybeNotifyTruckStatus" in store
+         and "NotificationManager" in store
+         and "REQ_NOTIFICATION" in main_act),
+        ("tanpa izin tak terpakai",
+         all(x not in manifest for x in (
+             "android.permission.CAMERA",
+             "android.permission.ACCESS_FINE_LOCATION",
+             "android.permission.ACCESS_COARSE_LOCATION",
+             "android.permission.SCHEDULE_EXACT_ALARM",
+             "android.permission.USE_EXACT_ALARM"))),
+    ]
+    for nama, ok in wajib:
+        if not ok:
+            masalah.append(f"Izin optimal v4.22 hilang: {nama}")
+    catatan.append(
+        "Izin optimal v4.22 diperiksa: boot receiver, panduan baterai, "
+        "cek jaringan, notifikasi sisa truk; tanpa CAMERA/lokasi/exact alarm.")
+
+
 def main():
     idx = baca("index.html")
     app = baca("app.js")
@@ -863,6 +906,7 @@ def main():
     cek_id(idx, app, sky)
     cek_aset_sw(sw)
     cek_versi_dan_penanda(idx, app, sky, sw)
+    cek_izin_v422()
     cek_tanpa_emoji(idx, app, sky)
 
     print(f"=== Gerbang pra-push Cold WMS ({ROOT}) ===")

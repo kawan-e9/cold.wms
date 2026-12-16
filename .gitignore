@@ -7,3 +7,6 @@ local.properties
 *.apk
 *.aab
 .DS_Store
+# Mipmap launcher digenerate build-apk.sh dari icon-512.png
+app/src/main/res/mipmap-*/ic_launcher.png
+app/src/main/res/mipmap-*/ic_launcher_round.png

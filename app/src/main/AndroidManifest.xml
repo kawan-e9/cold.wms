@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.cold.wms"
-    android:versionCode="52"
-    android:versionName="4.21">
+    android:versionCode="53"
+    android:versionName="4.22">
 
     <uses-sdk
         android:minSdkVersion="26"
@@ -15,6 +15,19 @@
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v4.22 pola izin optimal jujur: hanya izin yang benar dipakai fitur.
+         ACCESS_NETWORK_STATE: cek online sebelum fitur Gemini foto,
+         peringatan offline di MainActivity + jembatan isOnline().
+         POST_NOTIFICATIONS: notifikasi status sisa truk/ETA berikutnya.
+         RECEIVE_BOOT_COMPLETED: jadwal ulang tik widget sesudah restart.
+         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: panduan baterai agar tik
+         widget 15 menit tidak ditunda HP. Tanpa CAMERA (scanner file
+         picker), tanpa lokasi (tidak dipakai), tanpa SCHEDULE_EXACT_ALARM
+         (tik widget cukup inexact 15 menit). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -130,6 +143,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cold_wms_widget_info" />
+        </receiver>
+        <!-- v4.22: hidupkan lagi tik widget sesudah restart/update
+             aplikasi/ganti jam; tanpa ini tik inexact mati setelah reboot
+             sampai aplikasi dibuka lagi. -->
+        <receiver
+            android:name=".ColdWmsBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
     </application>
 </manifest>
