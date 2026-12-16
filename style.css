@@ -773,3 +773,23 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
     .hdr-install span { display: none; }
     .hdr-logo { width: 40px; height: 40px; }
 }
+
+/* --- v4.25: header seragam kartu lain, CamScanner muat, Urungkan renggang ---
+   Bug: mode fullscreen/standalone memaksa .lg-header border-radius:0
+   sehingga panel header jadi kotak siku, tidak seragam dengan kartu
+   KPI/konten yang rounded-24. Panel header sekarang selalu 24px.
+   Lima kotak aksi tingginya dikunci sama, label selalu dua baris
+   (CamScanner jadi Cam/Scanner) sehingga tidak ada tulisan yang
+   hampir keluar kotak. */
+.lg-header.hdr-panel { border-radius: 24px !important; }
+.hdr-actions { gap: 8px; }
+.hdr-action {
+    height: 74px; min-height: 74px; max-height: 74px;
+    padding: 10px 2px 9px; gap: 6px; border-radius: 18px;
+}
+.hdr-action span {
+    display: block; max-width: 100%; min-height: 23px;
+    font-size: 10px; line-height: 1.15; overflow-wrap: normal;
+}
+.hdr-action-main span { font-size: 10px; letter-spacing: 0; }
+#btn-undo-last { margin-top: 16px !important; margin-bottom: 16px !important; }

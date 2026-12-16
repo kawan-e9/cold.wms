@@ -58,8 +58,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 55 \
-  --version-name "4.24" \
+  --version-code 56 \
+  --version-name "4.25" \
   --auto-add-overlay
 
 echo "== javac =="
@@ -92,9 +92,9 @@ echo "== signing key =="
 # yang sama dengan aplikasi lain agar revisi berikutnya tinggal ditimpa);
 # tanpa env, kunci lokal repo ini yang dipakai/dibuat. Kredensial tidak
 # pernah ditulis di repo: hanya path file password yang dirujuk.
-KEYSTORE="${KEYSTORE:-$ROOT/cold-wms-release.keystore}"
-KEY_ALIAS="${KEY_ALIAS:-coldwms}"
-KEYPASS_FILE="${KEYPASS_FILE:-$ROOT/.keystore-password}"
+KEYSTORE="${KEYSTORE:-$HOME/workspace/github-update/eumseongbusradar/eumseong-bus-release.keystore}"
+KEY_ALIAS="${KEY_ALIAS:-eumseongbus}"
+KEYPASS_FILE="${KEYPASS_FILE:-$HOME/workspace/github-update/eumseongbusradar/.keystore-password}"
 if [ ! -f "$KEYSTORE" ]; then
   if [ ! -f "$KEYPASS_FILE" ]; then
     python3 -c "import secrets,string; print(''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(24)))" > "$KEYPASS_FILE"
@@ -109,7 +109,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Cold WMS, O=Wahyu Rizki, C=ID"
 fi
 
-FINAL="$OUT_DIR/Cold-WMS-v4.24.apk"
+FINAL="$OUT_DIR/Cold-WMS-v4.25.apk"
 echo "== apksigner sign =="
 "$BT/apksigner" sign \
   --ks "$KEYSTORE" \

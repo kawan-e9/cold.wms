@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.25 — 16 Desember 2026
+- Header kotak seragam seperti kartu lain: mode fullscreen/standalone
+  tidak lagi memaksa panel header jadi siku (border-radius 24px sama
+  dengan kartu KPI/konten)
+- Tulisan CamScanner muat penuh: label dua baris Cam/Scanner, lima
+  kotak aksi tingginya dikunci sama dan labelnya seragam dua baris
+- Kartu/tombol Urungkan direnggangkan dari pil status di atasnya dan
+  kartu Perubahan terakhir di bawahnya (jarak 16px)
+- Versi sinkron 4.25/versionCode 56 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js; kunci tanda tangan
+  tetap yang sama agar langsung ditimpa tanpa uninstall
+
 ## 4.24 — 16 Desember 2026
 - Spacing dilonggarkan: padding/margin header dan kartu diperbesar,
   jarak antar tombol aksi dan kartu KPI dilebarkan, label tombol tidak

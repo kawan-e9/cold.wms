@@ -384,7 +384,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.24 code 55", app_v == "4.24" and man_code == "55"),
+        ("versi 4.25 code 56", app_v == "4.25" and man_code == "56"),
+        ("header seragam v4.25", ".lg-header.hdr-panel { border-radius: 24px !important; }" in style and "Cam<br>Scanner" in idx),
         ("header panel v4.23", "hdr-panel" in idx and "hdr-actions" in idx and ".hdr-action" in style),
     ]
     for nama, ok in background_wajib:
