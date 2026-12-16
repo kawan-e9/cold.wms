@@ -853,3 +853,51 @@ footer #app-version,
 footer #storage-status,
 footer #queue-count,
 footer #weather-status { font-size: 10.5px; line-height: 1.35; }
+
+/* --- v4.28: sudut tabel round, stepper seragam, pil cuaca renggang ---
+   Sudut kanan 총합 lancip: border-collapse membuat latar sel sudut
+   tidak ter-clip radius wrapper di WebView. Tabel sekarang
+   border-collapse:separate dan sel sudut diberi radius eksplisit
+   15px (wrapper 16px) di ketiga tabel. Kotakan angka stepper
+   (- 24 +) beda sendiri: latar segmen siku + blur tombol global;
+   sekarang satu kotak seragam dengan tombol +6P/+12P/+18P di
+   sebelahnya, tombol -/+ transparan tanpa blur, pembatas tipis.
+   Pil cuaca Eumseong nempel pil status di atasnya karena pil
+   footer inline-block tanpa jarak baris; sekarang flex wrap
+   gap 8px. */
+.tbl-round { border-radius: 16px; }
+.tbl-round table { border-collapse: separate; border-spacing: 0; }
+.tbl-round thead th:first-child { border-top-left-radius: 15px; }
+.tbl-round thead th:last-child { border-top-right-radius: 15px; }
+.tbl-round tbody tr:last-child td:first-child { border-bottom-left-radius: 15px; }
+.tbl-round tbody tr:last-child td:last-child { border-bottom-right-radius: 15px; }
+.pal-stepper {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 12px;
+}
+.pal-stepper .pal-step-btn {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0;
+    min-height: 40px;
+    cursor: pointer;
+}
+.pal-stepper .pal-step-btn:first-child { border-right: 1px solid rgba(148, 163, 184, 0.35) !important; }
+.pal-stepper .pal-step-btn:last-child { border-left: 1px solid rgba(148, 163, 184, 0.35) !important; }
+.pal-stepper input {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none;
+    min-height: 40px;
+    padding: 0;
+}
+.footer-pills {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    align-items: center; gap: 8px;
+}
+.footer-pills > * { margin: 0; }

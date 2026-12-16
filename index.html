@@ -271,10 +271,10 @@
                             <button type="button" onclick="WMS.stepQuickPallet(6)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+6P</button>
                             <button type="button" onclick="WMS.stepQuickPallet(12)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+12P</button>
                             <button type="button" onclick="WMS.stepQuickPallet(18)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+18P</button>
-                            <div class="h-[40px] grid grid-cols-3 bg-slate-900/85 border border-slate-400/45 rounded-xl overflow-hidden">
-                                <button type="button" onclick="WMS.stepQuickPallet(-1)" class="flex items-center justify-center bg-slate-800/90 text-slate-100 font-extrabold text-xs">-</button>
+                            <div class="pal-stepper h-[40px] grid grid-cols-3 rounded-xl overflow-hidden">
+                                <button type="button" onclick="WMS.stepQuickPallet(-1)" class="pal-step-btn flex items-center justify-center text-slate-100 font-extrabold text-xs" aria-label="Kurangi palet">-</button>
                                 <input type="number" id="q-custom-pallets" value="18" min="1" max="50" oninput="WMS.onCustomPalletInput(this.value)" class="w-full bg-transparent text-center font-mono text-xs font-extrabold text-white">
-                                <button type="button" onclick="WMS.stepQuickPallet(1)" class="flex items-center justify-center bg-slate-800/90 text-slate-100 font-extrabold text-xs">+</button>
+                                <button type="button" onclick="WMS.stepQuickPallet(1)" class="pal-step-btn flex items-center justify-center text-slate-100 font-extrabold text-xs" aria-label="Tambah palet">+</button>
                             </div>
                         </div>
                     </div>
@@ -442,7 +442,7 @@
                     Catat produksi shift dan stok gudang berdasarkan warna palet <strong>청 (Biru)</strong> dan <strong>백 (Putih)</strong>. Terhubung otomatis dengan kartu <strong>PRODUKSI (입고)</strong> &amp; <strong>KELUAR (출고)</strong> di tab Dispatch.
                 </p>
 
-                <div class="overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80 shadow-2xs">
+                <div class="tbl-round overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80 shadow-2xs">
                     <table class="shift-4col">
                         <thead>
                             <tr>
@@ -525,7 +525,7 @@
                 <p class="text-[11px] text-slate-600 mb-2.5">
                     Kolom <strong>AWAL</strong> dan <strong>MASUK</strong> dapat diedit langsung kapan saja per kamar. Baris <strong>TOTAL</strong> menjumlahkan seluruh kamar secara otomatis.
                 </p>
-                <div class="overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80">
+                <div class="tbl-round overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80">
                     <table class="matrix-6col">
                         <thead>
                             <tr class="bg-slate-100/90 font-extrabold text-slate-700 uppercase border-b border-slate-200">
@@ -552,7 +552,7 @@
                     <button type="button" onclick="WMS.applyAllOpname()" class="lg-pill-btn px-2.5 py-1 rounded-xl text-sky-800 text-[11px] font-bold whitespace-nowrap shrink-0">Sesuaikan Semua</button>
                 </div>
                 <p class="text-[11px] text-slate-600 mb-2.5">Bandingkan stok sistem vs hitung fisik gudang dengan 1 ketukan.</p>
-                <div class="overflow-x-auto rounded-2xl border border-slate-300/80 bg-white/80">
+                <div class="tbl-round overflow-x-auto rounded-2xl border border-slate-300/80 bg-white/80">
                     <table class="w-full text-xs">
                         <thead>
                             <tr class="bg-slate-100/90 text-[10px] font-extrabold text-slate-600 uppercase">
@@ -853,7 +853,7 @@
     </main>
 
     <footer class="px-3.5 pt-6 pb-1 text-center">
-        <div>
+        <div class="footer-pills">
             <span id="app-version" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Cold WMS</span>
             <span id="storage-status" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Menyiapkan penyimpanan…</span>
             <span id="queue-count" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Antrean offline: 0</span>

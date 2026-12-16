@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.28 — 16 Desember 2026
+- Sudut kanan 총합 (dan semua sudut ketiga tabel) round: tabel
+  border-collapse:separate + radius eksplisit sel sudut 15px,
+  tidak lancip lagi
+- Kotakan angka stepper (- 24 +) seragam dengan tombol
+  +6P/+12P/+18P: satu kotak, tombol -/+ transparan tanpa blur,
+  pembatas tipis
+- Kartu/pil cuaca Eumseong renggang: pil footer flex wrap gap 8px,
+  tidak nempel pil status di atasnya
+- Versi sinkron 4.28/versionCode 59 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js; kunci tanda tangan
+  tetap yang sama agar langsung ditimpa tanpa uninstall
+
 ## 4.27 — 16 Desember 2026
 - Kotak Edit benar-benar dihapus: blur tombol global yang membuat
   kotak buram siku di belakang tulisan Edit dimatikan, tinggal ikon
