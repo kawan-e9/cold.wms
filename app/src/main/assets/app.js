@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.26";
+    var APP_VERSION = "4.27";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */

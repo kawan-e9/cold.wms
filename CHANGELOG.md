@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.27 — 16 Desember 2026
+- Kotak Edit benar-benar dihapus: blur tombol global yang membuat
+  kotak buram siku di belakang tulisan Edit dimatikan, tinggal ikon
+  + teks Edit polos elegan seukuran label kartu
+- Urungkan direnggangkan jelas: jarak atas 40px dari pil cuaca/status
+  dan 34px ke kartu Perubahan terakhir, space-y footer yang
+  menimpa margin dibuang
+- Font dan kartu disesuaikan seragam: radius kartu KPI 24px sama
+  dengan header/kartu lain, label KPI dan pil footer satu ukuran
+  10.5px, padding kartu KPI disamakan
+- Versi sinkron 4.27/versionCode 58 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js; kunci tanda tangan
+  tetap yang sama agar langsung ditimpa tanpa uninstall
+
 ## 4.26 — 16 Desember 2026
 - Tanggal header tampil utuh: baris tanggal dipadatkan (tombol nav
   dan pil hari lebih ramping, huruf tanggal 12.5px) sehingga

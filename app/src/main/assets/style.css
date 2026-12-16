@@ -814,3 +814,42 @@ input[type="date"].hdr-date-input::-webkit-calendar-picker-indicator {
     background: transparent; border: 0; box-shadow: none;
     padding: 6px 2px; font-size: 10.5px; min-height: 32px; cursor: pointer;
 }
+
+/* --- v4.27: Edit tanpa kotak sungguhan, Urungkan renggang, kartu seragam ---
+   Kotak putih siku di belakang Edit bukan background tombol (sudah
+   transparan sejak v4.26) melainkan backdrop-filter blur tombol
+   global yang memburamkan area tombol jadi kotak buram. Blur itu
+   dimatikan khusus Edit, sudut dibulatkan, padding dirampingkan
+   sehingga tinggal ikon + teks polos. Urungkan dijauhkan jelas
+   (40px atas, 34px bawah) dan space-y footer dibuang dari markup
+   agar tidak menimpa margin. Radius/padding/font kartu KPI dan
+   pil footer diseragamkan dengan header dan kartu lain (24px,
+   label 10.5px). */
+.kpi-edit-plain {
+    background: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 999px;
+    padding: 4px 0 4px 6px;
+    min-height: 28px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #0369a1;
+}
+.kpi-edit-plain svg { width: 11px; height: 11px; }
+.kpi-edit-plain:active { opacity: 0.6; }
+#btn-undo-last { margin-top: 40px !important; margin-bottom: 34px !important; }
+.kpi-uniform { border-radius: 24px; padding: 13px 14px; }
+.kpi-head-row { height: 24px; }
+.kpi-head-row > span,
+.kpi-head-row > button { font-size: 10.5px; letter-spacing: 0.04em; line-height: 1.2; }
+.kpi-main-val { font-size: 21px; }
+.kpi-sub-slot { font-size: 10.5px; }
+.lg-card { border-radius: 24px; }
+footer #app-version,
+footer #storage-status,
+footer #queue-count,
+footer #weather-status { font-size: 10.5px; line-height: 1.35; }
