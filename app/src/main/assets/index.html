@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cold WMS">
+    <link rel="manifest" href="./manifest.json" id="pwa-manifest-link">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230284c7'/%3E%3Cpath d='M118 134V58a12 12 0 0 0-12-12H40a12 12 0 0 0-12 12v68a8 8 0 0 0 8 8h12M124 134H72M150 134h14a8 8 0 0 0 8-8V96.8a8 8 0 0 0-1.76-4.99l-27.84-34.8A8 8 0 0 0 136.16 54H118' fill='none' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='138' cy='134' r='14' fill='none' stroke='%23fff' stroke-width='11'/%3E%3Ccircle cx='58' cy='134' r='14' fill='none' stroke='%23fff' stroke-width='11'/%3E%3C/svg%3E">
+    <title>(주) 아이스푸드앤바인 · Cold-Storage WMS &amp; Dispatch Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="ios-shell">
+
+    <!-- =====================================================================
+         DYNAMIC ISLAND & LIQUID GLASS HEADER
+         ===================================================================== -->
+    <header class="lg-header hdr-panel">
+        <div class="hdr-top">
+            <button type="button" onclick="WMS.goHomeToday()" title="Kembali ke Dispatch &amp; Hari Ini" aria-label="Kembali ke Dispatch dan Hari Ini" class="hdr-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                    <path d="M15 18H9"/>
+                    <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                    <circle cx="17" cy="18" r="2"/>
+                    <circle cx="7" cy="18" r="2"/>
+                    <line x1="8" y1="8.2" x2="8" y2="13.8"/>
+                    <line x1="5.2" y1="11" x2="10.8" y2="11"/>
+                </svg>
+            </button>
+            <div class="hdr-title">
+                <h1>(주) 아이스푸드앤바인</h1>
+                <p>출고팀 · 음성3공장</p>
+            </div>
+            <button type="button" id="btn-pwa-install" onclick="WMS.installPwaApp()" class="hdr-install">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="pwa-install-label">Install App</span>
+            </button>
+            <button type="button" id="btn-toggle-fullscreen" onclick="WMS.toggleFullscreenMode()" title="Mode Layar Penuh" class="hdr-icon-btn" aria-label="Layar Penuh">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            </button>
+        </div>
+
+        <div class="hdr-date-row">
+            <button type="button" onclick="WMS.shiftDate(-1)" aria-label="Hari Sebelumnya" class="hdr-nav-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <input type="date" id="active-date-input" aria-label="Tanggal operasional" onchange="WMS.changeDate(this.value)" class="lg-pill-btn hdr-date-input">
+            <button type="button" onclick="WMS.shiftDate(1)" aria-label="Hari Berikutnya" class="hdr-nav-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span id="day-name-pill" class="hdr-day-pill">—</span>
+        </div>
+
+        <div id="date-guard-banner" class="hidden hdr-guard">
+            <span id="date-guard-text" class="truncate">Mode Arsip Tanggal: Anda melihat tanggal non-aktif.</span>
+            <button type="button" onclick="WMS.jumpToOperationalToday()" class="hdr-guard-btn">Hari Ini</button>
+        </div>
+
+        <button type="button" onclick="WMS.switchTab('dispatch')" class="hdr-status">
+            <span id="di-dot" class="hdr-dot"></span>
+            <span id="di-status-text" class="hdr-status-text">Memuat data…</span>
+            <span id="di-rit-pill" class="hdr-rit-pill">Rit —</span>
+        </button>
+
+        <div class="hdr-actions" id="quick-actions">
+            <button type="button" onclick="WMS.openKakaoModal(false)" class="hdr-action">
+                <svg class="hdr-ic-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span>Import Jadwal</span>
+            </button>
+            <button type="button" onclick="WMS.openPhotoModal()" class="hdr-action">
+                <svg class="hdr-ic-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Foto Laporan</span>
+            </button>
+            <button type="button" onclick="WMS.openCamScanner()" class="hdr-action hdr-action-main">
+                <svg class="hdr-ic-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                <span>CamScanner</span>
+            </button>
+            <button type="button" onclick="WMS.openKoreksiModal()" class="hdr-action">
+                <svg class="hdr-ic-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>Koreksi Stok</span>
+            </button>
+            <button type="button" onclick="WMS.copyReport('combined')" class="hdr-action">
+                <svg class="hdr-ic-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin Laporan</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CONTENT VIEWPORT
+         ===================================================================== -->
+    <main class="px-4 pt-4 space-y-4" style="background:transparent">
+        <noscript><div class="rounded-2xl bg-red-600 text-white px-3.5 py-3 text-xs font-bold" role="alert">JavaScript mati, aplikasi tidak bisa jalan. Aktifkan JavaScript lalu muat ulang halaman ini.</div></noscript>
+        <div id="script-fail" class="hidden rounded-2xl bg-red-600 text-white px-3.5 py-3 text-xs font-bold" role="alert">Aplikasi gagal dimuat, angka di layar bukan data. Muat ulang halaman ini; bila tetap gagal, tutup dan buka lagi aplikasinya.</div>
+
+        <!-- =================================================================
+             TAB 1: DISPATCH
+             ================================================================= -->
+        <section id="tab-dispatch" class="tab-panel space-y-4">
+            <div id="global-stock-alert" class="hidden rounded-2xl bg-red-600/90 backdrop-blur-xl border border-red-300/50 text-white px-3.5 py-2.5 text-xs font-bold shadow-lg flex items-center justify-between gap-2">
+                <span id="global-stock-alert-text">Peringatan Stok: Saldo kamar minus atau menipis.</span>
+                <button type="button" onclick="WMS.switchTab('matrix')" class="px-2.5 py-1 rounded-xl bg-white text-red-700 text-[10.5px] font-extrabold shrink-0 whitespace-nowrap">Cek Kamar</button>
+            </div>
+
+            <!-- Balanced 2x2 iOS Liquid Glass KPI Summary Cards -->
+            <div class="grid grid-cols-2 gap-3.5">
+                <div class="lg-card kpi-uniform">
+                    <div class="kpi-head-row">
+                        <span class="font-extrabold text-slate-600 whitespace-nowrap" style="font-size:10.5px;letter-spacing:0.04em;">STOCK AWAL</span>
+                        <button type="button" onclick="WMS.openStockAwalModal()" class="inline-flex items-center gap-0.5 font-extrabold text-sky-800 bg-sky-500/18 border border-white/80 whitespace-nowrap shrink-0" style="padding:7px 11px;font-size:10.5px;border-radius:999px;min-height:32px;">
+                            <svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            <span>Edit</span>
+                        </button>
+                    </div>
+                    <div id="w-opening" class="font-mono kpi-main-val font-extrabold text-slate-900">— P</div>
+                    <div id="w-opening-sub" class="kpi-sub-slot font-mono text-slate-600">
+                        <div class="whitespace-nowrap">Memuat…</div>
+                    </div>
+                </div>
+
+                <div class="lg-card kpi-uniform">
+                    <div class="kpi-head-row">
+                        <span class="font-extrabold text-slate-600 whitespace-nowrap" style="font-size:10.5px;letter-spacing:0.04em;">PRODUKSI</span>
+                        <span class="text-sky-700 font-extrabold whitespace-nowrap" style="font-size:10.5px;">입고</span>
+                    </div>
+                    <div id="w-inbound" class="font-mono kpi-main-val font-extrabold text-sky-600">— P</div>
+                    <div id="w-inbound-sub" class="kpi-sub-slot font-mono text-slate-600">
+                        <div class="whitespace-nowrap">Memuat…</div>
+                    </div>
+                </div>
+
+                <div class="lg-card kpi-uniform">
+                    <div class="kpi-head-row">
+                        <span class="font-extrabold text-slate-600 whitespace-nowrap" style="font-size:10.5px;letter-spacing:0.04em;">KELUAR</span>
+                        <span class="text-amber-700 font-extrabold whitespace-nowrap" style="font-size:10.5px;">출고</span>
+                    </div>
+                    <div id="w-outbound" class="font-mono kpi-main-val font-extrabold text-amber-600">— P</div>
+                    <div id="w-outbound-sub" class="kpi-sub-slot font-mono text-slate-600">
+                        <div class="whitespace-nowrap">Memuat…</div>
+                    </div>
+                </div>
+
+                <div id="w-closing-card" class="lg-dark-card text-white kpi-uniform">
+                    <div class="kpi-head-row">
+                        <span class="font-extrabold text-slate-300 whitespace-nowrap" style="font-size:10.5px;letter-spacing:0.04em;">SISA FISIK</span>
+                        <span id="w-closing-tag" class="text-emerald-300 font-extrabold whitespace-nowrap" style="font-size:10.5px;">현재고</span>
+                    </div>
+                    <div id="w-closing" class="font-mono kpi-main-val font-extrabold text-white">— P</div>
+                    <div id="w-closing-sub" class="kpi-sub-slot font-mono text-sky-200">
+                        <div class="whitespace-nowrap">Memuat…</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispatch Progress Card -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[13px] font-extrabold text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                        <span>Progres Rit Harian</span>
+                    </span>
+                    <span id="prog-pct-badge" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/18 border border-white/70 text-emerald-800 shrink-0 whitespace-nowrap">— Rit</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-300/60 rounded-full overflow-hidden my-2 border border-white/60">
+                    <div id="prog-fill" class="h-full bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-500 rounded-full transition-all duration-300" style="width:0%;"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-600">
+                    <span>Sisa Antrean: <strong class="font-mono" id="prog-need">— P</strong> · Stok: <strong class="font-mono text-sky-700" id="prog-avail">— P</strong></span>
+                    <span id="prog-stock-pill" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/18 border border-white/70 text-emerald-800 whitespace-nowrap shrink-0">Memuat</span>
+                </div>
+            </div>
+
+            <!-- High-Contrast Dark Glass Quick Loading Execution Console -->
+            <div class="lg-dark-card text-white rounded-[24px] p-3.5" id="quick-panel" style="position:relative;overflow:hidden"><canvas id="quick-sky" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.35"></canvas><div style="position:relative">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[13px] font-extrabold text-sky-200 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        Input Cepat Pemuatan
+                    </span>
+                    <span id="live-clock" aria-label="Jam saat ini" class="font-mono text-[11px] font-bold text-emerald-300 bg-slate-900/70 border border-slate-400/30 px-2.5 py-0.5 rounded-full">--:--</span>
+                </div>
+
+                <div class="flex gap-1.5 mb-2.5">
+                    <input type="text" id="quick-cmd-input" onkeydown="if(event.key==='Enter')WMS.runQuickLoad()" placeholder="Ketik cepat: 5856 4 6 atau 5856 3:3 4:3" class="dark-glass-control flex-1 h-[44px] px-3 font-mono text-xs font-bold">
+                    <button type="button" onclick="WMS.runQuickLoad()" class="h-[44px] inline-flex items-center justify-center gap-1 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 text-xs font-extrabold shadow-md whitespace-nowrap shrink-0">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        Muat
+                    </button>
+                </div>
+
+                <div class="flex justify-between items-center text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+                    <span>1. Armada Antrean</span>
+                    <span id="q-truck-label" class="text-amber-300 normal-case font-mono">Belum ada antrean</span>
+                </div>
+                <div id="quick-truck-chips" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+
+                <!-- 2. Lokasi Kamar + Emergency Split 2 Kamar Toggle -->
+                <div class="flex justify-between items-center text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+                    <span>2. Lokasi Kamar</span>
+                    <span class="inline-flex items-center gap-1.5 normal-case">
+                        <span id="q-room-label" class="text-sky-200 font-bold">Kamar 3</span>
+                        <button type="button" id="btn-q-split-toggle" onclick="WMS.toggleQuickSplit()" class="bg-amber-400/20 border border-amber-300/45 text-amber-200 px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap">+ Pecah Kamar</button>
+                    </span>
+                </div>
+
+                <!-- Normal Single-Room Grid -->
+                <div id="quick-room-normal-wrap">
+                    <div id="quick-room-grid" class="grid grid-cols-4 gap-1.5 mb-2.5">
+                        <button type="button" data-room="1" onclick="WMS.selectQuickRoom('1')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">K1</button>
+                        <button type="button" data-room="2" onclick="WMS.selectQuickRoom('2')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">K2</button>
+                        <button type="button" data-room="3" onclick="WMS.selectQuickRoom('3')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-sky-500 border-sky-300 text-white">K3</button>
+                        <button type="button" data-room="4" onclick="WMS.selectQuickRoom('4')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">K4</button>
+                        <button type="button" data-room="5" onclick="WMS.selectQuickRoom('5')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">K5</button>
+                        <button type="button" data-room="6" onclick="WMS.selectQuickRoom('6')" class="room-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">K6</button>
+                        <button type="button" data-room="other" id="q-btn-other" onclick="WMS.selectQuickRoom('other')" class="room-pill col-span-2 font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">Lainnya</button>
+                    </div>
+                </div>
+
+                <!-- Emergency Split 2 Kamar Panel in Quick Console -->
+                <div id="quick-room-split-wrap" class="hidden rounded-2xl bg-slate-950/65 border border-amber-400/45 p-2.5 mb-2.5 space-y-2">
+                    <div class="flex items-center justify-between text-[10.5px] font-extrabold text-amber-300">
+                        <span>Mode Darurat: Pecah 2 Kamar (1 Rit)</span>
+                        <span id="q-split-sum-badge" class="font-mono bg-amber-400/20 px-2 py-0.5 rounded-full">Total: 6 P</span>
+                    </div>
+                    <div class="grid grid-cols-[1fr_74px] gap-1.5 items-center">
+                        <select id="q-split-room-a" onchange="WMS.onQuickSplitInput()" class="dark-glass-select">
+                            <option value="1">Kamar A: Kamar 1</option>
+                            <option value="2">Kamar A: Kamar 2</option>
+                            <option value="3" selected>Kamar A: Kamar 3</option>
+                            <option value="4">Kamar A: Kamar 4</option>
+                            <option value="5">Kamar A: Kamar 5</option>
+                            <option value="6">Kamar A: Kamar 6</option>
+                            <option value="other">Kamar A: Lainnya</option>
+                        </select>
+                        <input type="number" id="q-split-qty-a" min="1" max="50" value="3" oninput="WMS.onQuickSplitInput()" class="dark-glass-control h-[40px] text-center font-mono text-xs font-extrabold">
+                    </div>
+                    <div class="grid grid-cols-[1fr_74px] gap-1.5 items-center">
+                        <select id="q-split-room-b" onchange="WMS.onQuickSplitInput()" class="dark-glass-select">
+                            <option value="1">Kamar B: Kamar 1</option>
+                            <option value="2">Kamar B: Kamar 2</option>
+                            <option value="3">Kamar B: Kamar 3</option>
+                            <option value="4" selected>Kamar B: Kamar 4</option>
+                            <option value="5">Kamar B: Kamar 5</option>
+                            <option value="6">Kamar B: Kamar 6</option>
+                            <option value="other">Kamar B: Lainnya</option>
+                        </select>
+                        <input type="number" id="q-split-qty-b" min="1" max="50" value="3" oninput="WMS.onQuickSplitInput()" class="dark-glass-control h-[40px] text-center font-mono text-xs font-extrabold">
+                    </div>
+                </div>
+
+                <!-- 3. Jumlah Palet (2 Balanced Rows) -->
+                <div id="quick-pallet-normal-wrap">
+                    <div class="flex justify-between items-center text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">
+                        <span>3. Jumlah Palet (1 Rit = 18 P)</span>
+                        <span class="text-emerald-300 normal-case font-mono" id="q-rit-equiv">1.00 Rit</span>
+                    </div>
+                    <div class="space-y-1.5 mb-2.5">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-p="6" onclick="WMS.selectQuickPallet(6)" class="pal-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">6P</button>
+                            <button type="button" data-p="12" onclick="WMS.selectQuickPallet(12)" class="pal-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-slate-900/65 border-slate-400/35 text-slate-100">12P</button>
+                            <button type="button" data-p="18" onclick="WMS.selectQuickPallet(18)" class="pal-pill font-mono text-xs font-extrabold py-2.5 min-h-[40px] rounded-xl border bg-emerald-400 border-emerald-200 text-slate-950">18P</button>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 items-center">
+                            <button type="button" onclick="WMS.stepQuickPallet(6)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+6P</button>
+                            <button type="button" onclick="WMS.stepQuickPallet(12)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+12P</button>
+                            <button type="button" onclick="WMS.stepQuickPallet(18)" class="h-[40px] font-mono text-[11px] font-extrabold rounded-xl bg-slate-900/75 border border-sky-400/40 text-sky-200">+18P</button>
+                            <div class="h-[40px] grid grid-cols-3 bg-slate-900/85 border border-slate-400/45 rounded-xl overflow-hidden">
+                                <button type="button" onclick="WMS.stepQuickPallet(-1)" class="flex items-center justify-center bg-slate-800/90 text-slate-100 font-extrabold text-xs">-</button>
+                                <input type="number" id="q-custom-pallets" value="18" min="1" max="50" oninput="WMS.onCustomPalletInput(this.value)" class="w-full bg-transparent text-center font-mono text-xs font-extrabold text-white">
+                                <button type="button" onclick="WMS.stepQuickPallet(1)" class="flex items-center justify-center bg-slate-800/90 text-slate-100 font-extrabold text-xs">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. High-Contrast Dark Glass Selects -->
+                <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">4. 품목 (SKU · 백색/청색), Jenis Muatan &amp; Kendala</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select id="q-item-sku" class="dark-glass-select">
+                        <option value="쿠팡 350" selected>쿠팡 350</option>
+                        <option value="쿠팡 500">쿠팡 500</option>
+                        <option value="오아시스">오아시스</option>
+                        <option value="기타">기타 (Lainnya)</option>
+                    </select>
+                    <select id="q-item-grade" class="dark-glass-select">
+                        <option value="백색 (Putih)" selected>백색 (Putih)</option>
+                        <option value="청색 (Biru)">청색 (Biru)</option>
+                    </select>
+                    <select id="q-load-type" class="dark-glass-select">
+                        <option value="출고" selected>Muatan: 출고</option>
+                        <option value="재고이동">Muatan: 재고이동</option>
+                        <option value="P박스회수">Muatan: P박스회수</option>
+                    </select>
+                    <select id="q-issue-tag" class="dark-glass-select">
+                        <option value="Normal" selected>Kendala: Normal</option>
+                        <option value="Antre Dok">Kendala: Antre Dok</option>
+                        <option value="Suhu">Kendala: Suhu</option>
+                        <option value="Palet">Kendala: Palet</option>
+                        <option value="Truk Telat">Kendala: Truk Telat</option>
+                    </select>
+                </div>
+                <input type="text" id="q-issue-remark" placeholder="Catatan lapangan tambahan (opsional)..." class="dark-glass-control mt-1.5 w-full px-3 py-2 text-xs font-medium">
+
+                <div id="quick-stock-warning" class="hidden mt-2.5 bg-red-950/85 border border-red-400/60 text-red-100 rounded-xl px-3 py-2 text-[11px] font-bold"></div>
+            </div></div>
+
+            <!-- Dispatch Advisor -->
+            <div class="lg-card-tint rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[13.5px] font-extrabold text-sky-950 inline-flex items-center gap-1.5 whitespace-nowrap min-w-0">
+                        <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                        <span>Dispatch Advisor</span>
+                    </span>
+                    <span id="ai-mode-pill" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white/75 border border-white text-slate-700 whitespace-nowrap shrink-0">Rule-Based</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mb-2">
+                    <button type="button" onclick="WMS.openAddRitModal()" class="h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-2xl bg-emerald-500/18 border border-white/80 text-emerald-900 text-[11.5px] font-bold whitespace-nowrap shadow-2xs">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Tambah Rit</span>
+                    </button>
+                    <button type="button" onclick="WMS.runAiAgentAnalysis()" class="h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 text-white border border-white/30 text-[11.5px] font-bold shadow-sm whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                        <span>Tanya AI Agent</span>
+                    </button>
+                </div>
+                <p id="advisor-summary" class="text-[11px] text-slate-600 mb-2 truncate">Memuat…</p>
+
+                <div class="flex gap-1.5 mb-2.5">
+                    <input type="text" id="ai-prompt-input" onkeydown="if(event.key==='Enter')WMS.runAiAgentCommand()" placeholder="Perintah AI: 5856 4 6, 입고 K3 25, geser +30m" class="lg-input flex-1 h-[40px] rounded-2xl px-3 text-[11px] text-slate-800">
+                    <button type="button" onclick="WMS.runAiAgentCommand()" class="h-[40px] px-3.5 rounded-2xl bg-slate-950/90 text-white border border-white/20 text-[11.5px] font-bold shrink-0 whitespace-nowrap shadow-xs">Jalankan</button>
+                </div>
+                <div id="ai-agent-banner" class="hidden mb-2.5 rounded-2xl bg-indigo-950/90 backdrop-blur-md border border-indigo-400/30 text-indigo-100 px-3 py-2 text-[11px] leading-relaxed font-medium"></div>
+
+                <div id="advisor-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Status Quick Filter Bar -->
+            <div class="lg-card rounded-[22px] p-2">
+                <div id="dispatch-status-filter-bar" class="grid grid-cols-4 gap-1 bg-slate-900/6 p-1 rounded-2xl">
+                    <button type="button" data-dfilter="all" onclick="WMS.setDispatchSectionFilter('all')" class="df-btn py-2.5 min-h-[40px] px-1 rounded-xl text-[10.5px] font-extrabold bg-white text-slate-900 shadow-xs whitespace-nowrap">Semua</button>
+                    <button type="button" data-dfilter="pending" onclick="WMS.setDispatchSectionFilter('pending')" class="df-btn py-2.5 min-h-[40px] px-1 rounded-xl text-[10.5px] font-bold text-slate-600 whitespace-nowrap">Antrean</button>
+                    <button type="button" data-dfilter="completed" onclick="WMS.setDispatchSectionFilter('completed')" class="df-btn py-2.5 min-h-[40px] px-1 rounded-xl text-[10.5px] font-bold text-slate-600 whitespace-nowrap">Selesai</button>
+                    <button type="button" data-dfilter="delayed" onclick="WMS.setDispatchSectionFilter('delayed')" class="df-btn py-2.5 min-h-[40px] px-1 rounded-xl text-[10.5px] font-bold text-slate-600 whitespace-nowrap">+30m/Batal</button>
+                </div>
+            </div>
+
+            <!-- Pending Queue Section -->
+            <div id="sec-pending-wrap" class="space-y-2.5">
+                <div class="flex items-center justify-between pt-0.5">
+                    <span class="text-[13px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Sisa Antrean Truk
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="WMS.openAddRitModal()" class="lg-pill-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-sky-800 text-[11px] font-bold whitespace-nowrap">
+                            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Tambah Rit
+                        </button>
+                        <span id="pending-pill" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-white/70 text-amber-900 whitespace-nowrap">— Rit</span>
+                    </div>
+                </div>
+
+                <div class="lg-card rounded-[22px] p-2.5 space-y-2">
+                    <div class="relative flex items-center">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="pending-search-input" oninput="WMS.setPendingSearch(this.value)" placeholder="Cari plat, supir, jurusan, kamar, HP..." class="lg-input w-full rounded-2xl pl-8 pr-8 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-500">
+                        <button type="button" id="pending-search-clear" onclick="WMS.clearPendingSearch()" class="hidden absolute right-1 w-9 h-9 rounded-xl bg-slate-200/80 text-slate-600 flex items-center justify-center text-xs font-extrabold" aria-label="Hapus pencarian">&times;</button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[10.5px] font-bold text-slate-600">Urutkan:</span>
+                            <button type="button" id="sort-btn-reset" onclick="WMS.resetPendingFilterSort()" class="hidden px-2 py-0.5 rounded-xl bg-slate-200/80 text-slate-700 text-[10px] font-bold whitespace-nowrap">Reset</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="sort-btn-center" onclick="WMS.togglePendingSort('center')" class="btn-fit inline-flex items-center justify-center gap-1 px-2 py-2.5 min-h-[40px] rounded-xl border border-white/80 bg-white/70 text-slate-700 text-[10.5px] font-bold">
+                                <span>1. Jurusan</span>
+                                <span id="sort-dir-center" class="font-mono text-[10.5px]">A-Z</span>
+                            </button>
+                            <button type="button" id="sort-btn-time" onclick="WMS.togglePendingSort('time')" class="btn-fit inline-flex items-center justify-center gap-1 px-2 py-2.5 min-h-[40px] rounded-xl border border-white/80 bg-white/70 text-slate-700 text-[10.5px] font-bold">
+                                <span>2. Jam Tiba</span>
+                                <span id="sort-dir-time" class="font-mono text-[10.5px]">Awal</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pending-filter-chip-row" class="hidden flex items-center justify-between bg-sky-500/15 border border-sky-300/60 rounded-2xl px-2.5 py-1.5 text-[11px]">
+                        <span class="font-bold text-sky-950">Filter Jurusan Peta: <strong id="pending-filter-chip-label" class="font-mono"></strong></span>
+                        <button type="button" onclick="WMS.clearPendingCenterFilter()" class="px-2 py-0.5 rounded-xl bg-sky-600 text-white text-[10px] font-bold whitespace-nowrap">Tampilkan Semua</button>
+                    </div>
+                </div>
+
+                <div id="pending-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Completed Dispatches Section -->
+            <div id="sec-completed-wrap" class="space-y-2">
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[13px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Realisasi Dispatch Selesai (출고)
+                    </span>
+                    <span id="completed-pill" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-white/70 text-emerald-900 whitespace-nowrap">0 Rit</span>
+                </div>
+                <div id="completed-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Cancelled Section -->
+            <div id="sec-cancelled-wrap" class="space-y-2">
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[13px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        Jadwal Dibatalkan
+                    </span>
+                    <span id="cancelled-pill" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/18 border border-white/70 text-red-800 whitespace-nowrap">0 Rit</span>
+                </div>
+                <div id="cancelled-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 2: MATRIKS, PRODUKSI HARIAN & MATRIKS STOK KAMAR 1-6
+             ================================================================= -->
+        <section id="tab-matrix" class="tab-panel hidden space-y-3">
+            <!-- 5-Row Shift Production & Stock Sheet (청 / 백) -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="11" y1="3" x2="11" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/></svg>
+                        <span>Produksi &amp; Rekap Harian</span>
+                    </span>
+                    <span id="shift-sheet-badge" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/18 border border-white/70 text-indigo-800 whitespace-nowrap shrink-0">Total: 0 P</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">
+                    Catat produksi shift dan stok gudang berdasarkan warna palet <strong>청 (Biru)</strong> dan <strong>백 (Putih)</strong>. Terhubung otomatis dengan kartu <strong>PRODUKSI (입고)</strong> &amp; <strong>KELUAR (출고)</strong> di tab Dispatch.
+                </p>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80 shadow-2xs">
+                    <table class="shift-4col">
+                        <thead>
+                            <tr>
+                                <th style="width:30%;" class="text-left pl-2.5 bg-slate-100/90 text-slate-800 text-[11px] font-extrabold border-b border-r border-slate-300/80">구분 / Kategori</th>
+                                <th style="width:25%;" class="text-center bg-blue-700 text-white text-[11px] font-black border-b border-r border-slate-300/80">청<br><span class="text-[10.5px] font-semibold text-blue-100">(Biru)</span></th>
+                                <th style="width:25%;" class="text-center bg-slate-200/90 text-slate-900 text-[11px] font-black border-b border-r border-slate-300/80">백<br><span class="text-[10.5px] font-semibold text-slate-600">(Putih)</span></th>
+                                <th style="width:20%;" class="text-center bg-slate-900 text-white text-[11px] font-extrabold border-b border-slate-300/80">총합<br><span class="text-[10.5px] font-bold text-sky-300">(P)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="shift-sheet-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mt-2.5">
+                    <button type="button" onclick="WMS.syncCulgoToShiftSheet()" class="btn-fit h-[44px] inline-flex items-center justify-center rounded-2xl bg-sky-500/18 border border-white/80 text-sky-900 text-[11.5px] font-bold px-2">Tarik 출고</button>
+                    <button type="button" onclick="WMS.saveShiftSheet()" class="btn-fit h-[44px] inline-flex items-center justify-center gap-1 rounded-2xl bg-slate-950/90 border border-white/20 text-white text-[11.5px] font-extrabold px-2 shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Simpan &amp; Sinkron</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Direct Manual Inbound Card (Kamar 1-6) -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16.5 9.4-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        <span>Input Manual</span>
+                    </span>
+                    <button type="button" id="btn-toggle-stok-langsung" onclick="WMS.toggleStokLangsungMode()" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-500/18 text-sky-900 border border-white/80 whitespace-nowrap shrink-0">+Stok Langsung: ON</button>
+                </div>
+                <p id="inbound-mode-desc" class="text-[11px] text-slate-600 mb-2.5">
+                    Ketik angka masuk per kamar (misal <strong>Kamar 3 = 20</strong>, <strong>Kamar 4 = 50</strong>), lalu tekan <strong>Simpan 입고</strong> untuk menambah stok langsung.
+                </p>
+
+                <div class="grid grid-cols-2 gap-2 mb-2.5" id="inbound-rooms-grid"></div>
+
+                <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+                    <select id="in-shift-label" class="lg-input min-w-0 w-full rounded-2xl px-2.5 py-2 text-xs font-bold text-slate-800">
+                        <option value="주간 생산">주간 생산</option>
+                        <option value="야간 생산">야간 생산</option>
+                        <option value="전실 이동">전실 이동</option>
+                        <option value="입고 Gabungan">입고 Gabungan</option>
+                    </select>
+                    <input type="text" id="in-remark-note" placeholder="Catatan 입고" class="lg-input min-w-0 w-full rounded-2xl px-2.5 py-2 text-xs text-slate-800">
+                </div>
+
+                <div class="lg-dark-card text-white rounded-2xl p-3 flex items-center justify-between mb-2.5">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-200">TOTAL MASUK (입고)</div>
+                        <div id="in-sum-preview" class="font-mono text-lg font-extrabold text-sky-300">0 P</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] font-bold text-slate-300">STOK BARU K1–K6</div>
+                        <div id="in-total-preview" class="font-mono text-base font-extrabold text-emerald-300">— P</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="WMS.resetInboundInputs()" class="lg-pill-btn h-[40px] px-4 rounded-2xl text-slate-700 text-xs font-bold whitespace-nowrap">Reset</button>
+                    <button type="button" id="btn-save-inbound" onclick="WMS.saveManualInbound()" class="flex-1 h-[40px] inline-flex items-center justify-center gap-1.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white border border-white/30 text-xs font-extrabold shadow-sm whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Simpan 입고</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Matriks Stok Kamar 1-6 -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Matriks Stok Kamar 1–6</span>
+                    </span>
+                    <button type="button" onclick="WMS.openStockAwalModal()" class="lg-pill-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-sky-800 text-[11px] font-bold whitespace-nowrap shrink-0">
+                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <span>Atur Stock Awal</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">
+                    Kolom <strong>AWAL</strong> dan <strong>MASUK</strong> dapat diedit langsung kapan saja per kamar. Baris <strong>TOTAL</strong> menjumlahkan seluruh kamar secara otomatis.
+                </p>
+                <div class="overflow-hidden rounded-2xl border border-slate-300/80 bg-white/80">
+                    <table class="matrix-6col">
+                        <thead>
+                            <tr class="bg-slate-100/90 font-extrabold text-slate-700 uppercase border-b border-slate-200">
+                                <th style="width:15%;" class="text-center">KAMAR</th>
+                                <th style="width:19%;" class="text-center">AWAL</th>
+                                <th style="width:19%;" class="text-center">MASUK</th>
+                                <th style="width:15%;" class="text-center">KELUAR</th>
+                                <th style="width:14%;" class="text-center">KOR</th>
+                                <th style="width:18%;" class="text-center">SISA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Opname Variance Check -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                        <span>Cek Selisih Opname Cepat</span>
+                    </span>
+                    <button type="button" onclick="WMS.applyAllOpname()" class="lg-pill-btn px-2.5 py-1 rounded-xl text-sky-800 text-[11px] font-bold whitespace-nowrap shrink-0">Sesuaikan Semua</button>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">Bandingkan stok sistem vs hitung fisik gudang dengan 1 ketukan.</p>
+                <div class="overflow-x-auto rounded-2xl border border-slate-300/80 bg-white/80">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="bg-slate-100/90 text-[10px] font-extrabold text-slate-600 uppercase">
+                                <th class="p-2 text-left whitespace-nowrap">KAMAR</th>
+                                <th class="p-2 text-center whitespace-nowrap">SISTEM</th>
+                                <th class="p-2 text-center whitespace-nowrap">FISIK</th>
+                                <th class="p-2 text-center whitespace-nowrap">SELISIH</th>
+                                <th class="p-2 text-right whitespace-nowrap">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="opname-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stock Logs -->
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="text-[13px] font-extrabold text-slate-900 mb-2">Riwayat Mutasi 입고 &amp; Koreksi Stok</div>
+                <div id="stock-log-list" class="text-xs text-slate-600">Belum ada mutasi manual hari ini.</div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: JURUSAN & PETA RUTE GUDANG COUPANG (1 RIT = 18 PALET)
+             ================================================================= -->
+        <section id="tab-centers" class="tab-panel hidden space-y-3">
+            <div class="lg-dark-card text-white rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-white inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                        <span>Peta Rute Gudang Coupang &amp; Center</span>
+                    </span>
+                    <span id="map-route-badge" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35 whitespace-nowrap shrink-0">0 Rute Aktif</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mb-2.5">
+                    Peta vektor offline dari <strong class="text-sky-200">음성3공장 (Eumseong-gun)</strong> ke tujuan dispatch hari ini. Geser mendatar untuk menggeser peta, cubit atau tombol untuk zoom, ketuk simpul untuk detail. Geser tegak tetap menggulir halaman.
+                </p>
+
+                <div id="map-filter-bar" class="map-seg-bar">
+                    <button type="button" data-mfilter="all" onclick="WMS.setMapFilter('all')" class="map-fbtn bg-sky-400 text-slate-950">Semua Tujuan</button>
+                    <button type="button" data-mfilter="coupang" onclick="WMS.setMapFilter('coupang')" class="map-fbtn text-slate-200">Coupang</button>
+                    <button type="button" data-mfilter="pending" onclick="WMS.setMapFilter('pending')" class="map-fbtn text-slate-200">Masih Antrean</button>
+                </div>
+
+                <div id="route-map-wrap" class="route-map-wrap" aria-label="Peta interaktif rute gudang">
+                    <svg id="coupang-route-svg" viewBox="0 0 460 340" class="route-map-svg" role="application" aria-label="Peta rute dari Eumseong ke center tujuan. Gunakan tombol zoom atau cubit untuk memperbesar."></svg>
+                    <div class="route-map-controls" aria-label="Kontrol peta">
+                        <button type="button" class="route-map-btn" onclick="WMS.zoomRouteMap(1.25)" aria-label="Perbesar peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <button type="button" class="route-map-btn" onclick="WMS.zoomRouteMap(0.8)" aria-label="Perkecil peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                        <button type="button" class="route-map-btn" onclick="WMS.resetRouteMap()" aria-label="Atur ulang peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+                    </div>
+                    <div class="route-map-north" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l4 14-4-3-4 3z"/><path d="M12 3v11"/></svg><span>U</span></div>
+                    <div class="route-map-scale" aria-hidden="true"><span id="route-map-scale-bar"></span><small>10 km</small></div>
+                    <div id="route-map-zoom-label" class="route-map-zoom-label">100%</div>
+                </div>
+                <div id="map-node-detail" class="route-map-detail" aria-live="polite"></div>
+
+                <div class="route-map-legend" aria-label="Legenda peta">
+                    <span class="route-map-legend-item"><span class="route-map-legend-dot bg-amber-400"></span><span>Antrean Aktif</span></span>
+                    <span class="route-map-legend-item"><span class="route-map-legend-dot bg-emerald-400"></span><span>Selesai Kirim</span></span>
+                    <span class="route-map-legend-item"><span class="route-map-legend-dot bg-sky-400"></span><span>Origin: 음성3공장</span></span>
+                    <span class="route-map-legend-item"><span class="route-map-legend-dot bg-sky-300 ring-2 ring-sky-300/40"></span><span>Estimasi jadwal, bukan GPS truk</span></span>
+                </div>
+                <div id="map-node-pills" class="route-map-pills"></div>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13px] font-extrabold text-slate-900 inline-flex items-center gap-1.5 min-w-0">
+                        <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Rekap Rit &amp; Palet per Jurusan</span>
+                    </span>
+                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/18 border border-white/70 text-sky-800 whitespace-nowrap shrink-0">1 Rit = 18 P</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">Ketuk kartu jurusan untuk melihat armada di tab Dispatch atau buka rute KakaoMap (auto-copy alamat).</p>
+
+                <div id="centers-cards-list" class="space-y-2"></div>
+            </div>
+
+            <div class="lg-dark-card text-white rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="text-[11px] font-extrabold text-sky-200 tracking-wide">TOTAL KESELURUHAN JURUSAN</span>
+                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-sky-200 whitespace-nowrap shrink-0">1 Rit = 18 P</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-900/65 border border-white/15 rounded-2xl p-2.5 text-center min-w-0 flex flex-col justify-between">
+                        <div class="text-[10.5px] font-bold text-sky-200 whitespace-nowrap">JURUSAN</div>
+                        <div id="jur-total-centers" class="font-mono text-lg font-extrabold my-1">0</div>
+                        <div class="text-[10.5px] leading-tight text-slate-300">
+                            <div>Center aktif</div>
+                            <div class="opacity-0 select-none">-</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/65 border border-white/15 rounded-2xl p-2.5 text-center min-w-0 flex flex-col justify-between">
+                        <div class="text-[10.5px] font-bold text-sky-200 whitespace-nowrap">TOTAL RIT</div>
+                        <div id="jur-total-rits" class="font-mono text-lg font-extrabold my-1 whitespace-nowrap">0 Rit</div>
+                        <div id="jur-rit-sub" class="font-mono text-[10.5px] leading-tight text-slate-300">
+                            <div class="text-emerald-300">Selesai: 0</div>
+                            <div class="text-amber-200">Sisa: 0</div>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-950/70 border border-emerald-300/40 rounded-2xl p-2.5 text-center min-w-0 flex flex-col justify-between">
+                        <div class="text-[10.5px] font-bold text-emerald-200 whitespace-nowrap">TOTAL PALET</div>
+                        <div id="jur-total-pallets" class="font-mono text-lg font-extrabold text-emerald-300 my-1 whitespace-nowrap">0 P</div>
+                        <div id="jur-pal-sub" class="font-mono text-[10.5px] leading-tight text-emerald-100">
+                            <div class="text-emerald-300">Selesai: 0 P</div>
+                            <div class="text-amber-200">Sisa: 0 P</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 4: LAPORAN (GABUNGAN / CULGO / IBGO + ARSIP + PDF LANDSCAPE KR)
+             ================================================================= -->
+        <section id="tab-reports" class="tab-panel hidden space-y-3">
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Tutup Hari &amp; Verifikasi Laporan</span>
+                    </span>
+                    <span id="verify-badge" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/18 border border-white/70 text-sky-800 whitespace-nowrap shrink-0">Draft</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">
+                    Pilih jenis dokumen (<strong>Gabungan</strong>, <strong>출고</strong>, atau <strong>입고</strong>). Ekspor <strong>PDF / HTML</strong> otomatis dicetak dalam <strong>Bahasa Korea penuh (A4 Landskap)</strong>.
+                </p>
+
+                <div id="report-type-seg" class="grid grid-cols-3 gap-1 bg-slate-900/6 p-1 rounded-2xl mb-3">
+                    <button type="button" data-rtype="combined" onclick="WMS.setReportType('combined')" class="seg-btn py-1.5 px-2 rounded-xl text-[11.5px] font-bold bg-white text-slate-900 shadow-xs whitespace-nowrap">Gabungan</button>
+                    <button type="button" data-rtype="culgo" onclick="WMS.setReportType('culgo')" class="seg-btn py-1.5 px-2 rounded-xl text-[11.5px] font-bold text-slate-600 whitespace-nowrap">출고</button>
+                    <button type="button" data-rtype="ibgo" onclick="WMS.setReportType('ibgo')" class="seg-btn py-1.5 px-2 rounded-xl text-[11.5px] font-bold text-slate-600 whitespace-nowrap">입고</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-2.5">
+                    <div>
+                        <label class="text-[10.5px] font-bold text-slate-600">Petugas Shift</label>
+                        <input type="text" id="ver-worker" value="리즈키" oninput="WMS.updateVerification()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10.5px] font-bold text-slate-600">Penanggung Jawab</label>
+                        <input type="text" id="ver-supervisor" value="과장님 / 이주용" oninput="WMS.updateVerification()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10.5px] font-bold text-slate-600">Status Tutup Hari</label>
+                        <select id="ver-status" onchange="WMS.updateVerification()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 text-xs font-bold">
+                            <option value="Draft">Draft</option>
+                            <option value="Terverifikasi / Tutup Hari">Terverifikasi / Tutup Hari</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10.5px] font-bold text-slate-600">Catatan Verifikasi</label>
+                        <input type="text" id="ver-note" placeholder="특이사항 없음" oninput="WMS.updateVerification()" class="lg-input mt-0.5 w-full rounded-2xl px-2.5 py-1.5 text-xs">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 mb-2">
+                    <button type="button" onclick="WMS.saveTodayArchive()" class="h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 text-white border border-white/30 text-xs font-extrabold shadow-sm whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>Tutup &amp; Arsipkan</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+                    <button type="button" onclick="WMS.copyReport('combined')" class="h-[40px] px-2 rounded-2xl bg-emerald-500/18 border border-white/75 text-emerald-900 text-[11px] font-bold whitespace-nowrap">Salin Semua</button>
+                    <button type="button" onclick="WMS.copyReport('culgo')" class="h-[40px] px-2 rounded-2xl bg-amber-500/20 border border-white/75 text-amber-900 text-[11px] font-bold whitespace-nowrap">Salin 출고</button>
+                    <button type="button" onclick="WMS.copyReport('ibgo')" class="h-[40px] px-2 rounded-2xl bg-sky-500/18 border border-white/75 text-sky-900 text-[11px] font-bold whitespace-nowrap">Salin 입고</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 p-2 bg-white/60 rounded-2xl border border-white/80 mb-2.5">
+                    <select id="export-period" onchange="WMS.renderReportsTab()" class="lg-input flex-1 min-w-[120px] rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                        <option value="daily" selected>Harian (Tanggal Ini)</option>
+                        <option value="weekly">Mingguan (7 Hari)</option>
+                        <option value="monthly">Bulanan (Bulan Ini)</option>
+                    </select>
+                    <button type="button" onclick="WMS.exportHTML()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 text-white text-[11px] font-bold whitespace-nowrap">PDF / HTML (KR)</button>
+                    <button type="button" onclick="WMS.exportCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold whitespace-nowrap">CSV</button>
+                </div>
+
+                <pre id="report-preview" class="bg-slate-950/95 text-slate-200 border border-white/15 font-mono text-[11px] leading-relaxed p-3.5 rounded-2xl whitespace-pre-wrap break-words"></pre>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900">Arsip Laporan Tersimpan</span>
+                    <span id="archive-count-badge" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/18 border border-white/70 text-indigo-800 whitespace-nowrap">0 Arsip</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">
+                    Setiap arsip menyimpan laporan <strong>입고</strong> &amp; <strong>출고</strong> yang dapat dibuka kembali kapan saja.
+                </p>
+                <div id="archive-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 5: MASTER TOOLS
+             ================================================================= -->
+        <section id="tab-master" class="tab-panel hidden space-y-3">
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="text-[13.5px] font-extrabold text-slate-900 mb-0.5 inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                    Import Jadwal KakaoTalk (배차 정보)
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2.5">Tempel pesan jadwal KakaoTalk. Data dipisahkan per tanggal dengan penyaringan duplikat otomatis.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="WMS.openKakaoModal(false)" class="h-[44px] px-3 rounded-2xl bg-sky-600 text-white text-xs font-bold whitespace-nowrap shadow-xs">Buka Importer</button>
+                    <button type="button" onclick="WMS.openKakaoModal(true)" class="lg-pill-btn h-[44px] px-3 rounded-2xl text-sky-800 text-xs font-bold whitespace-nowrap">Contoh Format</button>
+                </div>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="text-[13px] font-extrabold text-slate-900 mb-0.5">Operasi Massal Jadwal &amp; Antrean</div>
+                <p class="text-[11px] text-slate-600 mb-2">
+                    Geser jam 상차 seluruh antrean aktif sekaligus atau tetapkan lokasi kamar secara massal untuk rit yang belum ditentukan.
+                </p>
+                <div class="grid grid-cols-3 gap-1.5 mb-2">
+                    <button type="button" onclick="WMS.bulkShiftPendingTimes(-30)" class="lg-pill-btn h-[40px] px-2 rounded-2xl text-slate-800 font-mono text-[11px] font-extrabold whitespace-nowrap">-30m Semua</button>
+                    <button type="button" onclick="WMS.bulkShiftPendingTimes(30)" class="h-[40px] px-2 rounded-2xl bg-amber-500/20 border border-white/75 text-amber-900 font-mono text-[11px] font-extrabold whitespace-nowrap">+30m Semua</button>
+                    <button type="button" onclick="WMS.bulkShiftPendingTimes(60)" class="h-[40px] px-2 rounded-2xl bg-amber-500/25 border border-white/75 text-amber-950 font-mono text-[11px] font-extrabold whitespace-nowrap">+60m Semua</button>
+                </div>
+                <div class="flex gap-1.5">
+                    <select id="bulk-assign-room-select" class="lg-input flex-1 rounded-2xl px-2.5 py-2 text-xs font-bold text-slate-800">
+                        <option value="1">Kamar 1</option>
+                        <option value="2">Kamar 2</option>
+                        <option value="3" selected>Kamar 3 (Prioritas)</option>
+                        <option value="4">Kamar 4 (Prioritas)</option>
+                        <option value="5">Kamar 5</option>
+                        <option value="6">Kamar 6</option>
+                        <option value="other" id="bulk-opt-other">Lainnya</option>
+                    </select>
+                    <button type="button" onclick="WMS.bulkAssignRoomToUnset()" class="h-[44px] px-3.5 rounded-2xl bg-slate-950 text-white text-[11.5px] font-bold shrink-0 whitespace-nowrap">Tetapkan Kamar</button>
+                </div>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900">Master Armada, Supir &amp; Telepon</span>
+                    <span id="master-fleet-count" class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/18 border border-white/70 text-emerald-900 whitespace-nowrap shrink-0">8 Armada</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 my-2">
+                    <input type="text" id="mf-plate" placeholder="Plat (경기94아5856)" class="lg-input rounded-2xl px-2.5 py-1.5 font-mono text-xs">
+                    <input type="text" id="mf-driver" placeholder="Supir (황철호)" class="lg-input rounded-2xl px-2.5 py-1.5 text-xs">
+                    <input type="tel" id="mf-phone" placeholder="Telepon (010-5512-5856)" class="lg-input rounded-2xl px-2.5 py-1.5 font-mono text-xs">
+                    <input type="text" id="mf-center" placeholder="Center (성남 / 용인5)" class="lg-input rounded-2xl px-2.5 py-1.5 text-xs">
+                </div>
+                <button type="button" onclick="WMS.addMasterFleet()" class="w-full h-[44px] px-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold mb-2 whitespace-nowrap">Simpan Armada ke Master</button>
+                <div id="master-fleet-list" class="max-h-44 overflow-y-auto divide-y divide-slate-200/70"></div>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[13.5px] font-extrabold text-slate-900">Kamus Alamat &amp; Link KakaoMap</span>
+                    <span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-white/70 text-amber-900 whitespace-nowrap shrink-0">Origin: 음성3공장</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-300 ring-2 ring-sky-300/40"></span>Estimasi jadwal, bukan GPS truk</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mb-2">
+                    Petakan singkatan jurusan KakaoTalk (misal <strong>용인5</strong>, <strong>인천15센터</strong>) ke nama resmi gudang Coupang atau tempel link KakaoMap langsung.
+                </p>
+                <div class="space-y-1.5 mb-2">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" id="km-key" placeholder="Kode Jurusan (용인5)" class="lg-input min-w-0 rounded-2xl px-2.5 py-1.5 text-xs font-bold">
+                        <input type="text" id="km-query" placeholder="Nama/Alamat Resmi (쿠팡 용인5캠프)" class="lg-input min-w-0 rounded-2xl px-2.5 py-1.5 text-xs">
+                    </div>
+                    <input type="url" id="km-url" placeholder="Link KakaoMap khusus (opsional: https://kko.to/...)" class="lg-input w-full rounded-2xl px-2.5 py-1.5 font-mono text-[11px]">
+                </div>
+                <button type="button" onclick="WMS.saveKakaoMapEntry()" class="btn-fit rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold mb-2" style="padding:9px 12px;">Simpan ke Kamus KakaoMap</button>
+                <div id="kakaomap-dict-list" class="max-h-48 overflow-y-auto divide-y divide-slate-200/70"></div>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="text-[13px] font-extrabold text-slate-900 mb-0.5">Stock Awal, Label Kamar &amp; Carryover</div>
+                <p class="text-[11px] text-slate-600 mb-2">Stock awal selalu bebas diubah kapan saja. Anda juga bisa menyalin sisa fisik hari ini ke Stock Awal tanggal berikutnya.</p>
+                <button type="button" onclick="WMS.openStockAwalModal()" class="w-full h-[44px] px-3 rounded-2xl bg-sky-600 text-white text-xs font-bold mb-2 whitespace-nowrap">Edit Stock Awal Kamar 1–6</button>
+                <div class="flex gap-2 mb-2">
+                    <input type="text" id="master-other-label" placeholder="Lainnya" class="lg-input flex-1 rounded-2xl px-3 py-1.5 text-xs font-bold">
+                    <button type="button" onclick="WMS.saveOtherLabel()" class="h-[40px] px-3.5 rounded-2xl bg-slate-950 text-white text-xs font-bold whitespace-nowrap shrink-0">Simpan Label</button>
+                </div>
+                <button type="button" onclick="WMS.syncCarryoverNextDay()" class="w-full h-[44px] px-3 rounded-2xl bg-indigo-500/18 border border-white/75 text-indigo-900 text-xs font-bold whitespace-nowrap">Salin Sisa Stok Hari Ini ke Stock Awal Besok</button>
+            </div>
+
+            <div class="lg-card rounded-[24px] p-3.5">
+                <div class="text-[13.5px] font-extrabold text-slate-900 mb-0.5">Cadangan &amp; Pemulihan Data (Tanpa API Key)</div>
+                <p class="text-[11px] text-slate-600 mb-2">Backup JSON otomatis menghapus kredensial API Key sensitif demi keamanan file saat dibagikan.</p>
+                <div class="space-y-2 mt-2">
+                    <button type="button" onclick="WMS.restoreBaseline19()" class="w-full h-[44px] px-3 rounded-2xl bg-red-500/18 border border-white/75 text-red-800 text-xs font-bold whitespace-nowrap">Reset ke Baseline Operasional</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="WMS.exportFullBackup()" class="h-[44px] px-3 rounded-2xl bg-slate-950 text-white text-xs font-bold whitespace-nowrap">Backup JSON Aman</button>
+                        <label class="lg-pill-btn h-[44px] inline-flex items-center justify-center px-3 rounded-2xl text-slate-800 text-xs font-bold cursor-pointer whitespace-nowrap">
+                            Restore JSON
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="WMS.importFullBackup(this)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="px-3.5 pt-3 pb-1 text-center space-y-1.5">
+        <div>
+            <span id="app-version" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Cold WMS</span>
+            <span id="storage-status" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Menyiapkan penyimpanan…</span>
+            <span id="queue-count" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1">Antrean offline: 0</span>
+            <button type="button" id="weather-status" title="Ketuk untuk memperbarui cuaca" class="inline-block text-[10.5px] font-bold text-slate-700 bg-white/65 rounded-full px-2.5 py-1 min-h-[32px]">Cuaca: memuat…</button>
+        </div>
+        <button type="button" id="btn-undo-last" onclick="WMS.undoLast()" disabled class="min-h-[44px] px-4 rounded-2xl bg-slate-950/85 text-white text-[11px] font-extrabold disabled:opacity-40">Urungkan</button>
+        <details class="text-left max-w-[440px] mx-auto bg-white/60 rounded-2xl px-3 py-2">
+            <summary class="text-[11px] font-extrabold text-slate-700 cursor-pointer min-h-[32px] flex items-center">Perubahan terakhir</summary>
+            <div id="audit-list" class="text-[11px] text-slate-700 space-y-1 pt-1"><div>Belum ada perubahan tercatat.</div></div>
+        </details>
+    </footer>
+
+</div>
+
+<!-- =====================================================================
+     MODAL 0: EDIT STOCK AWAL KAMAR 1–6 (DIRECT CHILD OF BODY)
+     ===================================================================== -->
+<div id="stock-awal-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span>Edit Stock Awal Kamar 1–6</span>
+            <button type="button" onclick="WMS.closeModal('stock-awal-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <p class="text-xs text-slate-600">
+                Ubah <strong>Stock Awal</strong> (<strong>기초재고</strong>) per kamar kapan saja sesuai stok awal shift/tanggal ini.
+            </p>
+            <div class="grid grid-cols-2 gap-2" id="stock-awal-inputs-grid"></div>
+            <div class="bg-slate-950 text-white rounded-2xl p-3 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-300">Total Stock Awal</span>
+                <span id="stock-awal-modal-total" class="font-mono text-base font-extrabold text-emerald-400">— P</span>
+            </div>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('stock-awal-modal')" class="px-3.5 py-2 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Batal</button>
+            <button type="button" onclick="WMS.saveStockAwalModal()" class="px-4 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Simpan Stock Awal</button>
+        </div>
+    </div>
+</div>
+
+<div id="photo-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
+        <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm">Impor Foto Laporan Harian (일일 업무 보고)</span>
+            <button type="button" onclick="WMS.closeModal('photo-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <p class="text-[11px] text-slate-600">Pilih foto laporan atau hasil pindai CamScanner. Gemini membaca tabel 출고·입고 per kamar dan produksi 야간·주간, lalu sistem memvalidasi totalnya. Hasilnya draf: periksa dulu sebelum diterapkan.</p>
+        <div class="flex items-center gap-1.5">
+            <input type="password" id="photo-gemini-key" placeholder="Gemini API Key (untuk baca foto)" autocomplete="off" class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-[11px]">
+            <button type="button" onclick="WMS.saveGeminiKey()" class="px-3 py-1.5 rounded-2xl bg-violet-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0">Simpan Key</button>
+        </div>
+        <input type="file" accept="image/*" onchange="WMS.handlePhotoFile(this)" class="w-full text-xs">
+        <div id="photo-preview-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700">Belum ada foto dipilih.</div>
+        <div class="flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('photo-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" id="btn-photo-apply" onclick="WMS.applyPhotoImport()" disabled class="px-3.5 py-1.5 rounded-2xl bg-violet-600 text-white text-xs font-bold disabled:opacity-40">Terapkan ke Hari Ini</button>
+        </div>
+    </div>
+</div>
+
+<div id="kakao-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span>Import Jadwal KakaoTalk (배차 정보)</span>
+            <button type="button" onclick="WMS.closeModal('kakao-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <p class="text-xs text-slate-600">Tempel teks jadwal KakaoTalk di bawah. Setiap blok rute otomatis dihitung 1 Rit dan duplikat tanggal target disaring.</p>
+            <textarea id="kakao-raw-text" rows="6" oninput="WMS.previewKakao()" placeholder="Tempel teks jadwal KakaoTalk di sini..." class="w-full rounded-2xl border border-slate-300 p-2.5 font-mono text-xs"></textarea>
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-bold whitespace-nowrap">Tanggal Target:</label>
+                <input type="date" id="kakao-target-date" onchange="WMS.previewKakao()" class="flex-1 rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs font-bold">
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div id="kakao-preview-info" class="text-xs font-extrabold text-sky-700">Terdeteksi: 0 Rit</div>
+            </div>
+            <div id="kakao-precheck-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-700"></div>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2 flex-wrap">
+            <button type="button" onclick="WMS.closeModal('kakao-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" onclick="WMS.applyKakaoImport('append')" class="px-3 py-1.5 rounded-2xl bg-sky-500/18 text-sky-900 text-xs font-bold">Tambah Baru</button>
+            <button type="button" id="btn-kakao-replace" onclick="WMS.applyKakaoImport('replace')" class="px-3.5 py-1.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Ganti Semua Antrean (0 Rit)</button>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL 2: TAMBAH RIT ANTREAN MANUAL (DIRECT CHILD OF BODY)
+     ===================================================================== -->
+<div id="add-rit-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span>Tambah Rit Antrean Manual</span>
+            <button type="button" onclick="WMS.closeModal('add-rit-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <div>
+                <label class="text-[11px] font-bold text-slate-600">Pilih Cepat dari Master Armada</label>
+                <select id="add-fleet-preset" onchange="WMS.fillAddRitFromPreset(this.value)" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 text-xs font-bold"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Center Tujuan</label>
+                    <input type="text" id="add-center" placeholder="성남 / 용인5" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Jam 상차 (HH:MM)</label>
+                    <input type="text" id="add-time" value="14:00" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Plat Nomor</label>
+                    <input type="text" id="add-plate" placeholder="경기94아5856" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Nama Supir</label>
+                    <input type="text" id="add-driver" placeholder="황철호" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">No. Telepon Supir</label>
+                    <input type="tel" id="add-phone" placeholder="010-5512-5856" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Warna Palet</label>
+                    <select id="add-grade" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold">
+                        <option value="백색 (Putih)" selected>백색 (Putih)</option>
+                        <option value="청색 (Biru)">청색 (Biru)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-extrabold text-slate-700">Lokasi Kamar &amp; Muatan</span>
+                <button type="button" id="btn-add-split-toggle" onclick="WMS.toggleModalSplit('add')" class="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-900 text-[10.5px] font-extrabold whitespace-nowrap">+ Pecah Kamar (Darurat)</button>
+            </div>
+
+            <div id="add-normal-room-box" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Lokasi Kamar</label>
+                        <select id="add-room" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold">
+                            <option value="unset">Belum Ditentukan</option>
+                            <option value="1">Kamar 1</option>
+                            <option value="2">Kamar 2</option>
+                            <option value="3" selected>Kamar 3</option>
+                            <option value="4">Kamar 4</option>
+                            <option value="5">Kamar 5</option>
+                            <option value="6">Kamar 6</option>
+                            <option value="other" id="add-opt-other">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Jumlah Palet</label>
+                        <input type="number" id="add-pallets" min="1" max="50" value="18" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs font-extrabold">
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10.5px] font-bold text-slate-600">Pintasan:</span>
+                    <button type="button" onclick="WMS.setModalPallets('add-pallets', 6)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800 font-mono text-[11px] font-extrabold">+6P</button>
+                    <button type="button" onclick="WMS.setModalPallets('add-pallets', 12)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800 font-mono text-[11px] font-extrabold">+12P</button>
+                    <button type="button" onclick="WMS.setModalPallets('add-pallets', 18)" class="px-2.5 py-1 rounded-xl bg-emerald-500/18 text-emerald-900 font-mono text-[11px] font-extrabold">+18P (1 Rit)</button>
+                </div>
+            </div>
+
+            <div id="add-split-room-box" class="hidden rounded-2xl bg-amber-50/90 border border-amber-300 p-2.5 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-950">
+                    <span>Pecah 2 Kamar (Darurat)</span>
+                    <span id="add-split-total-label" class="font-mono text-sky-800">Total: 6 P</span>
+                </div>
+                <div class="grid grid-cols-[1fr_76px] gap-1.5">
+                    <select id="add-split-room-a" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                        <option value="1">Kamar 1</option>
+                        <option value="2">Kamar 2</option>
+                        <option value="3" selected>Kamar 3</option>
+                        <option value="4">Kamar 4</option>
+                        <option value="5">Kamar 5</option>
+                        <option value="6">Kamar 6</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                    <input type="number" id="add-split-qty-a" min="1" max="50" value="3" oninput="WMS.refreshModalSplitTotal('add')" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-extrabold text-center">
+                </div>
+                <div class="grid grid-cols-[1fr_76px] gap-1.5">
+                    <select id="add-split-room-b" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                        <option value="1">Kamar 1</option>
+                        <option value="2">Kamar 2</option>
+                        <option value="3">Kamar 3</option>
+                        <option value="4" selected>Kamar 4</option>
+                        <option value="5">Kamar 5</option>
+                        <option value="6">Kamar 6</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                    <input type="number" id="add-split-qty-b" min="1" max="50" value="3" oninput="WMS.refreshModalSplitTotal('add')" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-extrabold text-center">
+                </div>
+            </div>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('add-rit-modal')" class="px-3.5 py-2 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Batal</button>
+            <button type="button" onclick="WMS.saveAddRitModal()" class="px-4 py-2 rounded-2xl bg-sky-600 text-white text-xs font-bold">Masukkan Antrean</button>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL 3: EDIT / GANTI TRUK (DIRECT CHILD OF BODY)
+     ===================================================================== -->
+<div id="edit-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span>Ganti Truk / Edit Data Armada</span>
+            <button type="button" onclick="WMS.closeModal('edit-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <input type="hidden" id="edit-id">
+            <input type="hidden" id="edit-list">
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Center Tujuan</label>
+                    <input type="text" id="edit-center" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Jam 상차 / Muat</label>
+                    <input type="text" id="edit-time" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Plat Nomor</label>
+                    <input type="text" id="edit-plate" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Nama Supir</label>
+                    <input type="text" id="edit-driver" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">No. Telepon Supir</label>
+                    <input type="tel" id="edit-phone" placeholder="010-5512-5856" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Warna Palet</label>
+                    <select id="edit-grade" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold">
+                        <option value="백색 (Putih)">백색 (Putih)</option>
+                        <option value="청색 (Biru)">청색 (Biru)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-extrabold text-slate-700">Lokasi Kamar &amp; Muatan</span>
+                <button type="button" id="btn-edit-split-toggle" onclick="WMS.toggleModalSplit('edit')" class="px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-900 text-[10.5px] font-extrabold whitespace-nowrap">+ Pecah Kamar (Darurat)</button>
+            </div>
+
+            <div id="edit-normal-room-box" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Kamar</label>
+                        <select id="edit-room" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold">
+                            <option value="unset">Belum Ditentukan</option>
+                            <option value="1">Kamar 1</option>
+                            <option value="2">Kamar 2</option>
+                            <option value="3">Kamar 3</option>
+                            <option value="4">Kamar 4</option>
+                            <option value="5">Kamar 5</option>
+                            <option value="6">Kamar 6</option>
+                            <option value="other" id="edit-opt-other">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Jumlah Palet</label>
+                        <input type="number" id="edit-pallets" min="1" max="50" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 font-mono text-xs font-extrabold">
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10.5px] font-bold text-slate-600">Set Cepat:</span>
+                    <button type="button" onclick="WMS.setModalPallets('edit-pallets', 6)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800 font-mono text-[11px] font-extrabold">6P</button>
+                    <button type="button" onclick="WMS.setModalPallets('edit-pallets', 12)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800 font-mono text-[11px] font-extrabold">12P</button>
+                    <button type="button" onclick="WMS.setModalPallets('edit-pallets', 18)" class="px-2.5 py-1 rounded-xl bg-emerald-500/18 text-emerald-900 font-mono text-[11px] font-extrabold">18P</button>
+                </div>
+            </div>
+
+            <div id="edit-split-room-box" class="hidden rounded-2xl bg-amber-50/90 border border-amber-300 p-2.5 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-950">
+                    <span>Pecah 2 Kamar (Darurat)</span>
+                    <span id="edit-split-total-label" class="font-mono text-sky-800">Total: 6 P</span>
+                </div>
+                <div class="grid grid-cols-[1fr_76px] gap-1.5">
+                    <select id="edit-split-room-a" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                        <option value="1">Kamar 1</option>
+                        <option value="2">Kamar 2</option>
+                        <option value="3" selected>Kamar 3</option>
+                        <option value="4">Kamar 4</option>
+                        <option value="5">Kamar 5</option>
+                        <option value="6">Kamar 6</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                    <input type="number" id="edit-split-qty-a" min="1" max="50" value="3" oninput="WMS.refreshModalSplitTotal('edit')" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-extrabold text-center">
+                </div>
+                <div class="grid grid-cols-[1fr_76px] gap-1.5">
+                    <select id="edit-split-room-b" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold">
+                        <option value="1">Kamar 1</option>
+                        <option value="2">Kamar 2</option>
+                        <option value="3">Kamar 3</option>
+                        <option value="4" selected>Kamar 4</option>
+                        <option value="5">Kamar 5</option>
+                        <option value="6">Kamar 6</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                    <input type="number" id="edit-split-qty-b" min="1" max="50" value="3" oninput="WMS.refreshModalSplitTotal('edit')" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs font-extrabold text-center">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[11px] font-bold text-slate-600">Catatan</label>
+                <input type="text" id="edit-note" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+            </div>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('edit-modal')" class="px-3.5 py-2 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Batal</button>
+            <button type="button" onclick="WMS.saveEditModal()" class="px-4 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL 4: KOREKSI STOK (DIRECT CHILD OF BODY, ORDERED K1-K6 & 2-ROW MOBILE)
+     ===================================================================== -->
+<div id="koreksi-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span>Koreksi Stok Gudang (재고 정정)</span>
+            <button type="button" onclick="WMS.closeModal('koreksi-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <div>
+                <label class="text-[11px] font-bold text-slate-600">Pilih Jenis Koreksi Lapangan</label>
+                <select id="kor-mode" onchange="WMS.onKoreksiModeChange()" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 text-xs font-extrabold text-slate-900">
+                    <option value="opname">1. 실사 조정 — Koreksi Selisih Opname Kamar K1–K6</option>
+                    <option value="transfer">2. 오적재 이동 — Pindah Potongan Salah Kamar (K3 ↔ K4)</option>
+                    <option value="rit_revise">3. 출고 정정 — Revisi / Tarik Palet Rit Bermasalah</option>
+                    <option value="palette_color">4. 파레트 정정 — Koreksi Warna Palet 청 / 백</option>
+                </select>
+            </div>
+
+            <div id="kor-box-opname" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Pilih Kamar (K1–K6)</label>
+                        <select id="kor-op-room" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-900">
+                            <option value="1">Kamar 1</option>
+                            <option value="2">Kamar 2</option>
+                            <option value="3" selected>Kamar 3</option>
+                            <option value="4">Kamar 4</option>
+                            <option value="5">Kamar 5</option>
+                            <option value="6">Kamar 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Arah Koreksi</label>
+                        <select id="kor-op-sign" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-900">
+                            <option value="add">Tambah (+)</option>
+                            <option value="sub">Kurang (-)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Jumlah Palet Dikoreksi (P)</label>
+                    <input type="number" id="kor-op-qty" min="1" value="1" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-extrabold text-center text-slate-900">
+                </div>
+            </div>
+
+            <div id="kor-box-transfer" class="hidden space-y-2">
+                <p class="text-[11px] text-slate-600 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5">
+                    Memindahkan potongan palet dari <strong>Kamar Asal</strong> ke <strong>Kamar Tujuan</strong> tanpa mengubah total stok gudang.
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Dari Kamar</label>
+                        <select id="kor-tr-from" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-900">
+                            <option value="1">Kamar 1</option>
+                            <option value="2">Kamar 2</option>
+                            <option value="3" selected>Kamar 3</option>
+                            <option value="4">Kamar 4</option>
+                            <option value="5">Kamar 5</option>
+                            <option value="6">Kamar 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Ke Kamar</label>
+                        <select id="kor-tr-to" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-extrabold text-slate-900">
+                            <option value="1">Kamar 1</option>
+                            <option value="2">Kamar 2</option>
+                            <option value="3">Kamar 3</option>
+                            <option value="4" selected>Kamar 4</option>
+                            <option value="5">Kamar 5</option>
+                            <option value="6">Kamar 6</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Jumlah Palet Dipindah (P)</label>
+                    <input type="number" id="kor-tr-qty" min="1" value="6" class="mt-0.5 w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-extrabold text-center text-slate-900">
+                </div>
+            </div>
+
+            <div id="kor-box-rit" class="hidden space-y-2">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Pilih Rit Selesai Hari Ini</label>
+                    <select id="kor-rit-select" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 text-xs font-bold"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Tindakan</label>
+                        <select id="kor-rit-action" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 text-xs font-bold">
+                            <option value="pull_all">Tarik Penuh ke Antrean</option>
+                            <option value="reduce_qty">Kurangi Sebagian Palet</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Palet Ditarik</label>
+                        <input type="number" id="kor-rit-qty" min="1" value="6" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 font-mono text-xs font-extrabold text-center">
+                    </div>
+                </div>
+            </div>
+
+            <div id="kor-box-color" class="hidden space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Baris Rekap 청 / 백</label>
+                        <select id="kor-col-row" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2 py-2 text-xs font-bold">
+                            <option value="coldOut" selected>냉동 출고 (Keluar)</option>
+                            <option value="nightProd">야간 생산 (Malam)</option>
+                            <option value="dayProd">주간 생산 (Siang)</option>
+                            <option value="chillerStock">냉장 재고 (Chiller)</option>
+                            <option value="anteroomStock">전실재고 (Anteroom)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600">Konversi Warna</label>
+                        <select id="kor-col-dir" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2 py-2 text-xs font-bold">
+                            <option value="white_to_blue">백 (Putih) → 청 (Biru)</option>
+                            <option value="blue_to_white">청 (Biru) → 백 (Putih)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-600">Jumlah Palet Dikoreksi</label>
+                    <input type="number" id="kor-col-qty" min="1" value="6" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-2 font-mono text-xs font-extrabold text-center">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[11px] font-bold text-slate-600">Catatan Singkat</label>
+                <input type="text" id="kor-note" placeholder="Contoh: Salah potong K3 saat muat 용인5" class="mt-0.5 w-full rounded-2xl border border-slate-300 px-2.5 py-1.5 text-xs">
+            </div>
+
+            <div class="pt-2 border-t border-slate-200">
+                <div class="text-[11px] font-extrabold text-slate-800 mb-1.5">Riwayat Koreksi Harian (<span id="kor-hist-date"></span>)</div>
+                <div id="kor-daily-history" class="max-h-28 overflow-y-auto space-y-1 text-[11px] text-slate-600"></div>
+            </div>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('koreksi-modal')" class="px-3.5 py-2 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" onclick="WMS.saveKoreksiModal()" class="px-4 py-2 rounded-2xl bg-sky-600 text-white text-xs font-bold">Simpan Koreksi</button>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL 5: TEMPLATE PESAN CEPAT SUPIR (DIRECT CHILD OF BODY)
+     ===================================================================== -->
+<div id="sms-template-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span id="sms-modal-title">Kirim Pesan Cepat ke Supir</span>
+            <button type="button" onclick="WMS.closeModal('sms-template-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 space-y-2.5">
+            <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="WMS.selectSmsTemplate('eta')" class="py-2 px-2 rounded-2xl bg-sky-500/18 text-sky-900 text-[11px] font-bold">1. Cek ETA Tiba</button>
+                <button type="button" onclick="WMS.selectSmsTemplate('dock')" class="py-2 px-2 rounded-2xl bg-emerald-500/18 text-emerald-900 text-[11px] font-bold">2. Masuk Dock</button>
+                <button type="button" onclick="WMS.selectSmsTemplate('delay')" class="py-2 px-2 rounded-2xl bg-amber-500/20 text-amber-900 text-[11px] font-bold">3. Info Antrean</button>
+            </div>
+            <textarea id="sms-modal-body" rows="4" class="w-full rounded-2xl border border-slate-300 p-2.5 text-xs leading-relaxed text-slate-900"></textarea>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('sms-template-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" onclick="WMS.copySmsModalBody()" class="px-3 py-1.5 rounded-2xl bg-slate-950 text-white text-xs font-bold">Salin Pesan</button>
+            <a id="sms-modal-launch" href="sms:" onclick="WMS.copySmsModalBody()" class="px-4 py-1.5 rounded-2xl bg-sky-600 text-white text-xs font-bold inline-flex items-center">Buka SMS</a>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL 6: DETAIL ARSIP LAPORAN (DIRECT CHILD OF BODY)
+     ===================================================================== -->
+<div id="archive-detail-modal" class="ios-modal-backdrop hidden fixed inset-0 z-[10050] bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-white/95 backdrop-blur-2xl border border-white rounded-[28px] w-full max-w-[460px] max-h-[84vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 bg-white/60 border-b border-slate-200/80 flex items-center justify-between font-extrabold text-sm">
+            <span id="arch-modal-title">Detail Arsip Laporan</span>
+            <button type="button" onclick="WMS.closeModal('archive-detail-modal')" class="w-10 h-10 rounded-full bg-slate-200/75 text-slate-600 flex items-center justify-center text-base leading-none" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2.5">
+            <input type="hidden" id="arch-modal-id">
+            <div class="grid grid-cols-3 gap-1 bg-slate-200/80 p-1 rounded-2xl">
+                <button type="button" data-archview="combined" onclick="WMS.switchArchiveView('combined')" class="arch-seg-btn py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-900 shadow-xs">Gabungan</button>
+                <button type="button" data-archview="culgo" onclick="WMS.switchArchiveView('culgo')" class="arch-seg-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-600">출고</button>
+                <button type="button" data-archview="ibgo" onclick="WMS.switchArchiveView('ibgo')" class="arch-seg-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-600">입고</button>
+            </div>
+            <pre id="arch-modal-preview" class="bg-slate-950 text-slate-200 font-mono text-[11px] leading-relaxed p-3 rounded-2xl whitespace-pre-wrap max-h-[46vh] overflow-y-auto"></pre>
+        </div>
+        <div class="px-4 py-3 bg-white/60 border-t border-slate-200/80 flex justify-end gap-2">
+            <button type="button" onclick="WMS.closeModal('archive-detail-modal')" class="px-3 py-1.5 rounded-2xl bg-slate-200/80 text-slate-700 text-xs font-bold">Tutup</button>
+            <button type="button" onclick="WMS.copyArchiveModalText()" class="px-3 py-1.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">Salin Teks</button>
+            <button type="button" onclick="WMS.loadArchiveFromModal()" class="px-3 py-1.5 rounded-2xl bg-sky-600 text-white text-xs font-bold">Muat ke Editor</button>
+        </div>
+    </div>
+</div>
+
+<!-- DYNAMIC LIQUID GLASS TOAST NOTIFICATION (DIRECT CHILD OF BODY) -->
+<div id="ios-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10060] w-[calc(100%-32px)] max-w-[430px] bg-slate-950/92 backdrop-blur-2xl text-white border border-white/25 rounded-full px-4 py-2.5 text-xs font-bold shadow-2xl flex items-center justify-between gap-2">
+    <span id="ios-toast-msg">Siap</span>
+    <button type="button" onclick="WMS.hideToast()" class="bg-white/20 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">OK</button>
+</div>
+
+<!-- Tombol melayang kembali ke atas saja (v4.5; Home dibuang karena dobel dengan dock bawah) -->
+<nav id="float-nav" aria-label="Kembali ke atas">
+    <button type="button" id="btn-float-top" class="float-hidden" onclick="WMS.scrollTopFloat()" aria-label="Kembali ke atas" title="Kembali ke atas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        <span>Atas</span>
+    </button>
+</nav>
+
+<!-- =====================================================================
+     FLOATING iOS LIQUID GLASS BOTTOM 5-TAB NAVIGATION DOCK (VIEWPORT FIXED)
+     ===================================================================== -->
+<nav aria-label="Navigasi Utama" class="bottom-nav lg-dock rounded-[28px] p-1.5 grid grid-cols-5 gap-0.5">
+    <button type="button" data-tab="dispatch" onclick="WMS.switchTab('dispatch')" class="dock-tab relative rounded-[22px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold bg-white/20 text-white border border-white/25">
+        <span id="dock-pending-badge" class="hidden absolute top-1 right-2.5 bg-amber-400 text-slate-950 font-mono text-[10px] font-black px-1.5 rounded-full">0</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+        <span>Dispatch</span>
+    </button>
+    <button type="button" data-tab="matrix" onclick="WMS.switchTab('matrix')" class="dock-tab relative rounded-[22px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300 border border-transparent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Matriks</span>
+    </button>
+    <button type="button" data-tab="centers" onclick="WMS.switchTab('centers')" class="dock-tab relative rounded-[22px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300 border border-transparent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Jurusan</span>
+    </button>
+    <button type="button" data-tab="reports" onclick="WMS.switchTab('reports')" class="dock-tab relative rounded-[22px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300 border border-transparent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Laporan</span>
+    </button>
+    <button type="button" data-tab="master" onclick="WMS.switchTab('master')" class="dock-tab relative rounded-[22px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300 border border-transparent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Master</span>
+    </button>
+</nav>
+
+<script>setTimeout(function(){if(!window.WMS){var n=document.getElementById('script-fail');if(n)n.classList.remove('hidden');}},4000);</script>
+<script src="./app.js"></script>
+<script src="./sky.js"></script>
+</body>
+</html>

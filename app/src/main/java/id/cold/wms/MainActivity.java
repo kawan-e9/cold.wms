@@ -617,6 +617,25 @@ public class MainActivity extends Activity {
             if (url != null) MainActivity.this.openExternal(url);
         }
 
+        /** Buka aplikasi lain langsung dari paketnya (mis. CamScanner).
+         *  True bila terpasang dan berhasil dibuka; false bila tidak
+         *  terpasang, agar JS memakai fallback Play Store. Paket tujuan
+         *  harus dideklarasikan di <queries> AndroidManifest. */
+        @JavascriptInterface
+        public boolean openAppPackage(String pkg) {
+            if (pkg == null || pkg.isEmpty()) return false;
+            try {
+                Intent launch = getPackageManager()
+                        .getLaunchIntentForPackage(pkg);
+                if (launch == null) return false;
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launch);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void saveFile(String name, String mime, String base64) {
             try {

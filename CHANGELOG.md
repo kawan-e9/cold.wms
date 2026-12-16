@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.24 — 16 Desember 2026
+- Spacing dilonggarkan: padding/margin header dan kartu diperbesar,
+  jarak antar tombol aksi dan kartu KPI dilebarkan, label tombol tidak
+  lagi menyenggol tepi ubin, nama perusahaan tampil utuh (tombol
+  Install jadi ikon saja di layar sempit)
+- CamScanner membuka aplikasi langsung: bridge native
+  openAppPackage() memakai launch intent paket, intent URL web diberi
+  host agar diteruskan Chrome ke aplikasi; Play Store hanya bila
+  CamScanner tidak terpasang
+- Versi sinkron 4.24/versionCode 55 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js
+
 ## 4.23 — 16 Desember 2026
 - Header dirombak jadi satu panel kaca selaras kartu KPI: judul
   perusahaan, baris tanggal, strip status antrean/stok tipis, dan

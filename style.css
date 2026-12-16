@@ -675,13 +675,13 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
    judul, tanggal, strip status tipis, dan lima aksi seragam sebaris
    (ikon beraksen lembut, label dua baris). Fungsi/handler sama. */
 .hdr-panel {
-    margin: 10px 14px 0;
-    padding: 14px 14px 12px;
+    margin: 14px 16px 0;
+    padding: 18px 18px 16px;
     border-radius: 24px;
     background: linear-gradient(145deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.48) 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px -6px rgba(15,23,42,.10);
 }
-.hdr-top { display: flex; align-items: center; gap: 10px; }
+.hdr-top { display: flex; align-items: center; gap: 12px; }
 .hdr-logo {
     width: 42px; height: 42px; flex: none; border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
@@ -691,8 +691,8 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
 }
 .hdr-logo svg { width: 22px; height: 22px; }
 .hdr-title { flex: 1; min-width: 0; }
-.hdr-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
-.hdr-title p { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-title h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; color: #0f172a; line-height: 1.2; overflow-wrap: break-word; }
+.hdr-title p { margin: 3px 0 0; font-size: 11px; font-weight: 700; color: #64748b; }
 .hdr-install {
     display: inline-flex; align-items: center; gap: 5px; flex: none;
     min-height: 38px; padding: 0 13px; border-radius: 999px; cursor: pointer;
@@ -706,7 +706,7 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
 }
 .hdr-icon-btn svg { width: 15px; height: 15px; }
-.hdr-date-row { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
+.hdr-date-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
 .hdr-nav-btn {
     width: 38px; height: 38px; flex: none; border-radius: 999px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
@@ -733,8 +733,8 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
 .hdr-guard:not(.hidden) { display: flex; }
 .hdr-guard-btn { flex: none; padding: 4px 10px; border-radius: 8px; background: #b45309; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
 .hdr-status {
-    width: 100%; margin-top: 11px; padding: 9px 12px; border-radius: 14px; cursor: pointer;
-    display: flex; align-items: center; gap: 8px; text-align: left;
+    width: 100%; margin-top: 14px; padding: 12px 14px; border-radius: 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; text-align: left;
     background: rgba(15,41,66,.07);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
 }
@@ -747,13 +747,13 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10.5px; font-weight: 800; white-space: nowrap;
 }
-.hdr-actions { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; margin-top: 9px; }
+.hdr-actions { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
 .hdr-action {
-    min-height: 58px; padding: 8px 2px 7px; border-radius: 16px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    min-height: 68px; padding: 11px 4px 10px; border-radius: 18px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
     background: rgba(255,255,255,.52); color: #334155;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 8px -2px rgba(15,23,42,.06);
-    font-size: 9.5px; font-weight: 800; line-height: 1.15; text-align: center;
+    font-size: 10px; font-weight: 800; line-height: 1.2; text-align: center;
 }
 .hdr-action svg { width: 19px; height: 19px; flex: none; }
 .hdr-action:active { background: rgba(255,255,255,.78); }
@@ -764,3 +764,12 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
 .hdr-ic-amber { color: #d97706; }
 .hdr-ic-emerald { color: #059669; }
 @media (min-width:560px){#quick-actions{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+
+/* v4.24: label aksi bernapas, judul perusahaan utuh di layar sempit */
+.hdr-action span { max-width: 100%; overflow-wrap: break-word; }
+.hdr-action-main span { font-size: 9px; letter-spacing: -.02em; }
+@media (max-width: 480px) {
+    .hdr-install { padding: 0 11px; }
+    .hdr-install span { display: none; }
+    .hdr-logo { width: 40px; height: 40px; }
+}

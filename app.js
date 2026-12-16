@@ -7,13 +7,13 @@
 (function () {
     "use strict";
 
-    var APP_VERSION = "4.23";
+    var APP_VERSION = "4.24";
     /* Pintasan CamScanner: pemindai bawaan v4.0 dicabut (hasil di HP tidak
        optimal); laporan dipindai di CamScanner, hasilnya dipilih lewat
        Foto Laporan seperti semula. */
     var CAMSCANNER_PACKAGE = "com.intsig.camscanner";
     var CAMSCANNER_PLAY_URL = "https://play.google.com/store/apps/details?id=" + CAMSCANNER_PACKAGE;
-    var CAMSCANNER_INTENT_URL = "intent://#Intent;action=android.intent.action.MAIN;" +
+    var CAMSCANNER_INTENT_URL = "intent://open/#Intent;action=android.intent.action.MAIN;" +
         "category=android.intent.category.LAUNCHER;package=" + CAMSCANNER_PACKAGE +
         ";S.browser_fallback_url=" + encodeURIComponent(CAMSCANNER_PLAY_URL) + ";end";
     var SCHEMA_VERSION = 2;
@@ -529,10 +529,13 @@
             window.open(CAMSCANNER_PLAY_URL, "_blank", "noopener");
             return CAMSCANNER_PLAY_URL;
         }
-        if (window.AndroidBridge && typeof window.AndroidBridge.openExternal === "function") {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openAppPackage === "function") {
             try {
-                window.AndroidBridge.openExternal(CAMSCANNER_INTENT_URL);
-                return CAMSCANNER_INTENT_URL;
+                if (window.AndroidBridge.openAppPackage(CAMSCANNER_PACKAGE)) {
+                    return CAMSCANNER_PACKAGE;
+                }
+                window.open(CAMSCANNER_PLAY_URL, "_blank", "noopener");
+                return CAMSCANNER_PLAY_URL;
             } catch (e) { /* jatuh ke navigasi intent biasa */ }
         }
         window.location.href = CAMSCANNER_INTENT_URL;
