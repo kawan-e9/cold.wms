@@ -668,3 +668,99 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
     filter: none;
     cursor: pointer;
 }
+
+/* --- v4.23 header dirombak: satu panel kaca selaras kartu KPI ---
+   Dulu: pil status melayang, baris perusahaan, baris tanggal, lalu
+   lima tombol warna-warni bertumpuk tiga baris. Sekarang satu panel:
+   judul, tanggal, strip status tipis, dan lima aksi seragam sebaris
+   (ikon beraksen lembut, label dua baris). Fungsi/handler sama. */
+.hdr-panel {
+    margin: 10px 14px 0;
+    padding: 14px 14px 12px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.48) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px -6px rgba(15,23,42,.10);
+}
+.hdr-top { display: flex; align-items: center; gap: 10px; }
+.hdr-logo {
+    width: 42px; height: 42px; flex: none; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #0e7490 0%, #155e75 55%, #0f2942 100%);
+    color: #fff; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -4px rgba(21,94,117,.45);
+}
+.hdr-logo svg { width: 22px; height: 22px; }
+.hdr-title { flex: 1; min-width: 0; }
+.hdr-title h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.hdr-title p { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-install {
+    display: inline-flex; align-items: center; gap: 5px; flex: none;
+    min-height: 38px; padding: 0 13px; border-radius: 999px; cursor: pointer;
+    background: #0f2942; color: #f8fafc; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.hdr-install svg { width: 13px; height: 13px; }
+.hdr-icon-btn {
+    width: 38px; height: 38px; flex: none; border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.55); color: #334155;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.hdr-icon-btn svg { width: 15px; height: 15px; }
+.hdr-date-row { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
+.hdr-nav-btn {
+    width: 38px; height: 38px; flex: none; border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.55); color: #475569;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.hdr-nav-btn svg { width: 16px; height: 16px; }
+.hdr-date-input {
+    flex: 1; min-width: 0; height: 38px; padding: 0 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px; font-weight: 800; text-align: center; color: #0f172a;
+}
+.hdr-day-pill {
+    flex: none; height: 38px; padding: 0 13px; border-radius: 999px;
+    display: inline-flex; align-items: center; white-space: nowrap;
+    background: #0f2942; color: #f8fafc; font-size: 11.5px; font-weight: 800;
+}
+.hdr-guard {
+    margin-top: 9px; padding: 7px 10px; border-radius: 12px;
+    align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(251,191,36,.28); color: #451a03;
+    font-size: 10.5px; font-weight: 700;
+}
+.hdr-guard:not(.hidden) { display: flex; }
+.hdr-guard-btn { flex: none; padding: 4px 10px; border-radius: 8px; background: #b45309; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
+.hdr-status {
+    width: 100%; margin-top: 11px; padding: 9px 12px; border-radius: 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; text-align: left;
+    background: rgba(15,41,66,.07);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+}
+.hdr-dot, #di-dot { flex: none; }
+.hdr-dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,.8); }
+.hdr-status-text { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-rit-pill {
+    flex: none; padding: 3px 10px; border-radius: 999px;
+    background: rgba(2,132,199,.14); color: #075985;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 800; white-space: nowrap;
+}
+.hdr-actions { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; margin-top: 9px; }
+.hdr-action {
+    min-height: 58px; padding: 8px 2px 7px; border-radius: 16px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    background: rgba(255,255,255,.52); color: #334155;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 8px -2px rgba(15,23,42,.06);
+    font-size: 9.5px; font-weight: 800; line-height: 1.15; text-align: center;
+}
+.hdr-action svg { width: 19px; height: 19px; flex: none; }
+.hdr-action:active { background: rgba(255,255,255,.78); }
+.hdr-action-main { background: rgba(13,148,136,.14); color: #134e4a; }
+.hdr-ic-sky { color: #0284c7; }
+.hdr-ic-violet { color: #7c3aed; }
+.hdr-ic-teal { color: #0d9488; }
+.hdr-ic-amber { color: #d97706; }
+.hdr-ic-emerald { color: #059669; }
+@media (min-width:560px){#quick-actions{grid-template-columns:repeat(5,minmax(0,1fr))!important}}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.23 — 16 Desember 2026
+- Header dirombak jadi satu panel kaca selaras kartu KPI: judul
+  perusahaan, baris tanggal, strip status antrean/stok tipis, dan
+  lima aksi seragam sebaris (Import Jadwal, Foto Laporan, CamScanner,
+  Koreksi Stok, Salin Laporan) menggantikan tombol warna-warni
+  bertumpuk. Fungsi dan handler tidak berubah
+- Versi sinkron 4.23/versionCode 54 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js
+
 ## 4.22 — 16 Desember 2026
 - Izin optimal jujur: RECEIVE_BOOT_COMPLETED (tik widget hidup lagi
   sesudah restart/update), REQUEST_IGNORE_BATTERY_OPTIMIZATIONS +

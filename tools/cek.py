@@ -384,7 +384,8 @@ def cek_versi_dan_penanda(idx, app, sky, sw):
             and "· live" not in widget_provider and "· cache" not in widget_provider),
         ("provider ketuk ke Dispatch", '"openTab", "dispatch"' in widget_provider),
         ("store tik hemat estimasi/progres", "scheduleTick" in widget_store and "setInexactRepeating" in widget_store),
-        ("versi 4.22 code 53", app_v == "4.22" and man_code == "53"),
+        ("versi 4.23 code 54", app_v == "4.23" and man_code == "54"),
+        ("header panel v4.23", "hdr-panel" in idx and "hdr-actions" in idx and ".hdr-action" in style),
     ]
     for nama, ok in background_wajib:
         if not ok:
