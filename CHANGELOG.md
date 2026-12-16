@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.26 — 16 Desember 2026
+- Tanggal header tampil utuh: baris tanggal dipadatkan (tombol nav
+  dan pil hari lebih ramping, huruf tanggal 12.5px) sehingga
+  DD/MM/YYYY tidak kepotong lagi
+- Kotak/pil pada tulisan Edit di kartu STOCK AWAL dibuang, tinggal
+  ikon + teks Edit polos
+- Tombol Urungkan direnggangkan lagi dari pil cuaca/status di
+  atasnya (jarak atas 30px) dan kartu Perubahan terakhir (22px)
+- Versi sinkron 4.26/versionCode 57 di manifest, build.gradle,
+  build-apk.sh, APP_VERSION, dan cache sw.js; kunci tanda tangan
+  tetap yang sama agar langsung ditimpa tanpa uninstall
+
 ## 4.25 — 16 Desember 2026
 - Header kotak seragam seperti kartu lain: mode fullscreen/standalone
   tidak lagi memaksa panel header jadi siku (border-radius 24px sama

@@ -792,4 +792,25 @@ input[type="date"].lg-pill-btn::-webkit-calendar-picker-indicator {
     font-size: 10px; line-height: 1.15; overflow-wrap: normal;
 }
 .hdr-action-main span { font-size: 10px; letter-spacing: 0; }
-#btn-undo-last { margin-top: 16px !important; margin-bottom: 16px !important; }
+#btn-undo-last { margin-top: 30px !important; margin-bottom: 22px !important; }
+
+/* --- v4.26: tanggal utuh, Edit tanpa kotak, Urungkan renggang ---
+   Pil tanggal kemarin sempit: tombol nav 38px + pil hari lebar +
+   gap 10px menyisakan ruang tanggal < teks 10 karakter + ikon
+   kalender, sehingga tahun kepotong ("16/12/20"). Baris tanggal
+   dipadatkan secukupnya dan huruf tanggal diperkecil agar
+   DD/MM/YYYY tampil utuh. Tombol Edit STOCK AWAL tanpa kotak/pil,
+   hanya ikon + teks. Urungkan dijauhkan dari pil cuaca di atasnya. */
+.hdr-date-row { gap: 8px; }
+.hdr-nav-btn { width: 34px; height: 38px; }
+.hdr-date-input {
+    padding: 0 4px 0 8px; font-size: 12.5px; letter-spacing: -0.02em;
+}
+input[type="date"].hdr-date-input::-webkit-calendar-picker-indicator {
+    margin-left: 2px; padding: 0; width: 16px; height: 16px;
+}
+.hdr-day-pill { padding: 0 10px; font-size: 11px; }
+.kpi-edit-plain {
+    background: transparent; border: 0; box-shadow: none;
+    padding: 6px 2px; font-size: 10.5px; min-height: 32px; cursor: pointer;
+}
